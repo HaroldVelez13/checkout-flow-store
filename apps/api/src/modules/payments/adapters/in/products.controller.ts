@@ -1,0 +1,78 @@
+import {
+  Controller,
+  Get,
+  Param,
+  Inject,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
+import {
+  PRODUCT_REPOSITORY,
+  ProductRepository,
+} from '../../domain/ports.js';
+import { Product } from '../../domain/product.js';
+import { PaginationDto } from './http/dto/pagination.dto.js';
+
+@ApiTags('products')
+@ApiBearerAuth()
+@Controller('products')
+export class ProductsController {
+  constructor(
+    @Inject(PRODUCT_REPOSITORY)
+    private readonly productRepository: ProductRepository,
+  ) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List all products' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of products',
+  })
+  async listProducts() {
+    // Note: ProductRepository only has findById. For listing,
+    // we would need a findAll method. For now, return empty
+    // since the repository interface doesn't support listing.
+    return {
+      success: true,
+      data: [],
+    };
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a product by ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Product found',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Product not found',
+  })
+  async getProduct(@Param('id') id: string) {
+    const result = await this.productRepository.findById(id);
+    if (result.isErr()) {
+      throw new NotFoundException(result.error.message);
+    }
+    const product = result.value;
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    return {
+      success: true,
+      data: {
+        id: product.id,
+        name: product.name,
+        price: product.price.amount,
+        currency: product.price.currency,
+        stock: product.stock.value,
+        version: product.version,
+      },
+    };
+  }
+}

@@ -27,6 +27,7 @@ export abstract class WompiGateway {
 export abstract class ProductRepository {
   abstract save(product: Product): Promise<Result<void, Error>>;
   abstract findById(id: string): Promise<Result<Product | null, Error>>;
+  abstract findAll(): Promise<Result<Product[], Error>>;
 }
 
 export abstract class PaymentRepository {

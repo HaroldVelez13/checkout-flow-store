@@ -62,6 +62,33 @@ export class TypeOrmProductRepository implements ProductRepository {
       );
     }
   }
+
+  async findAll(): Promise<Result<Product[], Error>> {
+    try {
+      const orms = await this.repository.find();
+      const products: Product[] = [];
+      for (const orm of orms) {
+        const result = ProductMapper.toDomain(orm);
+        if (result.isErr()) {
+          return err(result.error);
+        }
+        products.push(result.value);
+      }
+      return ok(products);
+    } catch (error) {
+      if (error instanceof QueryFailedError) {
+        return err(
+          new PersistenceError(
+            'query_failed',
+            `Failed to find all products: ${error.message}`,
+          ),
+        );
+      }
+      return err(
+        new PersistenceError('unknown', `Failed to find all products: ${error}`),
+      );
+    }
+  }
 }
 
 export { PRODUCT_REPOSITORY };
