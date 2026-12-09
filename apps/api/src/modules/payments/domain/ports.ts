@@ -2,10 +2,11 @@ import { Product } from './product.js';
 import { Transaction } from './transaction.js';
 import { Customer } from './customer.js';
 import { Delivery } from './delivery.js';
+import { err, ok, Result } from 'neverthrow';
 
 export abstract class ProductRepository {
-  abstract save(product: Product): Promise<void>;
-  abstract findById(id: string): Promise<Product | null>;
+  abstract save(product: Product): Promise<Result<void, Error>>;
+  abstract findById(id: string): Promise<Result<Product | null, Error>>;
 }
 
 export abstract class PaymentRepository {
@@ -13,21 +14,21 @@ export abstract class PaymentRepository {
 }
 
 export abstract class TransactionRepository {
-  abstract save(transaction: Transaction): Promise<void>;
-  abstract findById(id: string): Promise<Transaction | null>;
-  abstract findByReference(reference: string): Promise<Transaction | null>;
+  abstract save(transaction: Transaction): Promise<Result<void, Error>>;
+  abstract findById(id: string): Promise<Result<Transaction | null, Error>>;
+  abstract findByReference(reference: string): Promise<Result<Transaction | null, Error>>;
 }
 
 export abstract class CustomerRepository {
-  abstract save(customer: Customer): Promise<void>;
-  abstract findById(id: string): Promise<Customer | null>;
-  abstract findByEmail(email: string): Promise<Customer | null>;
+  abstract save(customer: Customer): Promise<Result<void, Error>>;
+  abstract findById(id: string): Promise<Result<Customer | null, Error>>;
+  abstract findByEmail(email: string): Promise<Result<Customer | null, Error>>;
 }
 
 export abstract class DeliveryRepository {
-  abstract save(delivery: Delivery): Promise<void>;
-  abstract findById(id: string): Promise<Delivery | null>;
-  abstract findByTransactionId(transactionId: string): Promise<Delivery | null>;
+  abstract save(delivery: Delivery): Promise<Result<void, Error>>;
+  abstract findById(id: string): Promise<Result<Delivery | null, Error>>;
+  abstract findByTransactionId(transactionId: string): Promise<Result<Delivery | null, Error>>;
 }
 
 export const PRODUCT_REPOSITORY = Symbol('PRODUCT_REPOSITORY');

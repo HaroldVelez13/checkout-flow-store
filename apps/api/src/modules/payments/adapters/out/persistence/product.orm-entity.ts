@@ -1,4 +1,12 @@
-import { Column, Entity, Index, PrimaryGeneratedColumn, VersionColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+  VersionColumn,
+} from 'typeorm';
 
 @Entity('products')
 @Index(['name'], { unique: true })
@@ -15,6 +23,18 @@ export class ProductOrm {
   @Column('int')
   stock: number;
 
+  @Column('int', { default: 0 })
+  reservedStock: number;
+
   @VersionColumn()
   version: number;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+
+  @Column({ nullable: true })
+  deletedAt: Date | null;
 }

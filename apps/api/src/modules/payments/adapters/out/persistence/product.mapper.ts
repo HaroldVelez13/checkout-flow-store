@@ -1,0 +1,37 @@
+import { err, ok, Result } from 'neverthrow';
+import { ProductOrm } from './product.orm-entity.js';
+import { Product } from '../../../domain/product.js';
+import { Money, Stock } from '../../../domain/product.js';
+
+export class ProductMapper {
+  static toDomain(orm: ProductOrm): Result<Product, Error> {
+    const priceResult = Money.create(orm.price);
+    if (priceResult.isErr()) {
+      return err(priceResult.error);
+    }
+
+    const stockResult = Stock.create(orm.stock);
+    if (stockResult.isErr()) {
+      return err(stockResult.error);
+    }
+
+    return Product.create({
+      id: orm.id,
+      name: orm.name,
+      price: priceResult.value,
+      stock: stockResult.value,
+      version: orm.version,
+    });
+  }
+
+  static toOrm(domain: Product): ProductOrm {
+    const orm = new ProductOrm();
+    orm.id = domain.id;
+    orm.name = domain.name;
+    orm.price = domain.price.amount;
+    orm.stock = domain.stock.value;
+    orm.reservedStock = 0;
+    orm.version = domain.version;
+    return orm;
+  }
+}
