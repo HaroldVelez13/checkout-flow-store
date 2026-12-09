@@ -53,6 +53,9 @@ export class ProcessWompiPaymentUseCase {
     }
 
     // 2. Look up customer for email
+    if (!transaction.customerId) {
+      return err(new DomainError('customer_not_found', 'Transaction has no customer'));
+    }
     const customerResult = await this.customerRepository.findById(transaction.customerId);
     if (customerResult.isErr()) {
       return err(customerResult.error);
