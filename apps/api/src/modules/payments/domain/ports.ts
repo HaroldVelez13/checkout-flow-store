@@ -4,6 +4,26 @@ import { Customer } from './customer.js';
 import { Delivery } from './delivery.js';
 import { err, ok, Result } from 'neverthrow';
 
+export interface WompiResult {
+  id: string;
+  status: 'APPROVED' | 'DECLINED' | 'FAILED';
+}
+
+export interface WompiError {
+  kind: string;
+  message: string;
+}
+
+export abstract class WompiGateway {
+  abstract charge(cmd: {
+    amountInCents: number;
+    reference: string;
+    cardToken: string;
+    acceptanceToken: string;
+    customerEmail: string;
+  }): Promise<Result<WompiResult, WompiError>>;
+}
+
 export abstract class ProductRepository {
   abstract save(product: Product): Promise<Result<void, Error>>;
   abstract findById(id: string): Promise<Result<Product | null, Error>>;
@@ -36,3 +56,4 @@ export const PAYMENT_REPOSITORY = Symbol('PAYMENT_REPOSITORY');
 export const TRANSACTION_REPOSITORY = Symbol('TRANSACTION_REPOSITORY');
 export const CUSTOMER_REPOSITORY = Symbol('CUSTOMER_REPOSITORY');
 export const DELIVERY_REPOSITORY = Symbol('DELIVERY_REPOSITORY');
+export const WOMPI_GATEWAY = Symbol('WOMPI_GATEWAY');

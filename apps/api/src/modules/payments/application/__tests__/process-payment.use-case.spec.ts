@@ -1,0 +1,322 @@
+import { err, ok, Result } from 'neverthrow';
+import { ProcessWompiPaymentUseCase } from '../process-payment.use-case.js';
+import {
+  TRANSACTION_REPOSITORY,
+  PRODUCT_REPOSITORY,
+  DELIVERY_REPOSITORY,
+  CUSTOMER_REPOSITORY,
+  WOMPI_GATEWAY,
+  TransactionRepository,
+  ProductRepository,
+  DeliveryRepository,
+  CustomerRepository,
+  WompiGateway,
+  WompiResult,
+  WompiError,
+} from '../../domain/ports.js';
+import { Transaction } from '../../domain/transaction.js';
+import { Product } from '../../domain/product.js';
+import { Customer } from '../../domain/customer.js';
+import { Delivery } from '../../domain/delivery.js';
+import { TransactionStatus } from '../../domain/transaction.js';
+import { DeliveryStatus } from '../../domain/delivery.js';
+import { Money, Stock } from '../../domain/product.js';
+
+class MockTransactionRepository implements TransactionRepository {
+  private transaction: Transaction | null = null;
+  private saveError: Error | null = null;
+  private savedTransactions: Transaction[] = [];
+
+  setTransaction(transaction: Transaction | null) {
+    this.transaction = transaction;
+  }
+
+  setSaveError(error: Error | null) {
+    this.saveError = error;
+  }
+
+  getSavedTransactions(): Transaction[] {
+    return this.savedTransactions;
+  }
+
+  async save(transaction: Transaction): Promise<Result<void, Error>> {
+    if (this.saveError) return err(this.saveError);
+    this.savedTransactions.push(transaction);
+    return ok(undefined);
+  }
+
+  async findById(): Promise<Result<Transaction | null, Error>> {
+    return ok(this.transaction);
+  }
+
+  async findByReference(): Promise<Result<Transaction | null, Error>> {
+    return ok(null);
+  }
+}
+
+class MockProductRepository implements ProductRepository {
+  private product: Product | null = null;
+  private saveError: Error | null = null;
+
+  setProduct(product: Product | null) {
+    this.product = product;
+  }
+
+  setSaveError(error: Error | null) {
+    this.saveError = error;
+  }
+
+  async save(product: Product): Promise<Result<void, Error>> {
+    if (this.saveError) return err(this.saveError);
+    this.product = product;
+    return ok(undefined);
+  }
+
+  async findById(): Promise<Result<Product | null, Error>> {
+    return ok(this.product);
+  }
+
+  async findByReference(): Promise<Result<Transaction | null, Error>> {
+    return ok(null);
+  }
+}
+
+class MockDeliveryRepository implements DeliveryRepository {
+  private savedDeliveries: Delivery[] = [];
+  private saveError: Error | null = null;
+
+  setSaveError(error: Error | null) {
+    this.saveError = error;
+  }
+
+  getSavedDeliveries(): Delivery[] {
+    return this.savedDeliveries;
+  }
+
+  async save(delivery: Delivery): Promise<Result<void, Error>> {
+    if (this.saveError) return err(this.saveError);
+    this.savedDeliveries.push(delivery);
+    return ok(undefined);
+  }
+
+  async findById(): Promise<Result<Delivery | null, Error>> {
+    return ok(null);
+  }
+
+  async findByTransactionId(): Promise<Result<Delivery | null, Error>> {
+    return ok(null);
+  }
+}
+
+class MockCustomerRepository implements CustomerRepository {
+  private customer: Customer | null = null;
+  private saveError: Error | null = null;
+
+  setCustomer(customer: Customer | null) {
+    this.customer = customer;
+  }
+
+  setSaveError(error: Error | null) {
+    this.saveError = error;
+  }
+
+  async save(): Promise<Result<void, Error>> {
+    if (this.saveError) return err(this.saveError);
+    return ok(undefined);
+  }
+
+  async findById(): Promise<Result<Customer | null, Error>> {
+    return ok(this.customer);
+  }
+
+  async findByEmail(): Promise<Result<Customer | null, Error>> {
+    return ok(this.customer);
+  }
+}
+
+class MockWompiGateway implements WompiGateway {
+  private chargeResult: Result<WompiResult, WompiError> | null = null;
+
+  setChargeResult(result: Result<WompiResult, WompiError>) {
+    this.chargeResult = result;
+  }
+
+  async charge(): Promise<Result<WompiResult, WompiError>> {
+    if (!this.chargeResult) {
+      return err({ kind: 'no_result', message: 'No charge result configured' });
+    }
+    return this.chargeResult;
+  }
+}
+
+function makeProduct(props: {
+  stockValue: number;
+  priceAmount: string;
+  id?: string;
+}): Product {
+  const stockResult = Stock.create(props.stockValue);
+  const priceResult = Money.create(props.priceAmount);
+  if (stockResult.isErr() || priceResult.isErr()) {
+    throw new Error('Failed to create test product');
+  }
+  return Product.create({
+    id: props.id ?? 'prod-123',
+    name: 'Test Product',
+    price: priceResult.value,
+    stock: stockResult.value,
+  }).value as Product;
+}
+
+function makeTransaction(props: {
+  productId: string;
+  customerId: string;
+  amountInCents: number;
+  reference?: string;
+  status?: TransactionStatus;
+  id?: string;
+}): Transaction {
+  const product = makeProduct({ stockValue: 100, priceAmount: '1000' });
+  return Transaction.create({
+    id: props.id ?? 'txn-123',
+    reference: props.reference ?? 'ORDER-test',
+    amountInCents: props.amountInCents,
+    currency: 'COP',
+    status: props.status ?? TransactionStatus.PENDING,
+    productId: props.productId,
+    customerId: props.customerId,
+  }).value as Transaction;
+}
+
+describe('ProcessWompiPaymentUseCase', () => {
+  let transactionRepo: MockTransactionRepository;
+  let productRepo: MockProductRepository;
+  let deliveryRepo: MockDeliveryRepository;
+  let customerRepo: MockCustomerRepository;
+  let wompiGateway: MockWompiGateway;
+  let useCase: ProcessWompiPaymentUseCase;
+
+  beforeEach(() => {
+    transactionRepo = new MockTransactionRepository();
+    productRepo = new MockProductRepository();
+    deliveryRepo = new MockDeliveryRepository();
+    customerRepo = new MockCustomerRepository();
+    wompiGateway = new MockWompiGateway();
+    useCase = new ProcessWompiPaymentUseCase(
+      transactionRepo as unknown as TransactionRepository,
+      productRepo as unknown as ProductRepository,
+      deliveryRepo as unknown as DeliveryRepository,
+      customerRepo as unknown as CustomerRepository,
+    );
+  });
+
+  it('should approve a PENDING transaction on APPROVED status', async () => {
+    // Create customer with non-empty address
+    const customerResult = Customer.create({
+      email: 'test@example.com',
+      name: 'John Doe',
+      address: 'Calle 123 #45-67',
+    });
+    expect(customerResult.isOk()).toBe(true);
+    if (!customerResult.isOk()) {
+      throw new Error('Setup failed: could not create customer');
+    }
+    const customer = customerResult.value;
+
+    // Create transaction referencing that customer
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: customer.id,
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
+    customerRepo.setCustomer(customer);
+    wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.status).toBe(TransactionStatus.APPROVED);
+    }
+
+    // Verify delivery was created with customer's address
+    const deliveries = deliveryRepo.getSavedDeliveries();
+    expect(deliveries.length).toBeGreaterThan(0);
+    if (deliveries.length > 0) {
+      expect(deliveries[0].address).toBe(customer.address);
+    }
+  });
+
+  it('should decline a PENDING transaction on DECLINED status', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    wompiGateway.setChargeResult(ok({ id: 'wompi-2', status: 'DECLINED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.status).toBe(TransactionStatus.DECLINED);
+    }
+  });
+
+  it('should fail a PENDING transaction on FAILED status', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    wompiGateway.setChargeResult(ok({ id: 'wompi-3', status: 'FAILED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.status).toBe(TransactionStatus.FAILED);
+    }
+  });
+
+  it('should reject when transaction not found', async () => {
+    transactionRepo.setTransaction(null);
+    wompiGateway.setChargeResult(ok({ id: 'wompi-4', status: 'APPROVED' }));
+
+    const result = await useCase.execute({
+      transactionId: 'nonexistent',
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when Wompi charge fails', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    wompiGateway.setChargeResult(err({ kind: 'gateway_error', message: 'Gateway timeout' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+});
