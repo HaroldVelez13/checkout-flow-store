@@ -19,9 +19,18 @@ describe('Money value object', () => {
     }
   });
 
-  // RED: failing test — TDD initial state
-  it('should fail initially before domain validation is complete', () => {
-    expect(true).toBe(false);
+  it('should reject zero or negative amount', () => {
+    const zero = Money.create('0', 'USD');
+    expect(zero.isErr()).toBe(true);
+    if (zero.isErr()) {
+      expect(zero.error.kind).toBe('invalid_amount');
+    }
+
+    const negative = Money.create('-100', 'USD');
+    expect(negative.isErr()).toBe(true);
+    if (negative.isErr()) {
+      expect(negative.error.kind).toBe('invalid_amount');
+    }
   });
 });
 
