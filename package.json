@@ -1,0 +1,23 @@
+{
+  "name": "checkout-flow-store",
+  "private": true,
+  "description": "Checkout flow store monorepo",
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter web dev --filter api start:dev",
+    "build": "pnpm --filter web build --filter api build",
+    "test": "pnpm --filter web test --filter api test",
+    "lint": "pnpm --filter web lint --filter api lint",
+    "format": "pnpm --filter web format --filter api format"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@11.1.1"
+}
