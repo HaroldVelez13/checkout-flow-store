@@ -4,7 +4,7 @@ import { Transaction } from '../../../domain/transaction.js';
 
 export class TransactionMapper {
   static toDomain(orm: TransactionOrm): Result<Transaction, Error> {
-    return Transaction.create({
+    return Transaction.restore({
       id: orm.id,
       reference: orm.reference,
       amountInCents: parseInt(orm.amountInCents, 10),

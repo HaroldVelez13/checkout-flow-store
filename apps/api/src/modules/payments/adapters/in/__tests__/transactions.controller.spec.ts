@@ -8,8 +8,7 @@ import {
   TransactionRepository,
 } from '../../../domain/ports.js';
 import { err, ok, Result } from 'neverthrow';
-import { Transaction } from '../../../domain/transaction.js';
-import { TransactionStatus } from '../../../domain/transaction.js';
+import { Transaction, TransactionStatus } from '../../../domain/entities/transaction.entity.js';
 import { jest } from '@jest/globals';
 
 describe('TransactionsController', () => {
@@ -118,7 +117,7 @@ describe('TransactionsController', () => {
 
   describe('processPayment', () => {
     it('should return processed transaction', async () => {
-      const transactionResult = Transaction.create({
+      const restoreResult = Transaction.restore({
         id: 'txn-123',
         reference: 'ORDER-test',
         amountInCents: 10000,
@@ -126,10 +125,10 @@ describe('TransactionsController', () => {
         status: TransactionStatus.APPROVED,
         productId: 'prod-123',
       });
-      expect(transactionResult.isOk()).toBe(true);
+      expect(restoreResult.isOk()).toBe(true);
 
       mockProcessWompiPaymentUseCase.execute.mockResolvedValue(
-        ok(transactionResult.value!),
+        ok(restoreResult.value!),
       );
 
       const result = await controller.processPayment('txn-123', {

@@ -14,8 +14,8 @@ import {
   WompiResult,
   WompiError,
 } from '../../domain/ports.js';
-import { Transaction } from '../../domain/transaction.js';
-import { Product } from '../../domain/product.js';
+import { Transaction, TransactionStatus } from '../../domain/entities/transaction.entity.js';
+import { Product } from '../../domain/entities/product.entity.js';
 import { Customer } from '../../domain/customer.js';
 import { Delivery } from '../../domain/delivery.js';
 import { TransactionStatus } from '../../domain/transaction.js';
@@ -269,12 +269,25 @@ describe('ProcessWompiPaymentUseCase', () => {
   });
 
   it('should decline a PENDING transaction on DECLINED status', async () => {
+    const customerResult = Customer.create({
+      email: 'test@example.com',
+      name: 'John Doe',
+      address: 'Calle 123 #45-67',
+    });
+    expect(customerResult.isOk()).toBe(true);
+    if (!customerResult.isOk()) {
+      throw new Error('Setup failed: could not create customer');
+    }
+    const customer = customerResult.value;
+
     const transaction = makeTransaction({
       productId: 'prod-123',
-      customerId: 'cust-123',
+      customerId: customer.id,
       amountInCents: 10000,
     });
     transactionRepo.setTransaction(transaction);
+    productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
+    customerRepo.setCustomer(customer);
     wompiGateway.setChargeResult(ok({ id: 'wompi-2', status: 'DECLINED' }));
 
     const result = await useCase.execute({
@@ -289,12 +302,25 @@ describe('ProcessWompiPaymentUseCase', () => {
   });
 
   it('should fail a PENDING transaction on FAILED status', async () => {
+    const customerResult = Customer.create({
+      email: 'test@example.com',
+      name: 'John Doe',
+      address: 'Calle 123 #45-67',
+    });
+    expect(customerResult.isOk()).toBe(true);
+    if (!customerResult.isOk()) {
+      throw new Error('Setup failed: could not create customer');
+    }
+    const customer = customerResult.value;
+
     const transaction = makeTransaction({
       productId: 'prod-123',
-      customerId: 'cust-123',
+      customerId: customer.id,
       amountInCents: 10000,
     });
     transactionRepo.setTransaction(transaction);
+    productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
+    customerRepo.setCustomer(customer);
     wompiGateway.setChargeResult(ok({ id: 'wompi-3', status: 'FAILED' }));
 
     const result = await useCase.execute({
@@ -321,12 +347,20 @@ describe('ProcessWompiPaymentUseCase', () => {
   });
 
   it('should reject when transaction is not in PENDING status', async () => {
-    const transaction = makeTransaction({
+    const restoreResult = Transaction.restore({
+      id: 'txn-123',
+      reference: 'ORDER-test',
+      amountInCents: 10000,
+      currency: 'COP',
+      status: TransactionStatus.APPROVED,
       productId: 'prod-123',
       customerId: 'cust-123',
-      amountInCents: 10000,
-      status: TransactionStatus.APPROVED,
     });
+    expect(restoreResult.isOk()).toBe(true);
+    if (!restoreResult.isOk()) {
+      throw new Error('Setup failed');
+    }
+    const transaction = restoreResult.value;
     transactionRepo.setTransaction(transaction);
     wompiGateway.setChargeResult(ok({ id: 'wompi-6', status: 'APPROVED' }));
 
@@ -598,12 +632,24 @@ describe('ProcessWompiPaymentUseCase', () => {
   });
 
   it('should reject unknown Wompi status', async () => {
+    const customerResult = Customer.create({
+      email: 'test@example.com',
+      name: 'John Doe',
+      address: 'Calle 123 #45-67',
+    });
+    expect(customerResult.isOk()).toBe(true);
+    if (!customerResult.isOk()) {
+      throw new Error('Setup failed: could not create customer');
+    }
+    const customer = customerResult.value;
+
     const transaction = makeTransaction({
       productId: 'prod-123',
-      customerId: 'cust-123',
+      customerId: customer.id,
       amountInCents: 10000,
     });
     transactionRepo.setTransaction(transaction);
+    customerRepo.setCustomer(customer);
     // Cast to bypass TypeScript - simulate unknown status
     wompiGateway.setChargeResult(ok({ id: 'wompi-5', status: 'UNKNOWN' as any }));
 

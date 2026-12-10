@@ -3,7 +3,6 @@ import { err, ok, Result } from 'neverthrow';
 import { TRANSACTION_REPOSITORY, PRODUCT_REPOSITORY, DELIVERY_REPOSITORY, CUSTOMER_REPOSITORY, WOMPI_GATEWAY, TransactionRepository, ProductRepository, DeliveryRepository, CustomerRepository, WompiGateway } from '../domain/ports.js';
 import { Transaction } from '../domain/transaction.js';
 import { Product } from '../domain/product.js';
-import { Stock } from '../domain/value-objects/stock.vo.js';
 import { Delivery } from '../domain/delivery.js';
 
 class DomainError extends Error {
@@ -50,7 +49,8 @@ export class ProcessWompiPaymentUseCase {
     const result = await this.customerRepository.findById(transaction.customerId);
     if (result.isErr()) return err(result.error);
     const customer = result.value;
-    return ok({ email: customer?.email ?? '', address: customer?.address ?? '' });
+    if (!customer) return err(new DomainError('customer_not_found', 'Customer not found'));
+    return ok({ email: customer.email, address: customer.address ?? '' });
   }
 
   private async callWompiGateway(transaction: Transaction, customer: CustomerInfo, wompiGateway: WompiGateway): Promise<Result<{ status: 'APPROVED' | 'DECLINED' | 'FAILED' }, Error>> {
@@ -69,44 +69,46 @@ export class ProcessWompiPaymentUseCase {
   private async handleApproved(transaction: Transaction, customer: CustomerInfo): Promise<Result<Transaction, Error>> {
     const approveResult = transaction.approve();
     if (approveResult.isErr()) return err(approveResult.error);
-    const approvedTransaction = approveResult.value;
+
     const productResult = await this.productRepository.findById(transaction.productId);
     if (productResult.isErr()) return err(productResult.error);
     const product = productResult.value;
     if (!product) return err(new DomainError('product_not_found', 'Product not found'));
+
     const pricePerUnit = parseInt(product.price.amount, 10);
     const quantity = pricePerUnit > 0 ? Math.round(transaction.amountInCents / pricePerUnit) : 0;
-    const newStockValue = product.stock.value - quantity;
-    const stockResult = Stock.create(newStockValue, product.stock.reservedStock);
-    if (stockResult.isErr()) return err(stockResult.error);
-    const updatedProductResult = Product.create({ id: product.id, name: product.name, price: product.price, stock: stockResult.value, version: product.version });
-    if (updatedProductResult.isErr()) return err(updatedProductResult.error);
-    const saveProductResult = await this.productRepository.save(updatedProductResult.value);
+
+    const reserveResult = product.reserve(quantity);
+    if (reserveResult.isErr()) return err(reserveResult.error);
+
+    const saveProductResult = await this.productRepository.save(product);
     if (saveProductResult.isErr()) return err(saveProductResult.error);
-    const deliveryResult = Delivery.create({ transactionId: approvedTransaction.id, customerId: approvedTransaction.customerId ?? '', address: customer.address, city: 'Bogota' });
+
+    const deliveryResult = Delivery.create({ transactionId: transaction.id, customerId: transaction.customerId ?? '', address: customer.address, city: 'Bogota' });
     if (deliveryResult.isErr()) return err(deliveryResult.error);
+
     const saveDeliveryResult = await this.deliveryRepository.save(deliveryResult.value);
     if (saveDeliveryResult.isErr()) return err(saveDeliveryResult.error);
-    const saveTransactionResult = await this.transactionRepository.save(approvedTransaction);
+
+    const saveTransactionResult = await this.transactionRepository.save(transaction);
     if (saveTransactionResult.isErr()) return err(saveTransactionResult.error);
-    return ok(approvedTransaction);
+
+    return ok(transaction);
   }
 
   private async handleDeclined(transaction: Transaction): Promise<Result<Transaction, Error>> {
     const declineResult = transaction.decline();
     if (declineResult.isErr()) return err(declineResult.error);
-    const declinedTransaction = declineResult.value;
-    const saveResult = await this.transactionRepository.save(declinedTransaction);
+    const saveResult = await this.transactionRepository.save(transaction);
     if (saveResult.isErr()) return err(saveResult.error);
-    return ok(declinedTransaction);
+    return ok(transaction);
   }
 
   private async handleFailed(transaction: Transaction): Promise<Result<Transaction, Error>> {
     const failResult = transaction.fail();
     if (failResult.isErr()) return err(failResult.error);
-    const failedTransaction = failResult.value;
-    const saveResult = await this.transactionRepository.save(failedTransaction);
+    const saveResult = await this.transactionRepository.save(transaction);
     if (saveResult.isErr()) return err(saveResult.error);
-    return ok(failedTransaction);
+    return ok(transaction);
   }
 }

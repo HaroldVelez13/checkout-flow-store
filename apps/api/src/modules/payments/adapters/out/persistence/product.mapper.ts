@@ -31,7 +31,7 @@ export class ProductMapper {
     orm.name = domain.name;
     orm.price = domain.price.amount;
     orm.stock = domain.stock.value;
-    orm.reservedStock = 0;
+    orm.reservedStock = domain.stock.reservedStock;
     orm.version = domain.version;
     return orm;
   }
