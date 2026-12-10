@@ -1,5 +1,10 @@
+/**
+ * AppRouter - composes feature pages based on UI screen state.
+ * Only app/ composes features; features never import each other.
+ */
+
 import { useCheckoutFlow } from '@/features/checkout/hooks/useCheckoutFlow.js';
-import { ProductPage } from '@/features/checkout/ui/ProductPage.js';
+import { ProductPage } from '@/features/product/ui/ProductPage.js';
 import { CardDeliveryModal } from '@/features/checkout/ui/CardDeliveryModal.js';
 import { BackdropSummary } from '@/features/checkout/ui/BackdropSummary.js';
 import { StatusPage } from '@/features/checkout/ui/StatusPage.js';

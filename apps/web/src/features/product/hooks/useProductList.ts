@@ -1,6 +1,7 @@
 /**
  * Hook for fetching and managing the product list.
- * Encapsulates the useProducts query logic and loading/error states.
+ * Encapsulates the useQuery data access for products.
+ * Component is presentational; this hook owns data/side effects.
  */
 
 import { useQuery } from '@tanstack/react-query';

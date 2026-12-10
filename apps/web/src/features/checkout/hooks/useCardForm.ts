@@ -71,19 +71,14 @@ export function useCardForm(initialCity = 'bogota') {
       setCardBrand(brand);
 
       // Reformat and preserve caret
-      let newValue = formatCardNumber(digitsOnly);
-      let newCaret = caret;
-
-      // Adjust caret for spaces
-      if (rawValue.length > 0) {
-        const oldDigitsLen = unformatCardNumber(formData.cardNumber).length;
-        const newDigitsLen = digitsOnly.length;
-        if (newDigitsLen > oldDigitsLen) {
-          newCaret = newValue.length;
-        } else if (newDigitsLen < oldDigitsLen) {
-          newCaret = Math.max(0, newValue.length);
-        }
-      }
+      const newValue = formatCardNumber(digitsOnly);
+      const newCaret = computeNewCaret(
+        caret,
+        rawValue.length,
+        unformatCardNumber(formData.cardNumber).length,
+        digitsOnly.length,
+        newValue.length,
+      );
 
       setFormData((prev) => ({ ...prev, cardNumber: newValue }));
 
@@ -166,4 +161,21 @@ export function useCardForm(initialCity = 'bogota') {
     isPhoneValid,
     isFormValid,
   };
+}
+
+/**
+ * Pure helper: compute the new caret position after formatting.
+ * No mutation, no side effects.
+ */
+function computeNewCaret(
+  caret: number,
+  rawValueLength: number,
+  oldDigitsLen: number,
+  newDigitsLen: number,
+  newValueLength: number,
+): number {
+  if (rawValueLength === 0) return caret;
+  if (newDigitsLen > oldDigitsLen) return newValueLength;
+  if (newDigitsLen < oldDigitsLen) return Math.max(0, newValueLength);
+  return caret;
 }

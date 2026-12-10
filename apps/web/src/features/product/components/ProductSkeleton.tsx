@@ -1,16 +1,15 @@
+/**
+ * ProductSkeleton - product grid skeleton shown while products are loading.
+ * Mirrors the ProductPage layout: 3 columns desktop, 1 mobile.
+ */
+
 import { Skeleton } from '@/shared/ui/Skeleton.js';
 
-/**
- * Product grid skeleton shown while products are loading.
- * Mirrors the ProductPage layout: 3 columns desktop, 1 mobile.
- * Each card shows skeleton image rect + skeleton text lines for name/price/stock.
- */
 export function ProductSkeleton() {
   return (
     <div className="min-h-screen bg-wompi-bg px-4 py-8">
       <h2 className="sr-only">Loading products</h2>
 
-      {/* Desktop: 3-column grid skeleton */}
       <div className="hidden lg:grid lg:grid-cols-3 lg:gap-6 max-w-[1100px] mx-auto">
         {[1, 2, 3].map((i) => (
           <Skeleton
@@ -25,7 +24,6 @@ export function ProductSkeleton() {
         ))}
       </div>
 
-      {/* Mobile: single column stack skeleton */}
       <div className="lg:hidden flex flex-col gap-4 max-w-[840px] mx-auto">
         {[1, 2, 3].map((i) => (
           <Skeleton

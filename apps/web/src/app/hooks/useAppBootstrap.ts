@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-
 /**
  * Application bootstrap hook.
  * Checks that VITE_API_URL is configured and signals readiness.
@@ -7,13 +5,15 @@ import { useEffect, useState } from 'react';
  * and the app never shows a blank screen on cold start.
  * PersistGate (inside Providers) handles redux-persist rehydration loading.
  */
+
+import { useEffect, useState, useRef } from 'react';
+
 export function useAppBootstrap() {
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-
     const bootstrap = async () => {
       const apiUrl = import.meta.env.VITE_API_URL;
       if (!apiUrl) {
@@ -22,8 +22,7 @@ export function useAppBootstrap() {
         return;
       }
 
-      // Minimum 600ms so the loader is visible and no blank screen flashes
-      timer = setTimeout(() => {
+      timerRef.current = setTimeout(() => {
         setIsReady(true);
       }, 600);
     };
@@ -31,7 +30,7 @@ export function useAppBootstrap() {
     bootstrap();
 
     return () => {
-      if (timer) clearTimeout(timer);
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
 
