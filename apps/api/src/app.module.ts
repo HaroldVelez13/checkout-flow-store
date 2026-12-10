@@ -6,6 +6,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
+import { InitialSchema1700000000000 } from './migrations/1700000000000-InitialSchema.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -30,6 +31,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         database: configService.get('POSTGRES_DB', 'checkout_flow'),
         synchronize: false,
         logging: false,
+        migrations: [InitialSchema1700000000000],
+        migrationsRun: true,
       }),
       inject: [ConfigService],
     }),
