@@ -1,5 +1,6 @@
 import { err, ok } from 'neverthrow';
-import { Money, Stock } from '../product.js';
+import { Money } from '../value-objects/money.vo.js';
+import { Stock } from '../value-objects/stock.vo.js';
 
 describe('Money value object', () => {
   it('should create money from a valid amount string', () => {
@@ -32,19 +33,187 @@ describe('Money value object', () => {
       expect(negative.error.kind).toBe('invalid_amount');
     }
   });
+
+  it('should add two money objects with the same currency', () => {
+    const m1 = Money.create('1000', 'USD').value;
+    const m2 = Money.create('500', 'USD').value;
+    const result = m1.add(m2);
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.amount).toBe('1500');
+    }
+  });
+
+  it('should reject adding money with different currencies', () => {
+    const m1 = Money.create('1000', 'USD').value;
+    const m2 = Money.create('500', 'COP').value;
+    const result = m1.add(m2);
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should subtract two money objects with the same currency', () => {
+    const m1 = Money.create('1000', 'USD').value;
+    const m2 = Money.create('300', 'USD').value;
+    const result = m1.subtract(m2);
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.amount).toBe('700');
+    }
+  });
+
+  it('should reject subtracting more than available', () => {
+    const m1 = Money.create('100', 'USD').value;
+    const m2 = Money.create('500', 'USD').value;
+    const result = m1.subtract(m2);
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should multiply money by a positive integer factor', () => {
+    const m = Money.create('1000', 'USD').value;
+    const result = m.multiply(3);
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.amount).toBe('3000');
+    }
+  });
+
+  it('should reject multiplying by non-positive factor', () => {
+    const m = Money.create('1000', 'USD').value;
+    expect(m.multiply(0).isErr()).toBe(true);
+    expect(m.multiply(-1).isErr()).toBe(true);
+    expect(m.multiply(1.5).isErr()).toBe(true);
+  });
+
+  it('should detect zero amount', () => {
+    // Money.create requires > 0, so isZero is a utility check on the value
+    const m = Money.create('1000', 'USD').value;
+    expect(m.isZero()).toBe(false);
+    expect(m.isPositive()).toBe(true);
+  });
+
+  it('should default currency to USD when not specified', () => {
+    const result = Money.create('1000');
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.currency).toBe('USD');
+    }
+  });
+
+  it('should reject amount exceeding max safe integer', () => {
+    const result = Money.create(String(BigInt(Number.MAX_SAFE_INTEGER) + 1n), 'USD');
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect(result.error.kind).toBe('invalid_amount');
+    }
+  });
+
+  it('should reject subtracting money with different currencies', () => {
+    const m1 = Money.create('1000', 'USD').value;
+    const m2 = Money.create('500', 'COP').value;
+    const result = m1.subtract(m2);
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should keep currency consistent across operations', () => {
+    const m1 = Money.create('1000', 'COP').value;
+    const m2 = Money.create('500', 'COP').value;
+    const added = m1.add(m2).value;
+    expect(added.currency).toBe('COP');
+    const multiplied = m1.multiply(2).value;
+    expect(multiplied.currency).toBe('COP');
+  });
 });
 
 describe('Stock value object', () => {
-  it('should create stock from a valid non-negative integer', () => {
-    const result = Stock.create(10);
+  it('should create stock from valid non-negative integers', () => {
+    const result = Stock.create(10, 2);
     expect(result.isOk()).toBe(true);
     if (result.isOk()) {
       expect(result.value.value).toBe(10);
+      expect(result.value.reservedStock).toBe(2);
     }
   });
 
   it('should reject negative stock', () => {
-    const result = Stock.create(-1);
+    const result = Stock.create(-1, 0);
     expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject negative reserved stock', () => {
+    const result = Stock.create(10, -1);
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should report canReserve true when enough stock', () => {
+    const stock = Stock.create(10, 2).value;
+    expect(stock.canReserve(5)).toBe(true);
+    expect(stock.canReserve(10)).toBe(true);
+  });
+
+  it('should report canReserve false when not enough stock', () => {
+    const stock = Stock.create(10, 2).value;
+    expect(stock.canReserve(11)).toBe(false);
+    expect(stock.canReserve(-1)).toBe(false);
+  });
+
+  it('should reserve stock, reducing available and increasing reserved', () => {
+    const stock = Stock.create(10, 2).value;
+    const result = stock.reserve(3);
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.value).toBe(7);
+      expect(result.value.reservedStock).toBe(5);
+    }
+  });
+
+  it('should reject reserve when insufficient stock', () => {
+    const stock = Stock.create(10, 2).value;
+    expect(stock.reserve(11).isErr()).toBe(true);
+  });
+
+  it('should release reserved stock, increasing available and reducing reserved', () => {
+    const stock = Stock.create(10, 5).value;
+    const result = stock.release(3);
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.value).toBe(13);
+      expect(result.value.reservedStock).toBe(2);
+    }
+  });
+
+  it('should reject release when exceeding reserved stock', () => {
+    const stock = Stock.create(10, 2).value;
+    expect(stock.release(3).isErr()).toBe(true);
+  });
+
+  it('should confirm reserved stock, reducing both available and reserved', () => {
+    const stock = Stock.create(10, 5).value;
+    const result = stock.confirm(3);
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.value).toBe(7);
+      expect(result.value.reservedStock).toBe(2);
+    }
+  });
+
+  it('should reject confirm when exceeding reserved stock', () => {
+    const stock = Stock.create(10, 2).value;
+    expect(stock.confirm(3).isErr()).toBe(true);
+  });
+
+  it('should detect low stock when value is at or below threshold', () => {
+    const stock = Stock.create(5, 0).value;
+    expect(stock.isLowStock(5)).toBe(true);
+    expect(stock.isLowStock(10)).toBe(true);
+    expect(stock.isLowStock(4)).toBe(false);
+  });
+
+  it('should be immutable - reserve returns a new instance', () => {
+    const stock = Stock.create(10, 2).value;
+    const reserved = stock.reserve(3).value;
+    expect(stock.value).toBe(10);
+    expect(stock.reservedStock).toBe(2);
+    expect(reserved.value).toBe(7);
+    expect(reserved.reservedStock).toBe(5);
   });
 });

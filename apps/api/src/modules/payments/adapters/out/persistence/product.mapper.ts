@@ -1,7 +1,8 @@
 import { err, ok, Result } from 'neverthrow';
 import { ProductOrm } from './product.orm-entity.js';
 import { Product } from '../../../domain/product.js';
-import { Money, Stock } from '../../../domain/product.js';
+import { Money } from '../../../domain/value-objects/money.vo.js';
+import { Stock } from '../../../domain/value-objects/stock.vo.js';
 
 export class ProductMapper {
   static toDomain(orm: ProductOrm): Result<Product, Error> {
@@ -10,7 +11,7 @@ export class ProductMapper {
       return err(priceResult.error);
     }
 
-    const stockResult = Stock.create(orm.stock);
+    const stockResult = Stock.create(orm.stock, orm.reservedStock);
     if (stockResult.isErr()) {
       return err(stockResult.error);
     }

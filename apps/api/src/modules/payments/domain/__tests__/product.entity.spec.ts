@@ -1,8 +1,10 @@
-import { Money, Product, Stock } from '../product.js';
+import { Money } from '../value-objects/money.vo.js';
+import { Stock } from '../value-objects/stock.vo.js';
+import { Product } from '../product.js';
 
 function validProps() {
-  const moneyResult = Money.create(1000, 'USD');
-  const stockResult = Stock.create(10);
+  const moneyResult = Money.create('1000', 'USD');
+  const stockResult = Stock.create(10, 0);
   expect(moneyResult.isOk()).toBe(true);
   expect(stockResult.isOk()).toBe(true);
   return {

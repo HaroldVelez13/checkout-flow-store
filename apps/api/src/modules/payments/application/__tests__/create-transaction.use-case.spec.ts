@@ -1,4 +1,5 @@
 import { err, ok, Result } from 'neverthrow';
+import { QueryFailedError } from 'typeorm';
 import { CreateTransactionUseCase } from '../create-transaction.use-case.js';
 import {
   PRODUCT_REPOSITORY,
@@ -11,7 +12,8 @@ import {
 import { Product } from '../../domain/product.js';
 import { Customer } from '../../domain/customer.js';
 import { Transaction } from '../../domain/transaction.js';
-import { Money, Stock } from '../../domain/product.js';
+import { Money } from '../../domain/value-objects/money.vo.js';
+import { Stock } from '../../domain/value-objects/stock.vo.js';
 
 class MockQueryRunner {
   query: (sql: string, params?: any[]) => Promise<any>;
@@ -159,7 +161,7 @@ function makeProduct(props: {
   priceAmount: string;
   id?: string;
 }): Product {
-  const stockResult = Stock.create(props.stockValue);
+  const stockResult = Stock.create(props.stockValue, 0);
   const priceResult = Money.create(props.priceAmount);
   if (stockResult.isErr() || priceResult.isErr()) {
     throw new Error('Failed to create test product');
@@ -405,6 +407,28 @@ describe('CreateTransactionUseCase', () => {
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
       expect((result.error as Error).message).toContain('duplicate');
+    }
+  });
+
+  it('should handle QueryFailedError with non-duplicate code', async () => {
+    createUseCase(async () => {
+      throw new QueryFailedError('SELECT ...', [], { code: '42P01', message: 'db error' });
+    });
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+
+    const result = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect((result.error as Error).kind).toBe('query_failed');
     }
   });
 

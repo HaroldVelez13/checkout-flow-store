@@ -20,7 +20,8 @@ import { Customer } from '../../domain/customer.js';
 import { Delivery } from '../../domain/delivery.js';
 import { TransactionStatus } from '../../domain/transaction.js';
 import { DeliveryStatus } from '../../domain/delivery.js';
-import { Money, Stock } from '../../domain/product.js';
+import { Money } from '../../domain/value-objects/money.vo.js';
+import { Stock } from '../../domain/value-objects/stock.vo.js';
 
 class MockTransactionRepository implements TransactionRepository {
   private transaction: Transaction | null = null;
@@ -176,7 +177,7 @@ function makeProduct(props: {
   priceAmount: string;
   id?: string;
 }): Product {
-  const stockResult = Stock.create(props.stockValue);
+  const stockResult = Stock.create(props.stockValue, 0);
   const priceResult = Money.create(props.priceAmount);
   if (stockResult.isErr() || priceResult.isErr()) {
     throw new Error('Failed to create test product');
@@ -317,6 +318,27 @@ describe('ProcessWompiPaymentUseCase', () => {
     });
 
     expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when transaction is not in PENDING status', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+      status: TransactionStatus.APPROVED,
+    });
+    transactionRepo.setTransaction(transaction);
+    wompiGateway.setChargeResult(ok({ id: 'wompi-6', status: 'APPROVED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect((result.error as Error).kind).toBe('invalid_status');
+    }
   });
 
   it('should reject when Wompi charge fails', async () => {

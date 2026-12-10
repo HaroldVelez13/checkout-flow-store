@@ -1,7 +1,8 @@
 import { ProductMapper } from '../product.mapper.js';
 import { ProductOrm } from '../product.orm-entity.js';
 import { Product } from '../../../../domain/product.js';
-import { Money, Stock } from '../../../../domain/product.js';
+import { Money } from '../../../../domain/value-objects/money.vo.js';
+import { Stock } from '../../../../domain/value-objects/stock.vo.js';
 
 describe('ProductMapper', () => {
   describe('toDomain', () => {
@@ -11,6 +12,7 @@ describe('ProductMapper', () => {
       orm.name = 'Test Product';
       orm.price = '10000';
       orm.stock = 50;
+      orm.reservedStock = 0;
       orm.version = 1;
 
       const result = ProductMapper.toDomain(orm);
@@ -31,6 +33,7 @@ describe('ProductMapper', () => {
       orm.name = 'Test Product';
       orm.price = 'invalid';
       orm.stock = 50;
+      orm.reservedStock = 0;
       orm.version = 1;
 
       const result = ProductMapper.toDomain(orm);
@@ -44,6 +47,7 @@ describe('ProductMapper', () => {
       orm.name = 'Test Product';
       orm.price = '10000';
       orm.stock = -1;
+      orm.reservedStock = 0;
       orm.version = 1;
 
       const result = ProductMapper.toDomain(orm);
@@ -55,7 +59,7 @@ describe('ProductMapper', () => {
   describe('toOrm', () => {
     it('should map a Product domain entity to an ORM entity', () => {
       const priceResult = Money.create('10000', 'USD');
-      const stockResult = Stock.create(50);
+      const stockResult = Stock.create(50, 0);
       expect(priceResult.isOk()).toBe(true);
       expect(stockResult.isOk()).toBe(true);
 

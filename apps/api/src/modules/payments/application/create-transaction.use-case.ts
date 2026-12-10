@@ -4,7 +4,7 @@ import { err, ok, Result } from 'neverthrow';
 import { PRODUCT_REPOSITORY, CUSTOMER_REPOSITORY, TRANSACTION_REPOSITORY, ProductRepository, CustomerRepository, TransactionRepository } from '../domain/ports.js';
 import { Customer } from '../domain/customer.js';
 import { Transaction } from '../domain/transaction.js';
-import { Money } from '../domain/product.js';
+import { Money } from '../domain/value-objects/money.vo.js';
 
 class DomainError extends Error {
   constructor(public readonly kind: string, message: string) { super(message); this.name = 'DomainError'; }

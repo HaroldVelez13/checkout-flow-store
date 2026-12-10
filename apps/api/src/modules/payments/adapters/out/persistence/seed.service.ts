@@ -5,7 +5,8 @@ import {
   ProductRepository,
 } from '../../../domain/ports.js';
 import { Product } from '../../../domain/product.js';
-import { Money, Stock } from '../../../domain/product.js';
+import { Money } from '../../../domain/value-objects/money.vo.js';
+import { Stock } from '../../../domain/value-objects/stock.vo.js';
 
 @Injectable()
 export class SeedService implements OnApplicationBootstrap {
@@ -61,7 +62,7 @@ export class SeedService implements OnApplicationBootstrap {
           continue;
         }
 
-        const stockResult = Stock.create(p.stock);
+        const stockResult = Stock.create(p.stock, 0);
         if (stockResult.isErr()) {
           this.logger.error(
             `Failed to create stock for ${p.name}: ${stockResult.error.message}`,

@@ -2,7 +2,8 @@ import { Injectable, Inject } from '@nestjs/common';
 import { err, ok, Result } from 'neverthrow';
 import { TRANSACTION_REPOSITORY, PRODUCT_REPOSITORY, DELIVERY_REPOSITORY, CUSTOMER_REPOSITORY, WOMPI_GATEWAY, TransactionRepository, ProductRepository, DeliveryRepository, CustomerRepository, WompiGateway } from '../domain/ports.js';
 import { Transaction } from '../domain/transaction.js';
-import { Product, Stock } from '../domain/product.js';
+import { Product } from '../domain/product.js';
+import { Stock } from '../domain/value-objects/stock.vo.js';
 import { Delivery } from '../domain/delivery.js';
 
 class DomainError extends Error {
@@ -76,7 +77,7 @@ export class ProcessWompiPaymentUseCase {
     const pricePerUnit = parseInt(product.price.amount, 10);
     const quantity = pricePerUnit > 0 ? Math.round(transaction.amountInCents / pricePerUnit) : 0;
     const newStockValue = product.stock.value - quantity;
-    const stockResult = Stock.create(newStockValue);
+    const stockResult = Stock.create(newStockValue, product.stock.reservedStock);
     if (stockResult.isErr()) return err(stockResult.error);
     const updatedProductResult = Product.create({ id: product.id, name: product.name, price: product.price, stock: stockResult.value, version: product.version });
     if (updatedProductResult.isErr()) return err(updatedProductResult.error);
