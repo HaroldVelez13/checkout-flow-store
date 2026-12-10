@@ -1,8 +1,10 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:15-alpine
     ports:
       - "5432:5432"
+    env_file:
+      - .env
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -21,6 +23,8 @@ services:
       dockerfile: apps/api/Dockerfile.dev
     ports:
       - "3000:3000"
+    env_file:
+      - .env
     depends_on:
       db:
         condition: service_healthy
@@ -37,6 +41,8 @@ services:
       dockerfile: apps/web/Dockerfile.dev
     ports:
       - "5173:5173"
+    env_file:
+      - .env
     depends_on:
       - api
     environment:

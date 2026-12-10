@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "checkout-flow-store API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST /transactions",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"PRODUCT_UUID\",\n  \"quantity\": 1,\n  \"customerEmail\": \"customer@example.com\",\n  \"customerName\": \"John Doe\",\n  \"acceptanceToken\": \"ACCEPTANCE_TOKEN\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/transactions",
+          "host": ["{{base_url}}"],
+          "path": ["transactions"]
+        }
+      }
+    },
+    {
+      "name": "POST /transactions/:id/pay",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cardToken\": \"card_token_123\",\n  \"installments\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/transactions/{{transaction_id}}/pay",
+          "host": ["{{base_url}}"],
+          "path": ["transactions", "{{transaction_id}}", "pay"]
+        }
+      }
+    },
+    {
+      "name": "GET /transactions/:id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/transactions/{{transaction_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["transactions", "{{transaction_id}}"]
+        }
+      }
+    },
+    {
+      "name": "GET /transactions/reference/:reference",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/transactions/reference/{{reference}}",
+          "host": ["{{base_url}}"],
+          "path": ["transactions", "reference", "{{reference}}"]
+        }
+      }
+    },
+    {
+      "name": "GET /products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": ["{{base_url}}"],
+          "path": ["products"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "transaction_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reference",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
