@@ -6,7 +6,7 @@ import { err, ok } from 'neverthrow';
 import { jest } from '@jest/globals';
 
 const mockProductRepository = () => ({
-  findAll: jest.fn(),
+  count: jest.fn(),
   save: jest.fn(),
 });
 
@@ -35,54 +35,52 @@ describe('SeedService', () => {
     jest.restoreAllMocks();
   });
 
-  describe('onModuleInit', () => {
+  describe('onApplicationBootstrap', () => {
     it('should skip seeding when products already exist', async () => {
-      mockRepo.findAll.mockResolvedValue(ok([{ id: 'prod-1' } as any]));
+      mockRepo.count.mockResolvedValue(ok(3));
 
-      await service.onModuleInit();
+      await service.onApplicationBootstrap();
 
-      expect(mockRepo.findAll).toHaveBeenCalledTimes(1);
+      expect(mockRepo.count).toHaveBeenCalledTimes(1);
       expect(mockRepo.save).not.toHaveBeenCalled();
-      expect(loggerLogSpy).toHaveBeenCalledWith(
-        'Products already seeded, skipping.',
-      );
+      expect(loggerLogSpy).toHaveBeenCalledWith('Seed skipped, products exist');
     });
 
     it('should seed products when database is empty', async () => {
-      mockRepo.findAll.mockResolvedValue(ok([]));
+      mockRepo.count.mockResolvedValue(ok(0));
       mockRepo.save.mockResolvedValue(ok(undefined));
 
-      await service.onModuleInit();
+      await service.onApplicationBootstrap();
 
-      expect(mockRepo.findAll).toHaveBeenCalledTimes(1);
+      expect(mockRepo.count).toHaveBeenCalledTimes(1);
       expect(mockRepo.save).toHaveBeenCalledTimes(3);
       expect(loggerLogSpy).toHaveBeenCalledWith('Seeded product: Product A');
       expect(loggerLogSpy).toHaveBeenCalledWith('Seeded product: Product B');
       expect(loggerLogSpy).toHaveBeenCalledWith('Seeded product: Product C');
     });
 
-    it('should log error when findAll fails', async () => {
-      mockRepo.findAll.mockResolvedValue(
+    it('should log error when count fails', async () => {
+      mockRepo.count.mockResolvedValue(
         err(new Error('db connection error')),
       );
 
-      await service.onModuleInit();
+      await service.onApplicationBootstrap();
 
-      expect(mockRepo.findAll).toHaveBeenCalledTimes(1);
+      expect(mockRepo.count).toHaveBeenCalledTimes(1);
       expect(mockRepo.save).not.toHaveBeenCalled();
       expect(loggerErrorSpy).toHaveBeenCalledWith(
-        'Failed to check existing products: db connection error',
+        'Failed to count products: db connection error',
       );
     });
 
     it('should continue seeding when one product save fails', async () => {
-      mockRepo.findAll.mockResolvedValue(ok([]));
+      mockRepo.count.mockResolvedValue(ok(0));
       mockRepo.save
         .mockResolvedValueOnce(ok(undefined))
         .mockResolvedValueOnce(err(new Error('save failed')))
         .mockResolvedValueOnce(ok(undefined));
 
-      await service.onModuleInit();
+      await service.onApplicationBootstrap();
 
       expect(mockRepo.save).toHaveBeenCalledTimes(3);
       expect(loggerErrorSpy).toHaveBeenCalledWith(

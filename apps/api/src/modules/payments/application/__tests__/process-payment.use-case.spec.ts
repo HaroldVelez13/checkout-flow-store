@@ -91,6 +91,10 @@ class MockProductRepository implements ProductRepository {
   async findByReference(): Promise<Result<Transaction | null, Error>> {
     return ok(null);
   }
+
+  async count(): Promise<Result<number, Error>> {
+    return ok(this.product ? 1 : 0);
+  }
 }
 
 class MockDeliveryRepository implements DeliveryRepository {

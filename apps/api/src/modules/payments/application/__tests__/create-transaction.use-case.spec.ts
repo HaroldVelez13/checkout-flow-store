@@ -74,6 +74,10 @@ class MockProductRepository implements ProductRepository {
   async findAll(): Promise<Result<Product[], Error>> {
     return ok(this.product ? [this.product] : []);
   }
+
+  async count(): Promise<Result<number, Error>> {
+    return ok(this.product ? 1 : 0);
+  }
 }
 
 class MockCustomerRepository implements CustomerRepository {

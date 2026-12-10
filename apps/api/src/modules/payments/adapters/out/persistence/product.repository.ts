@@ -89,6 +89,25 @@ export class TypeOrmProductRepository implements ProductRepository {
       );
     }
   }
+
+  async count(): Promise<Result<number, Error>> {
+    try {
+      const count = await this.repository.count();
+      return ok(count);
+    } catch (error) {
+      if (error instanceof QueryFailedError) {
+        return err(
+          new PersistenceError(
+            'query_failed',
+            `Failed to count products: ${error.message}`,
+          ),
+        );
+      }
+      return err(
+        new PersistenceError('unknown', `Failed to count products: ${error}`),
+      );
+    }
+  }
 }
 
 export { PRODUCT_REPOSITORY };

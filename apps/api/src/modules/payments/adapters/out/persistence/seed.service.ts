@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
+import { Injectable, OnApplicationBootstrap, Logger } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import {
   PRODUCT_REPOSITORY,
@@ -8,7 +8,7 @@ import { Product } from '../../../domain/product.js';
 import { Money, Stock } from '../../../domain/product.js';
 
 @Injectable()
-export class SeedService implements OnModuleInit {
+export class SeedService implements OnApplicationBootstrap {
   private readonly logger = new Logger(SeedService.name);
 
   constructor(
@@ -16,18 +16,18 @@ export class SeedService implements OnModuleInit {
     private readonly productRepository: ProductRepository,
   ) {}
 
-  async onModuleInit() {
+  async onApplicationBootstrap() {
     try {
-      const result = await this.productRepository.findAll();
-      if (result.isErr()) {
+      const countResult = await this.productRepository.count();
+      if (countResult.isErr()) {
         this.logger.error(
-          `Failed to check existing products: ${result.error.message}`,
+          `Failed to count products: ${countResult.error.message}`,
         );
         return;
       }
 
-      if (result.value && result.value.length > 0) {
-        this.logger.log('Products already seeded, skipping.');
+      if (countResult.value && countResult.value > 0) {
+        this.logger.log('Seed skipped, products exist');
         return;
       }
 
