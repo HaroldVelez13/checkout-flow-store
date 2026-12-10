@@ -4,7 +4,7 @@ import { Repository, QueryFailedError } from 'typeorm';
 import { err, ok, Result } from 'neverthrow';
 import { ApiIdempotencyOrm } from './api-idempotency.orm-entity.js';
 
-type IdempotencyRecord = {
+export type IdempotencyRecord = {
   idempotencyKey: string;
   reference: string;
   result: Record<string, unknown>;

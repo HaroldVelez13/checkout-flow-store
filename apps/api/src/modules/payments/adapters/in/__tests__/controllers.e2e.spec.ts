@@ -7,10 +7,10 @@ import { TransactionsController } from '../transactions.controller.js';
 import { ProductsController } from '../products.controller.js';
 import { CreateTransactionUseCase } from '../../../application/create-transaction.use-case.js';
 import { ProcessWompiPaymentUseCase } from '../../../application/process-payment.use-case.js';
+import { IdempotencyService } from '../../../application/services/idempotency.service.js';
 import {
   PRODUCT_REPOSITORY,
   TRANSACTION_REPOSITORY,
-  API_IDEMPOTENCY_REPOSITORY,
 } from '../../../domain/ports.js';
 
 const mockExecute = () => Promise.resolve({ isOk: () => true, value: {} });
@@ -49,11 +49,12 @@ describe('Controllers (e2e)', () => {
           useValue: mockRepo,
         },
         {
-          provide: API_IDEMPOTENCY_REPOSITORY,
+          provide: IdempotencyService,
           useValue: {
-            findByKey: () => ok(null),
-            createProcessing: () => ok(undefined),
-            complete: () => ok(undefined),
+            checkExisting: () => ok(null),
+            saveProcessing: () => ok(undefined),
+            saveCompleted: () => ok(undefined),
+            saveFailed: () => ok(undefined),
           },
         },
       ],

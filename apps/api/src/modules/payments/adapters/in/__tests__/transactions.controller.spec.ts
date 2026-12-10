@@ -2,11 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionsController } from '../transactions.controller.js';
 import { CreateTransactionUseCase } from '../../../application/create-transaction.use-case.js';
 import { ProcessWompiPaymentUseCase } from '../../../application/process-payment.use-case.js';
+import { IdempotencyService } from '../../../application/services/idempotency.service.js';
 import {
-  PRODUCT_REPOSITORY,
   TRANSACTION_REPOSITORY,
-  API_IDEMPOTENCY_REPOSITORY,
-  ProductRepository,
   TransactionRepository,
 } from '../../../domain/ports.js';
 import { err, ok, Result } from 'neverthrow';
@@ -18,12 +16,9 @@ describe('TransactionsController', () => {
   let controller: TransactionsController;
   let mockCreateTransactionUseCase: jest.Mocked<CreateTransactionUseCase>;
   let mockProcessWompiPaymentUseCase: jest.Mocked<ProcessWompiPaymentUseCase>;
-  let mockProductRepository: jest.Mocked<ProductRepository>;
   let mockTransactionRepository: jest.Mocked<TransactionRepository>;
-  let mockIdempotencyRepository: jest.Mocked<{
-    findByKey: () => Result<{ idempotencyKey: string; reference: string; result: Record<string, unknown>; status: string } | null, Error>;
-    createProcessing: () => Result<void, Error>;
-    complete: () => Result<void, Error>;
+  let mockIdempotencyService: jest.Mocked<{
+    withIdempotency: <T>(key: string, execute: () => Promise<Result<T, Error>>) => Promise<Result<T, Error>>;
   }>;
 
   beforeEach(async () => {
@@ -35,26 +30,16 @@ describe('TransactionsController', () => {
       execute: jest.fn(),
     } as unknown as jest.Mocked<ProcessWompiPaymentUseCase>;
 
-    mockProductRepository = {
-      findById: jest.fn(),
-      save: jest.fn(),
-      findAll: jest.fn(),
-    } as unknown as jest.Mocked<ProductRepository>;
-
     mockTransactionRepository = {
       findById: jest.fn(),
       findByReference: jest.fn(),
       save: jest.fn(),
     } as unknown as jest.Mocked<TransactionRepository>;
 
-    mockIdempotencyRepository = {
-      findByKey: jest.fn(() => ok(null)),
-      createProcessing: jest.fn(() => ok(undefined)),
-      complete: jest.fn(() => ok(undefined)),
+    mockIdempotencyService = {
+      withIdempotency: jest.fn(async <T>(key: string, execute: () => Promise<Result<T, Error>>) => execute()),
     } as unknown as jest.Mocked<{
-      findByKey: () => Result<{ idempotencyKey: string; reference: string; result: Record<string, unknown>; status: string } | null, Error>;
-      createProcessing: () => Result<void, Error>;
-      complete: () => Result<void, Error>;
+      withIdempotency: <T>(key: string, execute: () => Promise<Result<T, Error>>) => Promise<Result<T, Error>>;
     }>;
 
     const module: TestingModule = await Test.createTestingModule({
@@ -62,9 +47,8 @@ describe('TransactionsController', () => {
       providers: [
         { provide: CreateTransactionUseCase, useValue: mockCreateTransactionUseCase },
         { provide: ProcessWompiPaymentUseCase, useValue: mockProcessWompiPaymentUseCase },
-        { provide: PRODUCT_REPOSITORY, useValue: mockProductRepository },
         { provide: TRANSACTION_REPOSITORY, useValue: mockTransactionRepository },
-        { provide: API_IDEMPOTENCY_REPOSITORY, useValue: mockIdempotencyRepository },
+        { provide: IdempotencyService, useValue: mockIdempotencyService },
       ],
     }).compile();
 
