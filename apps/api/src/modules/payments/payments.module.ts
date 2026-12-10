@@ -5,10 +5,12 @@ import { ProductOrm } from './adapters/out/persistence/product.orm-entity.js';
 import { TransactionOrm } from './adapters/out/persistence/transaction.orm-entity.js';
 import { CustomerOrm } from './adapters/out/persistence/customer.orm-entity.js';
 import { DeliveryOrm } from './adapters/out/persistence/delivery.orm-entity.js';
+import { ApiIdempotencyOrm } from './adapters/out/persistence/api-idempotency.orm-entity.js';
 import { TypeOrmProductRepository } from './adapters/out/persistence/product.repository.js';
 import { TypeOrmTransactionRepository } from './adapters/out/persistence/transaction.repository.js';
 import { TypeOrmCustomerRepository } from './adapters/out/persistence/customer.repository.js';
 import { TypeOrmDeliveryRepository } from './adapters/out/persistence/delivery.repository.js';
+import { ApiIdempotencyRepository } from './adapters/out/persistence/api-idempotency.repository.js';
 import { WompiModule } from './adapters/out/wompi/wompi.module.js';
 import { WompiTransactionsService } from './adapters/out/wompi/wompi-transactions.service.js';
 import { SeedService } from './adapters/out/persistence/seed.service.js';
@@ -27,7 +29,13 @@ import {
 @Module({
   imports: [
     ConfigModule,
-    TypeOrmModule.forFeature([ProductOrm, TransactionOrm, CustomerOrm, DeliveryOrm]),
+    TypeOrmModule.forFeature([
+      ProductOrm,
+      TransactionOrm,
+      CustomerOrm,
+      DeliveryOrm,
+      ApiIdempotencyOrm,
+    ]),
     WompiModule,
   ],
   providers: [
@@ -46,6 +54,10 @@ import {
     {
       provide: DELIVERY_REPOSITORY,
       useClass: TypeOrmDeliveryRepository,
+    },
+    {
+      provide: ApiIdempotencyRepository,
+      useClass: ApiIdempotencyRepository,
     },
     {
       provide: WOMPI_GATEWAY,

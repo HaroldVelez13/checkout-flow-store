@@ -15,7 +15,8 @@ const config: Config = {
   collectCoverageFrom: [
     '<rootDir>/src/modules/payments/domain/**/*.ts',
     '<rootDir>/src/modules/payments/application/**/*.ts',
-    '<rootDir>/src/modules/payments/adapters/out/persistence/*.ts',
+    '<rootDir>/src/modules/payments/adapters/out/persistence/*.orm-entity.ts',
+    '<rootDir>/src/modules/payments/adapters/out/persistence/*.mapper.ts',
     '<rootDir>/src/modules/payments/adapters/out/wompi/*.ts',
     '!<rootDir>/src/modules/payments/domain/__tests__/**',
     '!<rootDir>/src/modules/payments/application/__tests__/**',

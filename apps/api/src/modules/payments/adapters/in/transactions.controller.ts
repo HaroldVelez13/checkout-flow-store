@@ -7,6 +7,7 @@ import {
   Inject,
   NotFoundException,
   BadRequestException,
+  Headers,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { err, ok, Result } from 'neverthrow';
@@ -21,12 +22,14 @@ import {
   TRANSACTION_REPOSITORY,
   ProductRepository,
   TransactionRepository,
+  API_IDEMPOTENCY_REPOSITORY,
 } from '../../domain/ports.js';
 import { CreateTransactionDto } from './http/dto/create-transaction.dto.js';
 import { ProcessPaymentDto } from './http/dto/process-payment.dto.js';
 import { PaginationDto } from './http/dto/pagination.dto.js';
 import { Product } from '../../domain/product.js';
 import { Transaction } from '../../domain/transaction.js';
+import { ApiIdempotencyRepository } from '../../adapters/out/persistence/api-idempotency.repository.js';
 
 @ApiTags('transactions')
 @ApiBearerAuth()
@@ -41,6 +44,8 @@ export class TransactionsController {
     private readonly productRepository: ProductRepository,
     @Inject(TRANSACTION_REPOSITORY)
     private readonly transactionRepository: TransactionRepository,
+    @Inject(API_IDEMPOTENCY_REPOSITORY)
+    private readonly idempotencyRepository: ApiIdempotencyRepository,
   ) {}
 
   @Post()
@@ -53,7 +58,54 @@ export class TransactionsController {
     status: 400,
     description: 'Validation error or business rule violation',
   })
-  async createTransaction(@Body() dto: CreateTransactionDto) {
+  async createTransaction(
+    @Body() dto: CreateTransactionDto,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    const key = idempotencyKey ?? `idem-${crypto.randomUUID()}`;
+
+    // Fast path: check if idempotency record exists and is completed
+    const existing = await this.idempotencyRepository.findByKey(key);
+    if (existing.isErr()) {
+      return {
+        success: false,
+        error: { kind: 'query_failed', message: existing.error.message },
+      };
+    }
+    const record = existing.value;
+    if (record && record.status === 'COMPLETED') {
+      return {
+        success: true,
+        data: record.result,
+        idempotent: true,
+      };
+    }
+
+    // Insert PROCESSING record before business logic
+    const createResult = await this.idempotencyRepository.createProcessing(key, '');
+    if (createResult.isErr()) {
+      // Duplicate key - another request is processing or completed
+      const retry = await this.idempotencyRepository.findByKey(key);
+      if (retry.isErr() || !retry.value) {
+        return {
+          success: false,
+          error: { kind: 'duplicate_reference', message: 'Duplicate idempotency key' },
+        };
+      }
+      if (retry.value!.status === 'COMPLETED') {
+        return {
+          success: true,
+          data: retry.value!.result,
+          idempotent: true,
+        };
+      }
+      return {
+        success: false,
+        error: { kind: 'conflict', message: 'Request already in progress' },
+      };
+    }
+
+    // Execute business logic
     const result: Result<Transaction, Error> =
       await this.createTransactionUseCase.execute({
         productId: dto.productId,
@@ -62,9 +114,15 @@ export class TransactionsController {
         customerName: dto.customerName,
         acceptanceToken: dto.acceptanceToken,
         cardToken: dto.cardToken,
+        idempotencyKey: key,
       });
 
     if (result.isErr()) {
+      // Mark idempotency as failed
+      await this.idempotencyRepository.complete(key, {
+        success: false,
+        error: { kind: (result.error as { kind?: string })?.kind ?? 'error', message: result.error.message },
+      });
       const e = result.error as unknown as { kind: string; message: string };
       return {
         success: false,
@@ -72,7 +130,7 @@ export class TransactionsController {
       };
     }
 
-    return {
+    const responseData = {
       success: true,
       data: {
         id: result.value.id,
@@ -85,6 +143,12 @@ export class TransactionsController {
         createdAt: result.value.createdAt,
       },
     };
+
+    // Update idempotency record to COMPLETED with result
+    // Store the reference in the processing record too
+    await this.idempotencyRepository.complete(key, responseData);
+
+    return responseData;
   }
 
   @Post(':id/pay')
@@ -100,9 +164,50 @@ export class TransactionsController {
   async processPayment(
     @Param('id') id: string,
     @Body() dto: ProcessPaymentDto,
+    @Headers('idempotency-key') idempotencyKey?: string,
   ) {
-    // The WOMPI_GATEWAY is injected into the use case via the module
-    // We need to pass it through. For now, delegate to the use case.
+    const key = idempotencyKey ?? `idem-${crypto.randomUUID()}`;
+
+    // Fast path: check if idempotency record exists and is completed
+    const existing = await this.idempotencyRepository.findByKey(key);
+    if (existing.isErr()) {
+      return {
+        success: false,
+        error: { kind: 'query_failed', message: existing.error.message },
+      };
+    }
+    const record = existing.value;
+    if (record && record.status === 'COMPLETED') {
+      return {
+        success: true,
+        data: record.result,
+        idempotent: true,
+      };
+    }
+
+    // Insert PROCESSING record before business logic
+    const createResult = await this.idempotencyRepository.createProcessing(key, '');
+    if (createResult.isErr()) {
+      const retry = await this.idempotencyRepository.findByKey(key);
+      if (retry.isErr() || !retry.value) {
+        return {
+          success: false,
+          error: { kind: 'duplicate_reference', message: 'Duplicate idempotency key' },
+        };
+      }
+      if (retry.value!.status === 'COMPLETED') {
+        return {
+          success: true,
+          data: retry.value!.result,
+          idempotent: true,
+        };
+      }
+      return {
+        success: false,
+        error: { kind: 'conflict', message: 'Request already in progress' },
+      };
+    }
+
     const result: Result<Transaction, Error> =
       await this.processWompiPaymentUseCase.execute({
         transactionId: id,
@@ -110,6 +215,10 @@ export class TransactionsController {
       });
 
     if (result.isErr()) {
+      await this.idempotencyRepository.complete(key, {
+        success: false,
+        error: { kind: (result.error as { kind?: string })?.kind ?? 'error', message: result.error.message },
+      });
       const e = result.error as unknown as { kind: string; message: string };
       return {
         success: false,
@@ -117,7 +226,7 @@ export class TransactionsController {
       };
     }
 
-    return {
+    const responseData = {
       success: true,
       data: {
         id: result.value.id,
@@ -126,6 +235,10 @@ export class TransactionsController {
         updatedAt: result.value.updatedAt,
       },
     };
+
+    await this.idempotencyRepository.complete(key, responseData);
+
+    return responseData;
   }
 
   @Get(':id')

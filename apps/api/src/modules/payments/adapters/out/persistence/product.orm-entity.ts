@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -10,6 +11,8 @@ import {
 
 @Entity('products')
 @Index(['name'], { unique: true })
+@Check('"stock" >= 0')
+@Check('"reservedStock" >= 0')
 export class ProductOrm {
   @PrimaryGeneratedColumn('uuid')
   id: string;

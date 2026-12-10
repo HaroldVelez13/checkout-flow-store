@@ -5,6 +5,7 @@ import { ProcessWompiPaymentUseCase } from '../../../application/process-payment
 import {
   PRODUCT_REPOSITORY,
   TRANSACTION_REPOSITORY,
+  API_IDEMPOTENCY_REPOSITORY,
   ProductRepository,
   TransactionRepository,
 } from '../../../domain/ports.js';
@@ -19,6 +20,11 @@ describe('TransactionsController', () => {
   let mockProcessWompiPaymentUseCase: jest.Mocked<ProcessWompiPaymentUseCase>;
   let mockProductRepository: jest.Mocked<ProductRepository>;
   let mockTransactionRepository: jest.Mocked<TransactionRepository>;
+  let mockIdempotencyRepository: jest.Mocked<{
+    findByKey: () => Result<{ idempotencyKey: string; reference: string; result: Record<string, unknown>; status: string } | null, Error>;
+    createProcessing: () => Result<void, Error>;
+    complete: () => Result<void, Error>;
+  }>;
 
   beforeEach(async () => {
     mockCreateTransactionUseCase = {
@@ -41,6 +47,16 @@ describe('TransactionsController', () => {
       save: jest.fn(),
     } as unknown as jest.Mocked<TransactionRepository>;
 
+    mockIdempotencyRepository = {
+      findByKey: jest.fn(() => ok(null)),
+      createProcessing: jest.fn(() => ok(undefined)),
+      complete: jest.fn(() => ok(undefined)),
+    } as unknown as jest.Mocked<{
+      findByKey: () => Result<{ idempotencyKey: string; reference: string; result: Record<string, unknown>; status: string } | null, Error>;
+      createProcessing: () => Result<void, Error>;
+      complete: () => Result<void, Error>;
+    }>;
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TransactionsController],
       providers: [
@@ -48,6 +64,7 @@ describe('TransactionsController', () => {
         { provide: ProcessWompiPaymentUseCase, useValue: mockProcessWompiPaymentUseCase },
         { provide: PRODUCT_REPOSITORY, useValue: mockProductRepository },
         { provide: TRANSACTION_REPOSITORY, useValue: mockTransactionRepository },
+        { provide: API_IDEMPOTENCY_REPOSITORY, useValue: mockIdempotencyRepository },
       ],
     }).compile();
 
@@ -90,6 +107,7 @@ describe('TransactionsController', () => {
         customerName: 'John Doe',
         acceptanceToken: 'token_123',
         cardToken: undefined,
+        idempotencyKey: expect.any(String),
       });
     });
 

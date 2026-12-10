@@ -1,3 +1,4 @@
+import { err, ok, Result } from 'neverthrow';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -9,6 +10,7 @@ import { ProcessWompiPaymentUseCase } from '../../../application/process-payment
 import {
   PRODUCT_REPOSITORY,
   TRANSACTION_REPOSITORY,
+  API_IDEMPOTENCY_REPOSITORY,
 } from '../../../domain/ports.js';
 
 const mockExecute = () => Promise.resolve({ isOk: () => true, value: {} });
@@ -45,6 +47,14 @@ describe('Controllers (e2e)', () => {
         {
           provide: TRANSACTION_REPOSITORY,
           useValue: mockRepo,
+        },
+        {
+          provide: API_IDEMPOTENCY_REPOSITORY,
+          useValue: {
+            findByKey: () => ok(null),
+            createProcessing: () => ok(undefined),
+            complete: () => ok(undefined),
+          },
         },
       ],
     }).compile();

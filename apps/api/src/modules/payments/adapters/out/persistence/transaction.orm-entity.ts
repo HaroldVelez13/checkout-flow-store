@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -11,6 +12,7 @@ import { TransactionStatus } from '../../../domain/transaction.js';
 
 @Entity('transactions')
 @Index(['reference'], { unique: true })
+@Check('"amountInCents" > 0')
 export class TransactionOrm {
   @PrimaryGeneratedColumn('uuid')
   id: string;

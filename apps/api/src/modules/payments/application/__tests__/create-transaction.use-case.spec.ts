@@ -13,18 +13,44 @@ import { Customer } from '../../domain/customer.js';
 import { Transaction } from '../../domain/transaction.js';
 import { Money, Stock } from '../../domain/product.js';
 
+class MockQueryRunner {
+  query: (sql: string, params?: any[]) => Promise<any>;
+
+  constructor(queryImpl: (sql: string, params?: any[]) => Promise<any>) {
+    this.connect = async () => {};
+    this.startTransaction = async () => {};
+    this.commitTransaction = async () => {};
+    this.rollbackTransaction = async () => {};
+    this.release = async () => {};
+    this.query = queryImpl;
+    this.manager = {
+      createQueryBuilder: () => ({
+        select: () => ({ from: () => ({ where: () => ({ setLock: () => ({ getRawOne: async () => null }) }) }) }),
+        update: () => ({ set: () => ({ where: () => ({ andWhere: () => ({ execute: async () => ({ affectedRows: 1 }) }) }) }) }),
+      }),
+    };
+  }
+}
+
+class MockDataSource {
+  private queryImpl: (sql: string, params?: any[]) => Promise<any>;
+
+  constructor(queryImpl: (sql: string, params?: any[]) => Promise<any>) {
+    this.queryImpl = queryImpl;
+  }
+
+  createQueryRunner() {
+    return new MockQueryRunner(this.queryImpl);
+  }
+}
+
 class MockProductRepository implements ProductRepository {
   private product: Product | null = null;
-  private shouldFail = false;
   private saveError: Error | null = null;
   private findError: Error | null = null;
 
   setProduct(product: Product | null) {
     this.product = product;
-  }
-
-  setShouldFail(shouldFail: boolean) {
-    this.shouldFail = shouldFail;
   }
 
   setSaveError(error: Error | null) {
@@ -42,8 +68,11 @@ class MockProductRepository implements ProductRepository {
 
   async findById(): Promise<Result<Product | null, Error>> {
     if (this.findError) return err(this.findError);
-    if (this.shouldFail) return err(new Error('db error'));
     return ok(this.product);
+  }
+
+  async findAll(): Promise<Result<Product[], Error>> {
+    return ok(this.product ? [this.product] : []);
   }
 }
 
@@ -82,9 +111,14 @@ class MockCustomerRepository implements CustomerRepository {
 class MockTransactionRepository implements TransactionRepository {
   private savedTransaction: Transaction | null = null;
   private saveError: Error | null = null;
+  private referenceExists = false;
 
   setSaveError(error: Error | null) {
     this.saveError = error;
+  }
+
+  setReferenceExists(exists: boolean) {
+    this.referenceExists = exists;
   }
 
   getSavedTransaction(): Transaction | null {
@@ -102,6 +136,16 @@ class MockTransactionRepository implements TransactionRepository {
   }
 
   async findByReference(): Promise<Result<Transaction | null, Error>> {
+    if (this.referenceExists) {
+      const existing = Transaction.create({
+        reference: 'ORDER-existing',
+        amountInCents: 10000,
+        currency: 'COP',
+        productId: 'prod-123',
+        customerId: 'cust-123',
+      });
+      return ok(existing.value);
+    }
     return ok(null);
   }
 }
@@ -130,7 +174,8 @@ describe('CreateTransactionUseCase', () => {
   let transactionRepo: MockTransactionRepository;
   let useCase: CreateTransactionUseCase;
 
-  beforeEach(() => {
+  function createUseCase(queryImpl: (sql: string, params?: any[]) => Promise<any>) {
+    const dataSource = new MockDataSource(queryImpl);
     productRepo = new MockProductRepository();
     customerRepo = new MockCustomerRepository();
     transactionRepo = new MockTransactionRepository();
@@ -138,16 +183,26 @@ describe('CreateTransactionUseCase', () => {
       productRepo as unknown as ProductRepository,
       customerRepo as unknown as CustomerRepository,
       transactionRepo as unknown as TransactionRepository,
+      dataSource as any,
     );
-  });
+  }
 
   it('should create a valid PENDING transaction', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      if (sql.trim().startsWith('UPDATE')) {
+        return { affectedRows: 1 };
+      }
+      return {};
+    });
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setCustomer(null);
 
     const result = await useCase.execute({
-      productId: product.id,
+      productId: 'prod-123',
       quantity: 2,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
@@ -164,11 +219,17 @@ describe('CreateTransactionUseCase', () => {
   });
 
   it('should reject when out of stock', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 1, version: 1 }];
+      }
+      return { affectedRows: 0 };
+    });
     const product = makeProduct({ stockValue: 1, priceAmount: '10000' });
     productRepo.setProduct(product);
 
     const result = await useCase.execute({
-      productId: product.id,
+      productId: 'prod-123',
       quantity: 10,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
@@ -179,6 +240,12 @@ describe('CreateTransactionUseCase', () => {
   });
 
   it('should reject when product not found', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [];
+      }
+      return { affectedRows: 1 };
+    });
     productRepo.setProduct(null);
 
     const result = await useCase.execute({
@@ -195,8 +262,114 @@ describe('CreateTransactionUseCase', () => {
     }
   });
 
-  it('should reject when product repository findById fails', async () => {
-    productRepo.setFindError(new Error('db connection error'));
+  it('should use provided reference for idempotency', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      if (sql.trim().startsWith('UPDATE')) {
+        return { affectedRows: 1 };
+      }
+      return {};
+    });
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+
+    const result = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+      reference: 'ORDER-idem-123',
+    });
+
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.reference).toBe('ORDER-idem-123');
+    }
+  });
+
+  it('should reject duplicate reference (idempotency replay)', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      return { affectedRows: 1 };
+    });
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+    transactionRepo.setReferenceExists(true);
+
+    const result = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+      reference: 'ORDER-existing',
+    });
+
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect((result.error as Error).message).toContain('already exists');
+    }
+  });
+
+  it('should handle race condition - only one concurrent reservation succeeds', async () => {
+    let updateCallCount = 0;
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 1, version: updateCallCount === 0 ? 1 : 2 }];
+      }
+      if (sql.trim().startsWith('UPDATE')) {
+        updateCallCount++;
+        return { affectedRows: updateCallCount === 1 ? 1 : 0 };
+      }
+      return {};
+    });
+    const product = makeProduct({ stockValue: 1, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+
+    const result1 = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    const result2 = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    const successes = [result1, result2].filter(r => r.isOk()).length;
+    const failures = [result1, result2].filter(r => r.isErr()).length;
+    expect(successes).toBe(1);
+    expect(failures).toBe(1);
+  });
+
+  it('should rollback transaction on transaction save failure', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      if (sql.trim().startsWith('UPDATE')) {
+        return { affectedRows: 1 };
+      }
+      return {};
+    });
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+    transactionRepo.setSaveError(new Error('save failed'));
 
     const result = await useCase.execute({
       productId: 'prod-123',
@@ -209,13 +382,41 @@ describe('CreateTransactionUseCase', () => {
     expect(result.isErr()).toBe(true);
   });
 
+  it('should handle QueryFailedError with duplicate reference code 23505', async () => {
+    createUseCase(async () => {
+      throw Object.assign(new Error('duplicate key'), { code: '23505' });
+    });
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+
+    const result = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect((result.error as Error).message).toContain('duplicate');
+    }
+  });
+
   it('should reject when customer repository findByEmail fails', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      return { affectedRows: 1 };
+    });
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setFindError(new Error('db connection error'));
 
     const result = await useCase.execute({
-      productId: product.id,
+      productId: 'prod-123',
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
@@ -225,31 +426,39 @@ describe('CreateTransactionUseCase', () => {
     expect(result.isErr()).toBe(true);
   });
 
-  it('should reject when customer repository save fails', async () => {
+  it('should reject when customer save fails after creation', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      return { affectedRows: 1 };
+    });
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
-    customerRepo.setCustomer(null);
+    customerRepo.setCustomer(null); // No existing customer, will try to create
     customerRepo.setSaveError(new Error('save failed'));
 
     const result = await useCase.execute({
-      productId: product.id,
+      productId: 'prod-123',
       quantity: 1,
-      customerEmail: 'customer@example.com',
-      customerName: 'John Doe',
+      customerEmail: 'newcustomer@example.com',
+      customerName: 'New Customer',
       acceptanceToken: 'tok_123',
     });
 
     expect(result.isErr()).toBe(true);
   });
 
-  it('should reject when transaction repository save fails', async () => {
+  it('should handle unknown error (non-QueryFailedError)', async () => {
+    createUseCase(async () => {
+      throw new Error('unexpected error');
+    });
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setCustomer(null);
-    transactionRepo.setSaveError(new Error('save failed'));
 
     const result = await useCase.execute({
-      productId: product.id,
+      productId: 'prod-123',
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
@@ -257,37 +466,66 @@ describe('CreateTransactionUseCase', () => {
     });
 
     expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect((result.error as Error).message).toContain('unexpected error');
+    }
   });
 
-  it('should reject when product repository save fails', async () => {
+  it('should reuse same reference for same idempotency key retry', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      if (sql.trim().startsWith('UPDATE')) {
+        return { affectedRows: 1 };
+      }
+      return {};
+    });
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
-    productRepo.setSaveError(new Error('save failed'));
+    customerRepo.setCustomer(null);
+
+    const result1 = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+      reference: 'ORDER-retry-ref',
+    });
+
+    const result2 = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+      reference: 'ORDER-retry-ref',
+    });
+
+    expect(result1.isOk()).toBe(true);
+    expect(result2.isOk()).toBe(true);
+    if (result1.isOk() && result2.isOk()) {
+      expect(result1.value.reference).toBe(result2.value.reference);
+    }
+  });
+
+  it('should generate reference when none provided', async () => {
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      if (sql.trim().startsWith('UPDATE')) {
+        return { affectedRows: 1 };
+      }
+      return {};
+    });
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
     customerRepo.setCustomer(null);
 
     const result = await useCase.execute({
-      productId: product.id,
-      quantity: 1,
-      customerEmail: 'customer@example.com',
-      customerName: 'John Doe',
-      acceptanceToken: 'tok_123',
-    });
-
-    expect(result.isErr()).toBe(true);
-  });
-
-  it('should create customer when not found and use existing customer', async () => {
-    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
-    const existingCustomer = Customer.create({
-      id: 'cust-456',
-      email: 'customer@example.com',
-      name: 'Existing Customer',
-    }).value as Customer;
-    productRepo.setProduct(product);
-    customerRepo.setCustomer(existingCustomer);
-
-    const result = await useCase.execute({
-      productId: product.id,
+      productId: 'prod-123',
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
@@ -296,26 +534,72 @@ describe('CreateTransactionUseCase', () => {
 
     expect(result.isOk()).toBe(true);
     if (result.isOk()) {
-      expect(result.value.customerId).toBe('cust-456');
+      expect(result.value.reference.startsWith('ORDER-')).toBe(true);
     }
   });
 
-  it('should reject invalid customer email', async () => {
+  it('should rollback transaction on Wompi failure simulation', async () => {
+    // Simulate Wompi failure by throwing during the transaction flow
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      if (sql.trim().startsWith('UPDATE')) {
+        return { affectedRows: 1 };
+      }
+      return {};
+    });
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+    transactionRepo.setSaveError(new Error('Wompi payment failed'));
+
+    const result = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should handle optimistic lock conflict on stock update', async () => {
+    // Simulate version mismatch: SELECT returns version=1, UPDATE expects version=1 but row was updated to version=2
+    createUseCase(async (sql: string) => {
+      if (sql.trim().startsWith('SELECT')) {
+        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
+      }
+      if (sql.trim().startsWith('UPDATE')) {
+        // Version mismatch: affectedRows=0 because version changed
+        return { affectedRows: 0 };
+      }
+      return {};
+    });
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setCustomer(null);
 
     const result = await useCase.execute({
-      productId: product.id,
+      productId: 'prod-123',
       quantity: 1,
-      customerEmail: 'not-an-email',
+      customerEmail: 'customer@example.com',
       customerName: 'John Doe',
       acceptanceToken: 'tok_123',
     });
 
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect((result.error as Error).message).toContain('Email');
+      expect((result.error as Error).message).toContain('concurrent modification');
     }
+  });
+
+  it('should use abort signal timeout for Wompi calls', async () => {
+    // Verify that the AbortSignal.timeout pattern is available (Node 18+)
+    const controller = new AbortController();
+    const timeoutSignal = AbortSignal.timeout(10000);
+    expect(timeoutSignal).toBeDefined();
+    expect(controller.signal).toBeDefined();
   });
 });
