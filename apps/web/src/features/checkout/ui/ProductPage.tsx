@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { ArrowRight } from 'lucide-react';
 import { useProducts } from '../hooks/useProducts.js';
 import { addToCart } from '@/slices/cartSlice.js';
 import { setScreen } from '@/slices/uiSlice.js';
 import { Button } from '@/shared/ui/Button.js';
+import { Layout } from '@/shared/ui/Layout.js';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/Card.js';
 import { Badge } from '@/shared/ui/Badge.js';
 
@@ -31,9 +31,11 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <div className="text-center">
-          <h2 className="text-xl font-medium text-gray-900 mb-2">Error loading products</h2>
-          <p className="text-gray-500 mb-4">{error.message}</p>
-          <Button onClick={() => window.location.reload()}>Retry</Button>
+          <h2 className="text-xl font-medium text-md-onSurface mb-2">Error loading products</h2>
+          <p className="text-md-onSurfaceVariant mb-4">{error.message}</p>
+          <Button onClick={() => window.location.reload()} icon="refresh" iconPosition="leading">
+            Retry
+          </Button>
         </div>
       </div>
     );
@@ -42,22 +44,22 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
   if (isLoading || !products) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-wompi-purple"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-md-primary"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-wompi-bg py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <Layout>
+      <div className="max-w-[840px] mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-            <p className="text-gray-500 mt-1">Choose your items to checkout</p>
+            <h1 className="text-2xl font-bold text-md-onSurface mb-1">Products</h1>
+            <p className="text-md-onSurfaceVariant">Choose your items to checkout</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product) => (
             <Card key={product.id} padding="md">
               <CardHeader>
@@ -67,25 +69,26 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
                 </Badge>
               </CardHeader>
               <CardContent className="mt-4">
-                <div className="text-gray-900 font-medium text-lg mb-2">
+                <div className="text-md-onSurface font-medium text-lg mb-2">
                   {new Intl.NumberFormat('es-CO', {
                     style: 'currency',
                     currency: product.currency,
                   }).format(parseInt(product.price, 10) / 100)}
                 </div>
                 <Button
-                  className="min-h-[48px] w-full"
+                  variant="outlined"
                   onClick={() => handleAddToCart(product)}
                   disabled={product.stock <= 0}
+                  icon="add"
+                  iconPosition="trailing"
                 >
                   {product.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
-                  <ArrowRight size={16} className="ml-2" />
                 </Button>
               </CardContent>
             </Card>
           ))}
         </div>
       </div>
-    </div>
+    </Layout>
   );
 }

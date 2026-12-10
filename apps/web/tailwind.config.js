@@ -5,6 +5,10 @@ export default {
     './src/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
+    screens: {
+      sm: '600px',
+      md: '840px',
+    },
     extend: {
       colors: {
         wompi: {
@@ -12,6 +16,26 @@ export default {
           'purple-light': '#873EFF',
           bg: '#F8F7FF',
           text: '#1A1A1A',
+        },
+        // Material Design 3 color roles (Wompi purple as primary)
+        md: {
+          primary: '#5B2E8C',
+          onPrimary: '#FFFFFF',
+          primaryContainer: '#EADDFF',
+          onPrimaryContainer: '#441876',
+          inversePrimary: '#EADDFF',
+          inverseOnPrimary: '#5B2E8C',
+          surface: '#FBFAFF',
+          onSurface: '#1C1B1F',
+          surfaceVariant: '#E7E0EC',
+          onSurfaceVariant: '#49454F',
+          outline: '#79747E',
+          outlineVariant: '#CAC4D0',
+          surfaceContainerLow: '#FFFFFF',
+          surfaceContainer: '#F3F2F6',
+          surfaceContainerHigh: '#E7E0EC',
+          surfaceContainerHighest: '#D8D4DD',
+          scrim: 'rgba(0, 0, 0, 0.32)',
         },
         gray: {
           50: '#F9FAFB',
@@ -39,9 +63,14 @@ export default {
       borderRadius: {
         lg: '12px',
         xl: '16px',
+        full: '9999px',
+        dialog: '28px',
       },
       boxShadow: {
         soft: '0 8px 30px rgba(0, 0, 0, 0.08)',
+        'md-elev-1': '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)',
+        'md-dialog-3': '0 8px 12px rgba(0,0,0,0.3), 0 12px 16px rgba(0,0,0,0.15)',
+        'md-bottomsheet-5': '0 12px 16px rgba(0,0,0,0.3), 0 16px 24px rgba(0,0,0,0.15)',
       },
       spacing: {
         '48': '48px',
@@ -51,6 +80,25 @@ export default {
         '44': '44px',
         '48': '48px',
         '56': '56px',
+      },
+      animation: {
+        'fade-in': 'fadeIn 150ms ease-out',
+        'scale-in': 'scaleIn 200ms cubic-bezier(0.2, 0, 0, 1)',
+        'ripple': 'ripple 400ms ease-out',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        scaleIn: {
+          '0%': { transform: 'scale(0.95)', opacity: '0' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+        ripple: {
+          '0%': { transform: 'scale(0)', opacity: '0.5' },
+          '100%': { transform: 'scale(4)', opacity: '0' },
+        },
       },
     },
   },

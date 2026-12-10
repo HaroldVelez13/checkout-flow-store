@@ -10,6 +10,21 @@
     --wompi-text: #1A1A1A;
     --radius: 12px;
     --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.08);
+
+    /* Material Design 3 system color roles (Wompi purple as primary) */
+    --md-sys-color-primary: #5B2E8C;
+    --md-sys-color-onPrimary: #FFFFFF;
+    --md-sys-color-primaryContainer: #EADDFF;
+    --md-sys-color-onPrimaryContainer: #441876;
+    --md-sys-color-surface: #FBFAFF;
+    --md-sys-color-onSurface: #1C1B1F;
+    --md-sys-color-surfaceContainerLow: #FFFFFF;
+    --md-sys-color-surfaceContainer: #F3F2F6;
+    --md-sys-color-surfaceContainerHigh: #E7E0EC;
+    --md-sys-color-surfaceContainerHighest: #D8D4DD;
+    --md-sys-color-outline: #79747E;
+    --md-sys-color-outlineVariant: #CAC4D0;
+    --md-sys-color-scrim: rgba(0, 0, 0, 0.32);
   }
 
   body {

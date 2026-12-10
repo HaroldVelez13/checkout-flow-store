@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Icon } from '@/shared/ui/Icon.js';
 import { useTransactionStatus } from '../hooks/useTransactionStatus.js';
 import { Button } from '@/shared/ui/Button.js';
 import { Card } from '@/shared/ui/Card.js';
@@ -19,8 +19,8 @@ export function StatusPage({ onComplete, transactionId }: StatusPageProps) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-wompi-purple mx-auto mb-4"></div>
-          <p className="text-sm text-gray-600">Processing payment...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-md-primary mx-auto mb-4"></div>
+          <p className="text-sm text-md-onSurfaceVariant">Processing payment...</p>
         </div>
       </div>
     );
@@ -29,15 +29,14 @@ export function StatusPage({ onComplete, transactionId }: StatusPageProps) {
   if (status === 'APPROVED') {
     onComplete();
     return (
-      <div className="min-h-screen bg-wompi-bg flex items-center justify-center p-4">
+      <div className="min-h-screen bg-md-surface flex items-center justify-center p-4">
         <Card className="text-center">
           <div className="p-8">
-            <CheckCircle2 size={64} className="text-green-600 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Payment Approved</h2>
-            <p className="text-gray-600 mb-4">Your transaction has been completed successfully.</p>
-            <p className="text-sm text-gray-500 font-mono mb-6">Reference: {transactionId}</p>
-            <Button className="w-full" onClick={() => navigate('/')}>
-              <RefreshCw size={16} className="mr-2" />
+            <Icon name="check_circle" size={64} filled className="text-green-600 mx-auto mb-4" />
+            <h2 className="text-xl font-bold text-md-onSurface mb-2">Payment Approved</h2>
+            <p className="text-md-onSurfaceVariant mb-4">Your transaction has been completed successfully.</p>
+            <p className="text-sm text-md-onSurfaceVariant font-mono mb-6">Reference: {transactionId}</p>
+            <Button className="w-full" onClick={() => navigate('/')} icon="refresh" iconPosition="leading">
               Back to Products
             </Button>
           </div>
@@ -48,15 +47,14 @@ export function StatusPage({ onComplete, transactionId }: StatusPageProps) {
 
   if (status === 'DECLINED' || status === 'FAILED') {
     return (
-      <div className="min-h-screen bg-wompi-bg flex items-center justify-center p-4">
+      <div className="min-h-screen bg-md-surface flex items-center justify-center p-4">
         <Card className="text-center">
           <div className="p-8">
-            <AlertCircle size={64} className="text-red-600 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-gray-900 mb-2">Payment {status.toLowerCase()}</h2>
-            <p className="text-gray-600 mb-4">Your transaction could not be completed.</p>
-            <p className="text-sm text-gray-500 font-mono mb-6">Reference: {transactionId}</p>
-            <Button variant="outline" className="w-full" onClick={() => navigate('/')}>
-              <RefreshCw size={16} className="mr-2" />
+            <Icon name="error" size={64} className="text-red-600 mx-auto mb-4" />
+            <h2 className="text-xl font-bold text-md-onSurface mb-2">Payment {status.toLowerCase()}</h2>
+            <p className="text-md-onSurfaceVariant mb-4">Your transaction could not be completed.</p>
+            <p className="text-sm text-md-onSurfaceVariant font-mono mb-6">Reference: {transactionId}</p>
+            <Button variant="outlined" className="w-full" onClick={() => navigate('/')} icon="refresh" iconPosition="leading">
               Try Again
             </Button>
           </div>
@@ -66,14 +64,14 @@ export function StatusPage({ onComplete, transactionId }: StatusPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-wompi-bg flex items-center justify-center p-4">
+    <div className="min-h-screen bg-md-surface flex items-center justify-center p-4">
       <Card className="text-center">
         <div className="p-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-wompi-purple mx-auto mb-4"></div>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Processing Payment</h2>
-          <p className="text-gray-600 mb-2">Please wait while we process your transaction.</p>
-          <p className="text-sm text-gray-500 font-mono mb-4">Reference: {transactionId}</p>
-          <p className="text-xs text-gray-400">Checking status every 3 seconds...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-md-primary mx-auto mb-4"></div>
+          <h2 className="text-xl font-bold text-md-onSurface mb-2">Processing Payment</h2>
+          <p className="text-md-onSurfaceVariant mb-2">Please wait while we process your transaction.</p>
+          <p className="text-sm text-md-onSurfaceVariant font-mono mb-4">Reference: {transactionId}</p>
+          <p className="text-xs text-md-onSurfaceVariant/70">Checking status every 3 seconds...</p>
         </div>
       </Card>
     </div>

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { Loader2, CreditCard } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { Icon } from '@/shared/ui/Icon.js';
 import { detectCardNetwork } from '@/features/checkout/domain/card-detection.js';
 import { luhnValidate } from '@/features/checkout/domain/Luhn.js';
 import { setScreen, setLoading, setError } from '@/slices/uiSlice.js';
@@ -139,24 +140,24 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
       >
         <div className="p-6 md:p-8">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-gray-900">Payment Details</h2>
+            <h2 className="text-xl font-bold text-md-onSurface">Payment Details</h2>
             <button
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="flex items-center justify-center w-8 h-8 text-md-onSurface/60 hover:bg-md-surfaceContainer hover:text-md-onPrimary rounded-full transition-colors"
               onClick={onClose}
             >
-              ✕
+              <Icon name="close" size={20} />
             </button>
           </div>
 
           {submitting ? (
             <div className="flex flex-col items-center justify-center py-8">
-              <Loader2 className="w-8 h-8 text-wompi-purple animate-spin" />
-              <p className="mt-3 text-sm text-gray-600">Processing payment...</p>
+              <Loader2 className="w-8 h-8 text-md-primary animate-spin" />
+              <p className="mt-3 text-sm text-md-onSurfaceVariant">Processing payment...</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-600">Card Number</label>
+                <label className="block text-sm font-medium text-md-onSurfaceVariant">Card Number</label>
                 <Input
                   type="text"
                   placeholder="1234 5678 9012 3456"
@@ -168,8 +169,8 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
                 <div className="flex items-center gap-2 mt-1">
                   {cardNetwork !== 'unknown' && (
                     <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-gray-100">
-                      <CreditCard size={14} className="text-gray-500" />
-                      <span className="text-xs font-medium text-gray-600 capitalize">{cardNetwork}</span>
+                      <Icon name="credit_card" size={14} className="text-md-onSurfaceVariant" />
+                      <span className="text-xs font-medium text-md-onSurfaceVariant capitalize">{cardNetwork}</span>
                     </div>
                   )}
                   {!isLuhnValid && formData.cardNumber.length > 0 && (
@@ -178,9 +179,9 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-600">Expiry Month</label>
+                  <label className="block text-sm font-medium text-md-onSurfaceVariant">Expiry Month</label>
                   <Input
                     type="text"
                     placeholder="MM"
@@ -190,7 +191,7 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-600">Expiry Year</label>
+                  <label className="block text-sm font-medium text-md-onSurfaceVariant">Expiry Year</label>
                   <Input
                     type="text"
                     placeholder="YY"
@@ -200,7 +201,7 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-600">CVC</label>
+                  <label className="block text-sm font-medium text-md-onSurfaceVariant">CVC</label>
                   <Input
                     type="text"
                     placeholder="123"
@@ -212,7 +213,7 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-600">Card Holder</label>
+                <label className="block text-sm font-medium text-md-onSurfaceVariant">Card Holder</label>
                 <Input
                   type="text"
                   placeholder="JOHN DOE"
@@ -222,7 +223,7 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-600">Customer Email</label>
+                <label className="block text-sm font-medium text-md-onSurfaceVariant">Customer Email</label>
                 <Input
                   type="email"
                   placeholder="customer@example.com"
@@ -232,7 +233,7 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-600">Customer Name</label>
+                <label className="block text-sm font-medium text-md-onSurfaceVariant">Customer Name</label>
                 <Input
                   type="text"
                   placeholder="John Doe"
@@ -246,10 +247,10 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
                   type="checkbox"
                   checked={formData.acceptTerms}
                   onChange={(e) => setFormData({ ...formData, acceptTerms: e.target.checked })}
-                  className="w-4 h-4 rounded border-gray-300 text-wompi-purple focus:ring-wompi-purple"
+                  className="w-5 h-5 rounded border-md-outline text-md-primary focus:ring-md-primary"
                 />
-                <label className="text-sm text-gray-600 leading-none cursor-pointer select-none">
-                  I accept the <a href="#" className="text-wompi-purple hover:underline">terms and conditions</a>
+                <label className="text-sm text-md-onSurfaceVariant leading-none cursor-pointer select-none">
+                  I accept the <a href="#" className="text-md-primary hover:underline">terms and conditions</a>
                 </label>
               </div>
 
@@ -257,6 +258,8 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
                 type="submit"
                 className="min-h-[56px] w-full"
                 disabled={submitting || !isFormValid}
+                icon="lock"
+                iconPosition="leading"
               >
                 {submitting ? 'Processing...' : 'Pay Now'}
               </Button>
@@ -264,7 +267,7 @@ export function CardDeliveryModal({ onClose, productId, quantity }: CardDelivery
           )}
 
           <button
-            className="mt-4 text-sm text-gray-500 hover:text-gray-700 underline block text-center"
+            className="mt-4 text-sm text-md-onSurfaceVariant hover:text-md-onPrimary underline block text-center"
             onClick={onClose}
           >
             Cancel
