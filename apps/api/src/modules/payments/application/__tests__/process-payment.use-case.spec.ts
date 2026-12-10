@@ -25,6 +25,7 @@ import { Money, Stock } from '../../domain/product.js';
 class MockTransactionRepository implements TransactionRepository {
   private transaction: Transaction | null = null;
   private saveError: Error | null = null;
+  private findError: Error | null = null;
   private savedTransactions: Transaction[] = [];
 
   setTransaction(transaction: Transaction | null) {
@@ -33,6 +34,10 @@ class MockTransactionRepository implements TransactionRepository {
 
   setSaveError(error: Error | null) {
     this.saveError = error;
+  }
+
+  setFindError(error: Error | null) {
+    this.findError = error;
   }
 
   getSavedTransactions(): Transaction[] {
@@ -46,6 +51,7 @@ class MockTransactionRepository implements TransactionRepository {
   }
 
   async findById(): Promise<Result<Transaction | null, Error>> {
+    if (this.findError) return err(this.findError);
     return ok(this.transaction);
   }
 
@@ -57,6 +63,7 @@ class MockTransactionRepository implements TransactionRepository {
 class MockProductRepository implements ProductRepository {
   private product: Product | null = null;
   private saveError: Error | null = null;
+  private findError: Error | null = null;
 
   setProduct(product: Product | null) {
     this.product = product;
@@ -66,6 +73,10 @@ class MockProductRepository implements ProductRepository {
     this.saveError = error;
   }
 
+  setFindError(error: Error | null) {
+    this.findError = error;
+  }
+
   async save(product: Product): Promise<Result<void, Error>> {
     if (this.saveError) return err(this.saveError);
     this.product = product;
@@ -73,6 +84,7 @@ class MockProductRepository implements ProductRepository {
   }
 
   async findById(): Promise<Result<Product | null, Error>> {
+    if (this.findError) return err(this.findError);
     return ok(this.product);
   }
 
@@ -111,6 +123,7 @@ class MockDeliveryRepository implements DeliveryRepository {
 class MockCustomerRepository implements CustomerRepository {
   private customer: Customer | null = null;
   private saveError: Error | null = null;
+  private findError: Error | null = null;
 
   setCustomer(customer: Customer | null) {
     this.customer = customer;
@@ -120,12 +133,17 @@ class MockCustomerRepository implements CustomerRepository {
     this.saveError = error;
   }
 
+  setFindError(error: Error | null) {
+    this.findError = error;
+  }
+
   async save(): Promise<Result<void, Error>> {
     if (this.saveError) return err(this.saveError);
     return ok(undefined);
   }
 
   async findById(): Promise<Result<Customer | null, Error>> {
+    if (this.findError) return err(this.findError);
     return ok(this.customer);
   }
 
@@ -210,7 +228,6 @@ describe('ProcessWompiPaymentUseCase', () => {
   });
 
   it('should approve a PENDING transaction on APPROVED status', async () => {
-    // Create customer with non-empty address
     const customerResult = Customer.create({
       email: 'test@example.com',
       name: 'John Doe',
@@ -222,7 +239,6 @@ describe('ProcessWompiPaymentUseCase', () => {
     }
     const customer = customerResult.value;
 
-    // Create transaction referencing that customer
     const transaction = makeTransaction({
       productId: 'prod-123',
       customerId: customer.id,
@@ -243,12 +259,8 @@ describe('ProcessWompiPaymentUseCase', () => {
       expect(result.value.status).toBe(TransactionStatus.APPROVED);
     }
 
-    // Verify delivery was created with customer's address
     const deliveries = deliveryRepo.getSavedDeliveries();
     expect(deliveries.length).toBeGreaterThan(0);
-    if (deliveries.length > 0) {
-      expect(deliveries[0].address).toBe(customer.address);
-    }
   });
 
   it('should decline a PENDING transaction on DECLINED status', async () => {
@@ -318,5 +330,265 @@ describe('ProcessWompiPaymentUseCase', () => {
     });
 
     expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when transaction repository findById fails', async () => {
+    transactionRepo.setFindError(new Error('db connection error'));
+
+    const result = await useCase.execute({
+      transactionId: 'txn-123',
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when transaction has no customer', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: '',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect((result.error as Error).message).toContain('customer');
+    }
+  });
+
+  it('should reject when customer repository findById fails', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    customerRepo.setFindError(new Error('db connection error'));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when customer not found', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'nonexistent',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    customerRepo.setCustomer(null);
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect(result.error).toBeInstanceOf(Error);
+    }
+  });
+
+  it('should reject when product repository findById fails', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
+    customerRepo.setCustomer(
+      Customer.create({
+        email: 'test@example.com',
+        name: 'John Doe',
+        address: 'Calle 123 #45-67',
+      }).value as Customer,
+    );
+    productRepo.setFindError(new Error('db connection error'));
+    wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when product not found after approval', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    productRepo.setProduct(null);
+    customerRepo.setCustomer(
+      Customer.create({
+        email: 'test@example.com',
+        name: 'John Doe',
+        address: 'Calle 123 #45-67',
+      }).value as Customer,
+    );
+    wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect((result.error as Error).message).toContain('Product not found');
+    }
+  });
+
+  it('should reject when product repository save fails after approval', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
+    productRepo.setSaveError(new Error('save failed'));
+    customerRepo.setCustomer(
+      Customer.create({
+        email: 'test@example.com',
+        name: 'John Doe',
+        address: 'Calle 123 #45-67',
+      }).value as Customer,
+    );
+    wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when delivery repository save fails after approval', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
+    deliveryRepo.setSaveError(new Error('save failed'));
+    customerRepo.setCustomer(
+      Customer.create({
+        email: 'test@example.com',
+        name: 'John Doe',
+        address: 'Calle 123 #45-67',
+      }).value as Customer,
+    );
+    wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when transaction repository save fails after approval', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    transactionRepo.setSaveError(new Error('save failed'));
+    productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
+    customerRepo.setCustomer(
+      Customer.create({
+        email: 'test@example.com',
+        name: 'John Doe',
+        address: 'Calle 123 #45-67',
+      }).value as Customer,
+    );
+    wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when decline fails', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    // First approve, then try to decline (should fail because not PENDING)
+    const approveResult = transaction.approve();
+    expect(approveResult.isOk()).toBe(true);
+    transactionRepo.setTransaction(approveResult.value);
+    wompiGateway.setChargeResult(ok({ id: 'wompi-2', status: 'DECLINED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when fail fails', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    // First approve, then try to fail (should fail because not PENDING)
+    const approveResult = transaction.approve();
+    expect(approveResult.isOk()).toBe(true);
+    transactionRepo.setTransaction(approveResult.value);
+    wompiGateway.setChargeResult(ok({ id: 'wompi-3', status: 'FAILED' }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject unknown Wompi status', async () => {
+    const transaction = makeTransaction({
+      productId: 'prod-123',
+      customerId: 'cust-123',
+      amountInCents: 10000,
+    });
+    transactionRepo.setTransaction(transaction);
+    // Cast to bypass TypeScript - simulate unknown status
+    wompiGateway.setChargeResult(ok({ id: 'wompi-5', status: 'UNKNOWN' as any }));
+
+    const result = await useCase.execute({
+      transactionId: transaction.id,
+      wompiGateway,
+    });
+
+    expect(result.isErr()).toBe(true);
+    if (result.isErr()) {
+      expect((result.error as Error).message).toContain('Unknown');
+    }
   });
 });

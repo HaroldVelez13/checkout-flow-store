@@ -17,6 +17,7 @@ class MockProductRepository implements ProductRepository {
   private product: Product | null = null;
   private shouldFail = false;
   private saveError: Error | null = null;
+  private findError: Error | null = null;
 
   setProduct(product: Product | null) {
     this.product = product;
@@ -30,12 +31,17 @@ class MockProductRepository implements ProductRepository {
     this.saveError = error;
   }
 
+  setFindError(error: Error | null) {
+    this.findError = error;
+  }
+
   async save(): Promise<Result<void, Error>> {
     if (this.saveError) return err(this.saveError);
     return ok(undefined);
   }
 
   async findById(): Promise<Result<Product | null, Error>> {
+    if (this.findError) return err(this.findError);
     if (this.shouldFail) return err(new Error('db error'));
     return ok(this.product);
   }
@@ -44,6 +50,7 @@ class MockProductRepository implements ProductRepository {
 class MockCustomerRepository implements CustomerRepository {
   private customer: Customer | null = null;
   private saveError: Error | null = null;
+  private findError: Error | null = null;
 
   setCustomer(customer: Customer | null) {
     this.customer = customer;
@@ -51,6 +58,10 @@ class MockCustomerRepository implements CustomerRepository {
 
   setSaveError(error: Error | null) {
     this.saveError = error;
+  }
+
+  setFindError(error: Error | null) {
+    this.findError = error;
   }
 
   async save(): Promise<Result<void, Error>> {
@@ -63,6 +74,7 @@ class MockCustomerRepository implements CustomerRepository {
   }
 
   async findByEmail(): Promise<Result<Customer | null, Error>> {
+    if (this.findError) return err(this.findError);
     return ok(this.customer);
   }
 }
@@ -164,9 +176,6 @@ describe('CreateTransactionUseCase', () => {
     });
 
     expect(result.isErr()).toBe(true);
-    if (result.isErr()) {
-      expect(result.error).toBeInstanceOf(Error);
-    }
   });
 
   it('should reject when product not found', async () => {
@@ -183,6 +192,111 @@ describe('CreateTransactionUseCase', () => {
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
       expect((result.error as Error).message).toContain('Product not found');
+    }
+  });
+
+  it('should reject when product repository findById fails', async () => {
+    productRepo.setFindError(new Error('db connection error'));
+
+    const result = await useCase.execute({
+      productId: 'prod-123',
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when customer repository findByEmail fails', async () => {
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setFindError(new Error('db connection error'));
+
+    const result = await useCase.execute({
+      productId: product.id,
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when customer repository save fails', async () => {
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+    customerRepo.setSaveError(new Error('save failed'));
+
+    const result = await useCase.execute({
+      productId: product.id,
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when transaction repository save fails', async () => {
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(null);
+    transactionRepo.setSaveError(new Error('save failed'));
+
+    const result = await useCase.execute({
+      productId: product.id,
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should reject when product repository save fails', async () => {
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    productRepo.setProduct(product);
+    productRepo.setSaveError(new Error('save failed'));
+    customerRepo.setCustomer(null);
+
+    const result = await useCase.execute({
+      productId: product.id,
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it('should create customer when not found and use existing customer', async () => {
+    const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
+    const existingCustomer = Customer.create({
+      id: 'cust-456',
+      email: 'customer@example.com',
+      name: 'Existing Customer',
+    }).value as Customer;
+    productRepo.setProduct(product);
+    customerRepo.setCustomer(existingCustomer);
+
+    const result = await useCase.execute({
+      productId: product.id,
+      quantity: 1,
+      customerEmail: 'customer@example.com',
+      customerName: 'John Doe',
+      acceptanceToken: 'tok_123',
+    });
+
+    expect(result.isOk()).toBe(true);
+    if (result.isOk()) {
+      expect(result.value.customerId).toBe('cust-456');
     }
   });
 

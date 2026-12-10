@@ -1,0 +1,71 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { ProductsController } from '../products.controller.js';
+import { ProductRepository, PRODUCT_REPOSITORY } from '../../../domain/ports.js';
+import { err, ok } from 'neverthrow';
+import { jest } from '@jest/globals';
+
+describe('ProductsController', () => {
+  let controller: ProductsController;
+  let mockProductRepository: jest.Mocked<ProductRepository>;
+
+  beforeEach(async () => {
+    mockProductRepository = {
+      findById: jest.fn(),
+      save: jest.fn(),
+      findAll: jest.fn(),
+    } as unknown as jest.Mocked<ProductRepository>;
+
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [ProductsController],
+      providers: [
+        { provide: PRODUCT_REPOSITORY, useValue: mockProductRepository },
+      ],
+    }).compile();
+
+    controller = module.get(ProductsController);
+  });
+
+  describe('listProducts', () => {
+    it('should return empty array', async () => {
+      const result = await controller.listProducts();
+
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual([]);
+    });
+  });
+
+  describe('getProduct', () => {
+    it('should return product when found', async () => {
+      const productResult = {
+        id: 'prod-123',
+        name: 'Test Product',
+        price: { amount: '10000', currency: 'USD' },
+        stock: { value: 50 },
+        version: 1,
+      };
+      mockProductRepository.findById.mockResolvedValue(ok(productResult as any));
+
+      const result = await controller.getProduct('prod-123');
+
+      expect(result.success).toBe(true);
+      expect(result.data.id).toBe('prod-123');
+      expect(result.data.name).toBe('Test Product');
+      expect(result.data.price).toBe('10000');
+      expect(result.data.stock).toBe(50);
+    });
+
+    it('should throw NotFoundException when product not found', async () => {
+      mockProductRepository.findById.mockResolvedValue(ok(null));
+
+      await expect(controller.getProduct('nonexistent')).rejects.toThrow();
+    });
+
+    it('should throw NotFoundException when repository fails', async () => {
+      mockProductRepository.findById.mockResolvedValue(
+        err(new Error('db error')),
+      );
+
+      await expect(controller.getProduct('prod-123')).rejects.toThrow();
+    });
+  });
+});
