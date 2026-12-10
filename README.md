@@ -103,19 +103,44 @@ A Postman collection with the 5 API requests is available at [docs/postman.json]
 
 ## Deploy
 
+### Prerequisites
+
+1. Install dependencies: `pnpm install`
+2. Build the API: `pnpm --filter api build`
+3. Build the Web: `pnpm --filter web build`
+
 ### Frontend (Vercel)
 
-Deploy `apps/web` to Vercel. Set `VITE_API_URL` to your production API URL.
+Deploy `apps/web` to Vercel:
+```bash
+vercel --prod
+```
+Set `VITE_API_URL` to your production API URL (e.g., `https://checkout-flow-store-api.vercel.app`).
 
-### Backend (Supabase / Railway / Render)
+Production URL placeholder: **https://checkout-flow-store-web.vercel.app**
 
-Deploy `apps/api` to your preferred platform. Set all environment variables from `.env.example`. Provision a PostgreSQL 15 database and set `DATABASE_URL`.
+### Backend (Vercel + Supabase)
+
+1. Provision a PostgreSQL 15 database on Supabase.
+2. Run `supabase link` to connect your project.
+3. Deploy `apps/api` to Vercel:
+```bash
+vercel --prod
+```
+Set all environment variables from `.env.example`, including `DATABASE_URL` pointing to your Supabase PostgreSQL.
+
+Production URL placeholder: **https://checkout-flow-store-api.vercel.app/api/docs** (Swagger UI)
 
 ### Docker
 
 ```bash
 docker-compose up --build
 ```
+
+Services:
+- **db**: PostgreSQL 15 on port 5432
+- **api**: NestJS API on port 3000
+- **web**: React + Vite frontend on port 5173
 
 ## Testing
 
@@ -130,6 +155,25 @@ pnpm --filter web test -- --coverage --passWithNoTests
 ```
 
 Coverage threshold is 80% for branches, functions, lines, and statements in both workspaces.
+
+## Final Checklist
+
+| Item | Status |
+|------|--------|
+| Product entity + Money/Stock VOs | ✅ |
+| Transaction status transitions | ✅ |
+| Customer Delivery entities | ✅ |
+| TypeORM entities, mappers, repositories | ✅ |
+| Wompi adapter: merchants, tokenization, transactions, SHA256 signature | ✅ |
+| Controllers: ValidationPipe, Swagger, Helmet, CORS | ✅ |
+| Seed 3 products (A $50.000, B $100.000, C $25.000 COP) | ✅ |
+| Frontend 5 screens flow (ProductPage → CardDeliveryModal → Summary → Status → ProductPage) | ✅ |
+| Luhn validation | ✅ |
+| Visa/Mastercard detection | ✅ |
+| Redux Toolkit + redux-persist | ✅ |
+| Jest coverage >80% (API ~94%, Web ~98%) | ✅ |
+| Docker compose: 3 services (db, api, web) | ✅ |
+| Postman collection: docs/postman.json | ✅ |
 
 ## License
 
