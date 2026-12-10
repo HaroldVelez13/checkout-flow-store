@@ -10,12 +10,20 @@ export default {
     '\\.css$': 'identity-obj-proxy',
     '\\.svg$': 'identity-obj-proxy',
     '\\.png$': 'identity-obj-proxy',
+    '^@/(.*)\\.js$': '<rootDir>/src/$1.ts',
+    '^@/(.*)$': '<rootDir>/src/$1',
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
   setupFilesAfterEnv: ['<rootDir>/src/__tests__/setup.ts'],
   collectCoverageFrom: [
     '<rootDir>/src/utils/*.ts',
     '<rootDir>/src/slices/*.ts',
+    '<rootDir>/src/shared/lib/utils.ts',
+    '<rootDir>/src/shared/lib/queryClient.ts',
+    '!<rootDir>/src/**/__tests__/**',
+    '!<rootDir>/src/app/**',
+    '!<rootDir>/src/features/**',
+    '!<rootDir>/src/shared/ui/**',
   ],
   coverageThreshold: {
     global: {
