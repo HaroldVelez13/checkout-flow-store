@@ -1,21 +1,21 @@
-import { request, WompiError, apiClient } from '@/shared/lib/apiClient.js';
+import { request, ApiError, apiClient } from '@/shared/api/client.js';
 
 Object.defineProperty(import.meta, 'env', {
   value: { VITE_API_URL: 'http://localhost:3000' },
   configurable: true,
 });
 
-describe('WompiError', () => {
+describe('ApiError', () => {
   it('should create error with kind and message', () => {
-    const error = new WompiError('validation_error', 'Invalid input');
+    const error = new ApiError('validation_error', 'Invalid input');
     expect(error.kind).toBe('validation_error');
     expect(error.message).toBe('Invalid input');
-    expect(error.name).toBe('WompiError');
+    expect(error.name).toBe('ApiError');
     expect(error instanceof Error).toBe(true);
   });
 
   it('should create network_error kind', () => {
-    const error = new WompiError('network_error', 'Network error');
+    const error = new ApiError('network_error', 'Network error');
     expect(error.kind).toBe('network_error');
   });
 });
@@ -32,7 +32,7 @@ describe('request wrapper', () => {
   });
 
   it('should wrap rejected promise in err Result', async () => {
-    const error = new WompiError('network_error', 'Request failed');
+    const error = new ApiError('network_error', 'Request failed');
     const result = await request(() => Promise.reject(error));
 
     expect(result.isErr()).toBe(true);
@@ -54,13 +54,13 @@ describe('request wrapper', () => {
     }
   });
 
-  it('should pass through WompiError in err Result', async () => {
-    const wompiError = new WompiError('validation_error', 'Invalid input');
-    const result = await request(() => Promise.reject(wompiError));
+  it('should pass through ApiError in err Result', async () => {
+    const apiError = new ApiError('validation_error', 'Invalid input');
+    const result = await request(() => Promise.reject(apiError));
 
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect(result.error).toBe(wompiError);
+      expect(result.error).toBe(apiError);
       expect(result.error.kind).toBe('validation_error');
     }
   });

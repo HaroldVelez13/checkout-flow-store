@@ -1,4 +1,4 @@
-import { luhnValidate } from '../utils/luhn';
+import { luhnValidate } from '@/features/checkout/domain/Luhn.js';
 
 describe('Luhn algorithm', () => {
   it('should validate a known valid Visa card number', () => {

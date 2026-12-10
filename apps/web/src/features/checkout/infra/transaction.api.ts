@@ -44,3 +44,15 @@ export async function getTransactionByRef(
   );
   return result;
 }
+
+/**
+ * Fetch a transaction by its ID.
+ */
+export async function getTransactionById(
+  transactionId: string,
+): Promise<Result<Transaction, ApiError>> {
+  const result = await request<Transaction>(() =>
+    apiClient.get(`/transactions/${transactionId}`),
+  );
+  return result;
+}

@@ -16,6 +16,7 @@ import {
   calculateTotal,
   formatMoneyCents,
 } from '@/features/checkout/domain/fees.js';
+import { FREE_DELIVERY_THRESHOLD_CENTS } from '@/shared/constants/fees.js';
 
 interface BackdropSummaryProps {
   onProceed: () => void;
@@ -57,7 +58,7 @@ export function BackdropSummary({
   );
 
   const isFreeDelivery =
-    productAmountCents >= 15000000;
+    productAmountCents >= FREE_DELIVERY_THRESHOLD_CENTS;
   const deliveryCityName =
     paymentForm?.city ?? DELIVERY_CITY;
 

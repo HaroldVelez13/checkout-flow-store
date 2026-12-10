@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { Star } from 'lucide-react';
-import { useProducts } from '../hooks/useProducts.js';
+import { useProductList } from '../hooks/useProductList.js';
 import { addToCart } from '@/slices/cartSlice.js';
 import { setScreen } from '@/slices/uiSlice.js';
 import { Button } from '@/shared/ui/Button.js';
@@ -144,7 +144,7 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { data: productsRaw, isLoading, error } = useProducts();
+  const { data: productsRaw, isLoading, error } = useProductList();
   const baseProducts: {
     id: string;
     name: string;

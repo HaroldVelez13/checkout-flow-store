@@ -1,40 +1,26 @@
 /**
  * Fee calculation business logic for checkout summary.
  * All amounts in integer cents.
+ * Constants are centralized in src/shared/constants/fees.ts.
  */
 
-export const BASE_FEE_RATE = 0.05; // 5%
+import {
+  BASE_FEE_PERCENT,
+  DEFAULT_DELIVERY_FEE_CENTS,
+  DELIVERY_FEES,
+  FREE_DELIVERY_THRESHOLD_CENTS,
+} from '@/shared/constants/fees.js';
 
 /**
- * Delivery fee per city in cents.
- */
-export const DELIVERY_FEES: Record<string, number> = {
-  bogota: 6500, // 65.00 COP
-  medellin: 12000,
-  cali: 12000,
-  barranquilla: 12000,
-  cartagena: 12000,
-  bucaramanga: 12000,
-};
-
-// Free delivery threshold: $150.00 = 15000000 cents
-export const FREE_DELIVERY_THRESHOLD_CENTS = 15000000;
-
-/**
- * Default delivery fee when city is not in the map.
- */
-export const DEFAULT_DELIVERY_FEE_CENTS = 12000;
-
-/**
- * Calculate base fee (5% of product amount, always added).
+ * Calculate base fee (BASE_FEE_PERCENT of product amount, always added).
  */
 export function calculateBaseFee(productAmountCents: number): number {
-  return Math.round(productAmountCents * BASE_FEE_RATE);
+  return Math.round(productAmountCents * BASE_FEE_PERCENT);
 }
 
 /**
  * Calculate delivery fee based on city and product amount.
- * Free from $150.00 (15000000 cents).
+ * Free from FREE_DELIVERY_THRESHOLD_CENTS.
  */
 export function calculateDeliveryFee(
   productAmountCents: number,
