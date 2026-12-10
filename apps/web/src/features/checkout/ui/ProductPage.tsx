@@ -10,6 +10,7 @@ import { Icon } from '@/shared/ui/Icon.js';
 import { Layout } from '@/shared/ui/Layout.js';
 import { Card } from '@/shared/ui/Card.js';
 import { Badge } from '@/shared/ui/Badge.js';
+import { ProductSkeleton } from '@/features/product/ui/ProductSkeleton.js';
 
 interface ProductImage {
   url: string;
@@ -186,11 +187,7 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
   }
 
   if (isLoadingState) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-md-primary"></div>
-      </div>
-    );
+    return <ProductSkeleton />;
   }
 
   const product = selectedProduct;

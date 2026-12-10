@@ -86,6 +86,10 @@ export default {
         'scale-in': 'scaleIn 200ms cubic-bezier(0.2, 0, 0, 1)',
         'ripple': 'ripple 400ms ease-out',
         'roll': 'roll 600ms ease-out',
+        'spin-slow': 'spin 3s linear infinite',
+        'shimmer': 'shimmer 2s infinite',
+        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'dots': 'dots 1.5s steps(4, end) infinite',
       },
       keyframes: {
         fadeIn: {
@@ -103,6 +107,16 @@ export default {
         roll: {
           '0%': { transform: 'translateY(-100%)' },
           '100%': { transform: 'translateY(0%)' },
+        },
+        shimmer: {
+          '0%': { transform: 'translateX(-100%)' },
+          '100%': { transform: 'translateX(100%)' },
+        },
+        dots: {
+          '0%': { content: 'Loading' },
+          '33%': { content: 'Loading.' },
+          '66%': { content: 'Loading..' },
+          '100%': { content: 'Loading...' },
         },
       },
     },
