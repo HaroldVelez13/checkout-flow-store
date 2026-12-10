@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { setScreen } from '@/slices/uiSlice.js';
 import type { RootState } from '@/store.js';
-import { setTransaction } from '@/slices/transactionSlice.js';
+import { clearTransaction } from '@/slices/transactionSlice.js';
 import { clearCart } from '@/slices/cartSlice.js';
 import { ProductPage } from '@/features/checkout/ui/ProductPage.js';
 import { CardDeliveryModal } from '@/features/checkout/ui/CardDeliveryModal.js';
@@ -18,6 +18,7 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<{
     id: string;
     quantity: number;
+    unitPriceCents: number;
     totalAmount: number;
     currency: string;
   } | null>(null);
@@ -28,7 +29,8 @@ export default function App() {
     totalAmount: number,
     currency: string,
   ) => {
-    setSelectedProduct({ id, quantity, totalAmount, currency });
+    const unitPriceCents = quantity > 0 ? totalAmount / quantity : 0;
+    setSelectedProduct({ id, quantity, unitPriceCents, totalAmount, currency });
     dispatch(setScreen('cardDelivery'));
     navigate('/card-delivery');
   };
@@ -53,19 +55,24 @@ export default function App() {
       {screen === 'cardDelivery' && selectedProduct ? (
         <CardDeliveryModal
           onClose={handleCloseModal}
-          productId={selectedProduct.id}
-          quantity={selectedProduct.quantity}
+          _productId={selectedProduct.id}
+          _quantity={selectedProduct.quantity}
+          _unitPriceCents={selectedProduct.unitPriceCents}
+          _currency={selectedProduct.currency}
         />
       ) : null}
       {screen === 'summary' && transaction.id ? (
         <BackdropSummary
           onProceed={() => {
-            dispatch(setTransaction({ id: transaction.id }));
+            dispatch(clearTransaction());
             dispatch(clearCart());
             dispatch(setScreen('products'));
             navigate('/');
           }}
           transactionId={transaction.id}
+          quantity={selectedProduct?.quantity ?? 1}
+          unitPriceCents={selectedProduct?.unitPriceCents ?? 0}
+          currency={selectedProduct?.currency ?? 'COP'}
         />
       ) : null}
       {screen === 'status' && transaction.id ? (

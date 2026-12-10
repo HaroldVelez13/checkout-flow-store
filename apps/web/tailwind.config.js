@@ -85,6 +85,7 @@ export default {
         'fade-in': 'fadeIn 150ms ease-out',
         'scale-in': 'scaleIn 200ms cubic-bezier(0.2, 0, 0, 1)',
         'ripple': 'ripple 400ms ease-out',
+        'roll': 'roll 600ms ease-out',
       },
       keyframes: {
         fadeIn: {
@@ -98,6 +99,10 @@ export default {
         ripple: {
           '0%': { transform: 'scale(0)', opacity: '0.5' },
           '100%': { transform: 'scale(4)', opacity: '0' },
+        },
+        roll: {
+          '0%': { transform: 'translateY(-100%)' },
+          '100%': { transform: 'translateY(0%)' },
         },
       },
     },

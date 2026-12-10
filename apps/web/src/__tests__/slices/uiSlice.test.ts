@@ -1,4 +1,4 @@
-import { uiSlice, setScreen, setLoading, setError, openModal, closeModal } from '../../slices/uiSlice';
+import { uiSlice, setScreen, setLoading, setError, openModal, closeModal, setPaymentForm, clearPaymentForm } from '../../slices/uiSlice';
 import type { UiState } from '../../slices/uiSlice';
 
 describe('uiSlice', () => {
@@ -7,6 +7,7 @@ describe('uiSlice', () => {
     loading: false,
     error: null,
     modalOpen: false,
+    paymentForm: null,
   };
 
   it('should set screen', () => {
@@ -44,5 +45,41 @@ describe('uiSlice', () => {
   it('should set screen to null', () => {
     const state = uiSlice.reducer(initialState, setScreen(null));
     expect(state.screen).toBeNull();
+  });
+
+  it('should set payment form', () => {
+    const form = {
+      cardNumber: '4111 1111 1111 1111',
+      cardHolder: 'JOHN DOE',
+      expMonth: '12',
+      expYear: '30',
+      cvc: '123',
+      customerName: 'John Doe',
+      addressLine1: 'Calle 123',
+      city: 'bogota',
+      phoneNumber: '3000000000',
+      country: 'CO',
+      acceptTerms: true,
+    };
+    const state = uiSlice.reducer(initialState, setPaymentForm(form));
+    expect(state.paymentForm).toEqual(form);
+  });
+
+  it('should clear payment form', () => {
+    let state = uiSlice.reducer(initialState, setPaymentForm({
+      cardNumber: '',
+      cardHolder: '',
+      expMonth: '',
+      expYear: '',
+      cvc: '',
+      customerName: '',
+      addressLine1: '',
+      city: '',
+      phoneNumber: '',
+      country: 'CO',
+      acceptTerms: false,
+    }));
+    state = uiSlice.reducer(state, clearPaymentForm());
+    expect(state.paymentForm).toBeNull();
   });
 });

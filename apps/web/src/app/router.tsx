@@ -14,8 +14,10 @@ export function AppRouter() {
           element={
             <CardDeliveryModal
               onClose={() => {}}
-              productId=""
-              quantity={0}
+              _productId=""
+              _quantity={0}
+              _unitPriceCents={0}
+              _currency="COP"
             />
           }
         />
@@ -25,6 +27,9 @@ export function AppRouter() {
             <BackdropSummary
               onProceed={() => {}}
               transactionId=""
+              quantity={0}
+              unitPriceCents={0}
+              currency="COP"
             />
           }
         />
