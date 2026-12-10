@@ -164,7 +164,8 @@ Coverage threshold is 80% for branches, functions, lines, and statements in both
 
 1. Create a project at [supabase.com](https://supabase.com) named `checkout-flow-store`.
 2. Go to **Settings → Database** to get your connection string:
-   `postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true`
+   - Direct connection (port 5432): `postgresql://postgres.[project-ref]:[password]@aws-0-[region].supabase.com:5432/postgres`
+   - Pooled connection via PgBouncer (port 6543): `postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true`
 3. Set `DATABASE_URL` in your Vercel environment variables to this connection string.
 4. TypeORM migrations run automatically on startup (`migrationsRun: true`, `synchronize: false`).
 5. `SeedService` seeds 3 products on first deploy if the database is empty.
@@ -184,17 +185,33 @@ Create two Vercel projects from the GitHub repository `HaroldVelez13/checkout-fl
 - Build Command: `pnpm --filter api build`
 - Output Directory: `apps/api/dist`
 - Install Command: `pnpm install`
-- Environment Variables: `DATABASE_URL`, `WOMPI_ENV`, `WOMPI_PUBLIC_KEY`, `WOMPI_PRIVATE_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET`, `PORT`, `API_URL`
+- Environment Variables:
+  - `DATABASE_URL` — Supabase PostgreSQL connection string (port 5432 direct or 6543 PgBouncer)
+  - `WOMPI_ENV` — `sandbox` / `production`
+  - `WOMPI_PUBLIC_KEY` — Payment gateway public key
+  - `WOMPI_PRIVATE_KEY` — Payment gateway private key
+  - `WOMPI_INTEGRITY_SECRET` — Payment gateway integrity secret
+  - `WOMPI_EVENTS_SECRET` — Payment gateway events secret
+  - `PORT` — `3000`
+  - `API_URL` — Public API URL
 
 **CORS:** Ensure the API CORS configuration allows your web domain.
 
 **Security:** Helmet headers, rate limiting (throttler), and integrity signature validation are enabled on the API.
 
-Deploy with `vercel --prod` in each project directory.
+Deploy via the Vercel dashboard (connect GitHub repo) or with `vercel --prod` in each project directory.
 
-Production URLs (placeholders — replace after first deploy):
-- **Frontend:** `https://checkout-flow-store-web.vercel.app`
-- **Backend (Swagger):** `https://checkout-flow-store-api.vercel.app/api/docs`
+### Live URLs (placeholders — replace after first deploy)
+
+| Service | URL | Status |
+|---------|-----|--------|
+| Frontend | `https://checkout-flow-store-web.vercel.app` | Pending deploy |
+| Backend (Swagger) | `https://checkout-flow-store-api.vercel.app/api/docs` | Pending deploy |
+| Backend (Products) | `https://checkout-flow-store-api.vercel.app/api/products` | Pending deploy |
+
+After deployment, verify:
+- `GET /api/products` returns seeded products
+- `GET /api/docs` shows Swagger documentation
 
 ### Alternative: Single vercel.json
 
