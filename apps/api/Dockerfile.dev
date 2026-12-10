@@ -6,12 +6,13 @@ RUN corepack enable && corepack prepare pnpm@latest --activate
 WORKDIR /app
 
 # Install dependencies first for layer caching
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json apps/api/package.json
+RUN pnpm install --frozen-lockfile
 
 # Copy application code
 COPY . .
 
 EXPOSE 3000
 
-CMD ["pnpm", "start:dev"]
+CMD ["pnpm", "--filter", "api", "start:dev"]

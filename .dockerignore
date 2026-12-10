@@ -1,4 +1,7 @@
 node_modules
+apps/*/node_modules
 dist
-coverage
+apps/*/dist
 .env
+.git
+.pnpm-store
