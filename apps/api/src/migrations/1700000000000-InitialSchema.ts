@@ -18,6 +18,7 @@ export class InitialSchema1700000000000 implements MigrationInterface {
         "description" character varying NOT NULL DEFAULT '',
         "category" character varying NOT NULL DEFAULT '',
         "price" character varying NOT NULL,
+        "currency" character varying NOT NULL DEFAULT 'COP',
         "imageUrl" character varying NOT NULL DEFAULT '',
         "stock" integer NOT NULL,
         "reservedStock" integer NOT NULL DEFAULT 0,

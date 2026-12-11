@@ -29,6 +29,9 @@ export class ProductOrm {
   @Column('bigint')
   price: string;
 
+  @Column({ default: 'COP' })
+  currency: string;
+
   @Column()
   imageUrl: string;
 
