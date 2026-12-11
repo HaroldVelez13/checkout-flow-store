@@ -23,6 +23,11 @@ import { DeliveryStatus } from '../../domain/delivery.js';
 import { Money } from '../../domain/value-objects/money.vo.js';
 import { Stock } from '../../domain/value-objects/stock.vo.js';
 
+class MockIdempotencyService {
+  withIdempotency = async (_key: string, execute: () => Promise<any>) =>
+    execute();
+}
+
 class MockTransactionRepository implements TransactionRepository {
   private transaction: Transaction | null = null;
   private saveError: Error | null = null;
@@ -229,6 +234,8 @@ describe('ProcessWompiPaymentUseCase', () => {
       productRepo as unknown as ProductRepository,
       deliveryRepo as unknown as DeliveryRepository,
       customerRepo as unknown as CustomerRepository,
+      wompiGateway as unknown as WompiGateway,
+      new MockIdempotencyService(),
     );
   });
 

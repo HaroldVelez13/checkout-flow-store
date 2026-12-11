@@ -46,6 +46,16 @@ class MockDataSource {
   }
 }
 
+class MockAntiFraudService {
+  check = (_: any) => ok(undefined as any);
+  recordCardFailure = (_: string) => {};
+}
+
+class MockIdempotencyService {
+  withIdempotency = async (_key: string, execute: () => Promise<any>) =>
+    execute();
+}
+
 class MockProductRepository implements ProductRepository {
   private product: Product | null = null;
   private saveError: Error | null = null;
@@ -169,6 +179,9 @@ function makeProduct(props: {
   return Product.create({
     id: props.id ?? 'prod-123',
     name: 'Test Product',
+    description: 'Test description',
+    category: 'Test category',
+    imageUrl: 'https://example.com/img.jpg',
     price: priceResult.value,
     stock: stockResult.value,
   }).value as Product;
@@ -190,6 +203,8 @@ describe('CreateTransactionUseCase', () => {
       customerRepo as unknown as CustomerRepository,
       transactionRepo as unknown as TransactionRepository,
       dataSource as any,
+      new MockAntiFraudService(),
+      new MockIdempotencyService(),
     );
   }
 
