@@ -24,7 +24,7 @@ interface ProductCardProps {
 export function ProductCard({ product, onSelect }: ProductCardProps) {
 
   return (
-    <Card padding="md" className="border-md-outline flex flex-col gap-4">
+    <Card padding="md" className="border-md-outline flex flex-col gap-4 animate-fade-in">
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-lg font-bold text-md-onSurface">{product.name}</h3>

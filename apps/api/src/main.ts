@@ -21,6 +21,8 @@ async function bootstrap() {
   setupSecurity(app);
   buildSwaggerDocument(app);
 
+  app.setGlobalPrefix('api', { exclude: ['docs', 'api/docs'] });
+
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();

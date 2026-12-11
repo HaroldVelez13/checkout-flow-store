@@ -12,7 +12,9 @@ export class ApiError extends Error {
 }
 
 function getApiBase(): string {
-  return (import.meta.env?.VITE_API_URL as string | undefined) ?? 'http://localhost:3000';
+  const base = (import.meta.env?.VITE_API_URL as string | undefined) ?? 'http://localhost:3000';
+  const stripped = base.replace(/\/+$/, '');
+  return stripped.endsWith('/api') ? stripped : `${stripped}/api`;
 }
 
 function generateIdempotencyKey(): string {

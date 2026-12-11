@@ -4,6 +4,7 @@ import {
   Param,
   Inject,
   NotFoundException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -34,12 +35,20 @@ export class ProductsController {
     description: 'List of products',
   })
   async listProducts() {
-    // Note: ProductRepository only has findById. For listing,
-    // we would need a findAll method. For now, return empty
-    // since the repository interface doesn't support listing.
+    const result = await this.productRepository.findAll();
+    if (result.isErr()) {
+      throw new InternalServerErrorException(result.error.message);
+    }
     return {
       success: true,
-      data: [],
+      data: result.value.map((p) => ({
+        id: p.id,
+        name: p.name,
+        price: p.price.amount,
+        currency: p.price.currency,
+        stock: p.stock.value,
+        version: p.version,
+      })),
     };
   }
 

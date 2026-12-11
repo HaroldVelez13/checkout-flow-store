@@ -25,5 +25,7 @@ export function useProductList() {
       if (result.isErr()) throw result.error;
       return result.value as Product[];
     },
+    retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 }
