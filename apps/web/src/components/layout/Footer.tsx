@@ -48,13 +48,13 @@ export function Footer({ className }: FooterProps = {}) {
             </p>
             <a
               href="tel:+5711234567"
-              className="text-sm text-[#4F46E5] hover:underline"
+              className="text-sm text-[#4F46E5] hover:underline block"
             >
               +57 1 123 4567
             </a>
             <a
               href="mailto:hola@wara.co"
-              className="text-sm text-[#4F46E5] hover:underline"
+              className="text-sm text-[#4F46E5] hover:underline block"
             >
               hola@wara.co
             </a>
