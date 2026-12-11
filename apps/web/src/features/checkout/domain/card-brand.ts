@@ -5,6 +5,11 @@
  * Other modules must import from this file, not define their own regexes.
  */
 
+import {
+  visaRegex as centralVisaRegex,
+  mastercardRegex as centralMastercardRegex,
+} from '@/shared/constants/card.js';
+
 export type Brand = 'visa' | 'mastercard' | 'amex' | 'unknown';
 
 export interface CardBrandInfo {
@@ -16,14 +21,13 @@ export interface CardBrandInfo {
 
 export const CARD_BRANDS: Record<Brand, CardBrandInfo> = {
   visa: {
-    regex: /^4[0-9]{12}(?:[0-9]{3})?$/,
+    regex: centralVisaRegex,
     name: 'Visa',
     logo: 'credit_card',
     pattern: '4-4-4-4',
   },
   mastercard: {
-    regex:
-      /^(?:5[1-5][0-9]{2}|222[1-9]|22[3-9][0-9]|2[3-6][0-9]{2}|27[01][0-9]|2720)[0-9]{12}$/,
+    regex: centralMastercardRegex,
     name: 'Mastercard',
     logo: 'credit_card',
     pattern: '4-4-4-4',
