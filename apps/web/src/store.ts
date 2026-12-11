@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { persistStore, persistReducer } from 'redux-persist';
 import { combineReducers } from 'redux';
 import { cartSlice } from '@/features/cart/cartSlice.js';
+import { checkoutSlice } from './slices/checkoutSlice.js';
 import { transactionSlice } from './slices/transactionSlice';
 import { uiSlice } from './slices/uiSlice';
 
@@ -29,11 +30,12 @@ const storage =
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['cart', 'transaction', 'ui'],
+  whitelist: ['cart', 'transaction', 'ui', 'checkout'],
 };
 
 const rootReducer = combineReducers({
   cart: cartSlice.reducer,
+  checkout: checkoutSlice.reducer,
   transaction: transactionSlice.reducer,
   ui: uiSlice.reducer,
 });
