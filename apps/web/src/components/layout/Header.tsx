@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { Icon } from '@/shared/ui/Icon.js';
 import { cn } from '@/shared/lib/utils.js';
-import { RootState } from '@/store.js';
+import type { RootState } from '@/store.js';
 
 interface HeaderProps {
   className?: string;

@@ -2,8 +2,6 @@
  * AnnouncementBar - top slim bar with shipping and WhatsApp contact.
  * Single responsibility: render a fixed-height announcement strip.
  */
-import { Link } from 'react-router-dom';
-import { Icon } from '@/shared/ui/Icon.js';
 import { cn } from '@/shared/lib/utils.js';
 
 interface AnnouncementBarProps {
