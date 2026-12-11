@@ -25,6 +25,7 @@ import {
   CUSTOMER_REPOSITORY,
   DELIVERY_REPOSITORY,
   WOMPI_GATEWAY,
+  API_IDEMPOTENCY_REPOSITORY,
 } from './domain/ports.js';
 
 @Module({
@@ -57,7 +58,7 @@ import {
       useClass: TypeOrmDeliveryRepository,
     },
     {
-      provide: ApiIdempotencyRepository,
+      provide: API_IDEMPOTENCY_REPOSITORY,
       useClass: ApiIdempotencyRepository,
     },
     {

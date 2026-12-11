@@ -33,13 +33,13 @@ export class TransactionOrm {
   productId: string;
 
   @Column({ nullable: true })
-  customerId: string | null;
+  customerId: string;
 
   @Column({ nullable: true })
-  wompiId: string | null;
+  wompiId: string;
 
   @Column({ nullable: true })
-  acceptanceToken: string | null;
+  acceptanceToken: string;
 
   @VersionColumn()
   version: number;

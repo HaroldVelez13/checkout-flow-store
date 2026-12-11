@@ -34,7 +34,7 @@ export class InitialSchema1700000000000 implements MigrationInterface {
       CREATE TABLE "transactions" (
         "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
         "reference" character varying NOT NULL,
-        "amountInCents" character varying NOT NULL,
+        "amountInCents" bigint NOT NULL,
         "currency" character varying NOT NULL,
         "status" "transaction_status_enum" NOT NULL DEFAULT 'PENDING',
         "productId" character varying NOT NULL,

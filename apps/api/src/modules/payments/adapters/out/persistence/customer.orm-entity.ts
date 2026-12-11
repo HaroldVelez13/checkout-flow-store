@@ -21,10 +21,10 @@ export class CustomerOrm {
   name: string;
 
   @Column({ nullable: true })
-  phone: string | null;
+  phone: string;
 
   @Column({ nullable: true })
-  address: string | null;
+  address: string;
 
   @VersionColumn()
   version: number;

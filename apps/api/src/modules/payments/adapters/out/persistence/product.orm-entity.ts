@@ -39,5 +39,5 @@ export class ProductOrm {
   updatedAt: Date;
 
   @Column({ nullable: true })
-  deletedAt: Date | null;
+  deletedAt: Date;
 }

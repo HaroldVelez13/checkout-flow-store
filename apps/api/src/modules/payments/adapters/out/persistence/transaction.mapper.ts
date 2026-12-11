@@ -27,9 +27,9 @@ export class TransactionMapper {
     orm.currency = domain.currency;
     orm.status = domain.status;
     orm.productId = domain.productId;
-    orm.customerId = domain.customerId ?? null;
-    orm.wompiId = domain.wompiId ?? null;
-    orm.acceptanceToken = domain.acceptanceToken ?? null;
+    orm.customerId = domain.customerId ?? '';
+    orm.wompiId = domain.wompiId ?? '';
+    orm.acceptanceToken = domain.acceptanceToken ?? '';
     return orm;
   }
 }
