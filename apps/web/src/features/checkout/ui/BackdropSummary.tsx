@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Icon } from '@/shared/ui/Icon.js';
 import { useTransactionStatus } from '@/features/checkout/hooks/useTransactionStatus.js';
 import { clearTransaction } from '@/slices/transactionSlice.js';
-import { clearCart } from '@/slices/cartSlice.js';
+import { clearCart } from '@/features/cart/cartSlice.js';
 import { setScreen } from '@/slices/uiSlice.js';
 import { Button } from '@/shared/ui/Button.js';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/shared/ui/Card.js';

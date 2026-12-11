@@ -7,7 +7,7 @@
 import { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { addToCart } from '@/slices/cartSlice.js';
+import { addItem } from '@/features/cart/cartSlice.js';
 import { setScreen } from '@/slices/uiSlice.js';
 import { useProductList } from '@/features/product/hooks/useProductList.js';
 import { enrichProduct } from '@/features/product/domain/product.js';
@@ -98,7 +98,15 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
                 imageUrl: product.imageUrl,
               }}
               onAddToCart={(productId, quantity, priceCents, currency) => {
-                dispatch(addToCart({ productId, quantity }));
+                dispatch(addItem({
+                  productId: product.id,
+                  name: product.name,
+                  priceCents: product.priceCents,
+                  currency: product.currency,
+                  imageUrl: product.imageUrl,
+                  stock: product.stock,
+                  quantity,
+                }));
                 dispatch(setScreen('cardDelivery'));
                 onAddToCart(productId, quantity, priceCents, currency);
                 navigate('/card-delivery');

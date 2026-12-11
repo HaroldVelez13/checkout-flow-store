@@ -1,7 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { persistStore, persistReducer } from 'redux-persist';
 import { combineReducers } from 'redux';
-import { cartSlice } from './slices/cartSlice';
+import { cartSlice } from '@/features/cart/cartSlice.js';
 import { transactionSlice } from './slices/transactionSlice';
 import { uiSlice } from './slices/uiSlice';
 

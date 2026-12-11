@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { setScreen } from '@/slices/uiSlice.js';
 import type { RootState } from '@/store.js';
 import { clearTransaction } from '@/slices/transactionSlice.js';
-import { clearCart } from '@/slices/cartSlice.js';
+import { clearCart } from '@/features/cart/cartSlice.js';
 
 export interface SelectedProduct {
   id: string;
