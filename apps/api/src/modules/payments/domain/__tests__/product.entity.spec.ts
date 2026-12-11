@@ -9,6 +9,9 @@ function validProps() {
   expect(stockResult.isOk()).toBe(true);
   return {
     name: 'Test Product',
+    description: 'Test description',
+    category: 'Test category',
+    imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab',
     price: moneyResult.isOk() ? moneyResult.value : undefined,
     stock: stockResult.isOk() ? stockResult.value : undefined,
   };

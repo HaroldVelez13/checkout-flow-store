@@ -41,9 +41,12 @@ export class ProductsController {
         products.map((p) => ({
           id: p.id,
           name: p.name,
+          description: p.description,
+          category: p.category,
           price: p.price.amount,
           currency: p.price.currency,
           stock: p.stock.value,
+          imageUrl: p.imageUrl,
           version: p.version,
         })),
       (error) => {
@@ -77,9 +80,12 @@ export class ProductsController {
       data: {
         id: product.id,
         name: product.name,
+        description: product.description,
+        category: product.category,
         price: product.price.amount,
         currency: product.price.currency,
         stock: product.stock.value,
+        imageUrl: product.imageUrl,
         version: product.version,
       },
     };

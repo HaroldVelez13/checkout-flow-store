@@ -19,6 +19,9 @@ export class ProductMapper {
     return Product.create({
       id: orm.id,
       name: orm.name,
+      description: orm.description,
+      category: orm.category,
+      imageUrl: orm.imageUrl,
       price: priceResult.value,
       stock: stockResult.value,
       version: orm.version,
@@ -29,6 +32,9 @@ export class ProductMapper {
     const orm = new ProductOrm();
     orm.id = domain.id;
     orm.name = domain.name;
+    orm.description = domain.description;
+    orm.category = domain.category;
+    orm.imageUrl = domain.imageUrl;
     orm.price = domain.price.amount;
     orm.stock = domain.stock.value;
     orm.reservedStock = domain.stock.reservedStock;

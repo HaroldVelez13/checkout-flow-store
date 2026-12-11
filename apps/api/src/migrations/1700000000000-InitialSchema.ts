@@ -15,7 +15,10 @@ export class InitialSchema1700000000000 implements MigrationInterface {
       CREATE TABLE "products" (
         "id" uuid NOT NULL DEFAULT uuid_generate_v4(),
         "name" character varying NOT NULL,
+        "description" character varying NOT NULL DEFAULT '',
+        "category" character varying NOT NULL DEFAULT '',
         "price" character varying NOT NULL,
+        "imageUrl" character varying NOT NULL DEFAULT '',
         "stock" integer NOT NULL,
         "reservedStock" integer NOT NULL DEFAULT 0,
         "version" integer NOT NULL,

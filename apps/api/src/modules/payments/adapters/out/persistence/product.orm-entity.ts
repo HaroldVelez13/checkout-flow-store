@@ -20,8 +20,17 @@ export class ProductOrm {
   @Column()
   name: string;
 
+  @Column()
+  description: string;
+
+  @Column()
+  category: string;
+
   @Column('bigint')
   price: string;
+
+  @Column()
+  imageUrl: string;
 
   @Column('int')
   stock: number;

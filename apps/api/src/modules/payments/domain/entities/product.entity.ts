@@ -12,23 +12,32 @@ class ProductDomainError extends Error {
 export interface ProductProps {
   id?: string;
   name: string;
+  description: string;
+  category: string;
   price: Money;
   stock: Stock;
+  imageUrl: string;
   version?: number;
 }
 
 export class Product {
   private _id: string;
   private _name: string;
+  private _description: string;
+  private _category: string;
   private _price: Money;
   private _stock: Stock;
+  private _imageUrl: string;
   private _version: number;
 
   private constructor(props: ProductProps) {
     this._id = props.id ?? crypto.randomUUID();
     this._name = props.name.trim();
+    this._description = props.description.trim();
+    this._category = props.category.trim();
     this._price = props.price;
     this._stock = props.stock;
+    this._imageUrl = props.imageUrl.trim();
     this._version = props.version ?? 0;
   }
 
@@ -47,12 +56,24 @@ export class Product {
     return this._name;
   }
 
+  get description(): string {
+    return this._description;
+  }
+
+  get category(): string {
+    return this._category;
+  }
+
   get price(): Money {
     return this._price;
   }
 
   get stock(): Stock {
     return this._stock;
+  }
+
+  get imageUrl(): string {
+    return this._imageUrl;
   }
 
   get version(): number {
