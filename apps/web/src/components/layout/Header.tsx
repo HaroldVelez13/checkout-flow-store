@@ -4,7 +4,8 @@
  * Row nav: category links (NUEVOS, ROPA, ACCESORIOS, HOGAR, OFERTAS).
  * No slide animation, only opacity transitions.
  */
-import { useSelector, useState } from 'react-redux';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils.js';
 import type { RootState } from '@/store.js';
@@ -26,7 +27,7 @@ const magnifierSvg = (
 );
 
 export function Header() {
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchOpen] = useState(false);
   const cartCount = useSelector(
     (state: RootState) => state.cart?.items?.length ?? 0,
   );
@@ -48,12 +49,7 @@ export function Header() {
         </Link>
 
         {/* Center desktop: search */}
-        <div
-          className={cn(
-            'hidden md:flex relative w-full max-w-[520px]',
-            searchOpen ? 'opacity-100 transition-opacity' : 'opacity-100 transition-opacity',
-          )}
-        >
+        <div className={cn('hidden md:flex relative w-full max-w-[520px]', searchOpen ? 'opacity-100' : 'opacity-100')}>
           {magnifierSvg}
           <input
             type="text"
