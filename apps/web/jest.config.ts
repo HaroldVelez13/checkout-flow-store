@@ -11,7 +11,7 @@ export default {
     '\\.svg$': 'identity-obj-proxy',
     '\\.png$': 'identity-obj-proxy',
     '^@/(.*)\\.tsx$': '<rootDir>/src/$1.tsx',
-    '^@/(.*)\\.js$': '<rootDir>/src/$1.ts',
+    '^@/(.*)\\.js$': ['<rootDir>/src/$1.ts', '<rootDir>/src/$1.tsx'],
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
