@@ -32,6 +32,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     volumes:
       - ./:/app
+      - ./apps/api:/app/apps/api
       - /app/node_modules
       - /app/apps/api/node_modules
       - /app/.pnpm-store
@@ -54,9 +55,10 @@ services:
       api:
         condition: service_healthy
     environment:
-      VITE_API_URL: http://localhost:3000
+      VITE_API_URL: http://localhost:3000/api
     volumes:
       - ./:/app
+      - ./apps/web:/app/apps/web
       - /app/node_modules
       - /app/apps/web/node_modules
       - /app/.pnpm-store
