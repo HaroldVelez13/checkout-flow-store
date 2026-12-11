@@ -7,22 +7,16 @@ import {
   Inject,
   NotFoundException,
   Headers,
+  Req,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
-import {
-  CreateTransactionUseCase,
-} from '../../application/create-transaction.use-case.js';
-import {
-  ProcessWompiPaymentUseCase,
-} from '../../application/process-payment.use-case.js';
-import {
-  TRANSACTION_REPOSITORY,
-  TransactionRepository,
-} from '../../domain/ports.js';
+import { Request } from 'express';
+import { CreateTransactionUseCase } from '../../application/create-transaction.use-case.js';
+import { ProcessWompiPaymentUseCase } from '../../application/process-payment.use-case.js';
+import { TRANSACTION_REPOSITORY, TransactionRepository } from '../../domain/ports.js';
 import { CreateTransactionDto } from './http/dto/create-transaction.dto.js';
 import { ProcessPaymentDto } from './http/dto/process-payment.dto.js';
 import { Transaction } from '../../domain/transaction.js';
-import { IdempotencyService } from '../../application/services/idempotency.service.js';
 
 @ApiTags('transactions')
 @ApiBearerAuth()
@@ -35,7 +29,6 @@ export class TransactionsController {
     private readonly processWompiPaymentUseCase: ProcessWompiPaymentUseCase,
     @Inject(TRANSACTION_REPOSITORY)
     private readonly transactionRepository: TransactionRepository,
-    private readonly idempotencyService: IdempotencyService,
   ) {}
 
   @Post()
@@ -45,16 +38,19 @@ export class TransactionsController {
   async createTransaction(
     @Body() dto: CreateTransactionDto,
     @Headers('idempotency-key') idempotencyKey?: string,
+    @Req() req?: Request,
   ) {
-    const key = idempotencyKey ?? `idem-${crypto.randomUUID()}`;
-    const result = await this.idempotencyService.withIdempotency(key, () =>
-      this.createTransactionUseCase.execute({
-        productId: dto.productId, quantity: dto.quantity,
-        customerEmail: dto.customerEmail, customerName: dto.customerName,
-        acceptanceToken: dto.acceptanceToken, cardToken: dto.cardToken,
-        idempotencyKey: key,
-      }),
-    );
+    const result = await this.createTransactionUseCase.execute({
+      productId: dto.productId,
+      quantity: dto.quantity,
+      customerEmail: dto.customerEmail,
+      customerName: dto.customerName,
+      acceptanceToken: dto.acceptanceToken,
+      cardToken: dto.cardToken,
+      idempotencyKey: idempotencyKey ?? undefined,
+      ip: req?.ip ?? undefined,
+      cardNumberLast4: dto.cardToken ? dto.cardToken.slice(-4) : undefined,
+    });
     if (result.isErr()) {
       const e = result.error as unknown as { kind: string; message: string };
       return { success: false, error: { kind: e.kind, message: e.message } };
@@ -63,10 +59,14 @@ export class TransactionsController {
     return {
       success: true,
       data: {
-        id: transaction.id, reference: transaction.reference,
-        amountInCents: transaction.amountInCents, currency: transaction.currency,
-        status: transaction.status, productId: transaction.productId,
-        customerId: transaction.customerId, createdAt: transaction.createdAt,
+        id: transaction.id,
+        reference: transaction.reference,
+        amountInCents: transaction.amountInCents,
+        currency: transaction.currency,
+        status: transaction.status,
+        productId: transaction.productId,
+        customerId: transaction.customerId,
+        createdAt: transaction.createdAt,
       },
     };
   }
@@ -77,15 +77,12 @@ export class TransactionsController {
   @ApiResponse({ status: 404, description: 'Transaction not found' })
   async processPayment(
     @Param('id') id: string,
-    @Body() dto: ProcessPaymentDto,
     @Headers('idempotency-key') idempotencyKey?: string,
   ) {
-    const key = idempotencyKey ?? `idem-${crypto.randomUUID()}`;
-    const result = await this.idempotencyService.withIdempotency(key, () =>
-      this.processWompiPaymentUseCase.execute({
-        transactionId: id, wompiGateway: undefined as any,
-      }),
-    );
+    const result = await this.processWompiPaymentUseCase.execute({
+      transactionId: id,
+      idempotencyKey: idempotencyKey ?? undefined,
+    });
     if (result.isErr()) {
       const e = result.error as unknown as { kind: string; message: string };
       return { success: false, error: { kind: e.kind, message: e.message } };
@@ -94,8 +91,10 @@ export class TransactionsController {
     return {
       success: true,
       data: {
-        id: transaction.id, reference: transaction.reference,
-        status: transaction.status, updatedAt: transaction.updatedAt,
+        id: transaction.id,
+        reference: transaction.reference,
+        status: transaction.status,
+        updatedAt: transaction.updatedAt,
       },
     };
   }
@@ -112,10 +111,14 @@ export class TransactionsController {
     return {
       success: true,
       data: {
-        id: transaction.id, reference: transaction.reference,
-        amountInCents: transaction.amountInCents, currency: transaction.currency,
-        status: transaction.status, productId: transaction.productId,
-        customerId: transaction.customerId, createdAt: transaction.createdAt,
+        id: transaction.id,
+        reference: transaction.reference,
+        amountInCents: transaction.amountInCents,
+        currency: transaction.currency,
+        status: transaction.status,
+        productId: transaction.productId,
+        customerId: transaction.customerId,
+        createdAt: transaction.createdAt,
         updatedAt: transaction.updatedAt,
       },
     };
@@ -133,10 +136,14 @@ export class TransactionsController {
     return {
       success: true,
       data: {
-        id: transaction.id, reference: transaction.reference,
-        amountInCents: transaction.amountInCents, currency: transaction.currency,
-        status: transaction.status, productId: transaction.productId,
-        customerId: transaction.customerId, createdAt: transaction.createdAt,
+        id: transaction.id,
+        reference: transaction.reference,
+        amountInCents: transaction.amountInCents,
+        currency: transaction.currency,
+        status: transaction.status,
+        productId: transaction.productId,
+        customerId: transaction.customerId,
+        createdAt: transaction.createdAt,
         updatedAt: transaction.updatedAt,
       },
     };

@@ -14,6 +14,7 @@ import { ApiIdempotencyRepository } from './adapters/out/persistence/api-idempot
 import { WompiModule } from './adapters/out/wompi/wompi.module.js';
 import { WompiTransactionsService } from './adapters/out/wompi/wompi-transactions.service.js';
 import { SeedService } from './adapters/out/persistence/seed.service.js';
+import { AntiFraudService } from './adapters/out/persistence/anti-fraud.service.js';
 import { IdempotencyService } from './application/services/idempotency.service.js';
 import { CreateTransactionUseCase } from './application/create-transaction.use-case.js';
 import { ProcessWompiPaymentUseCase } from './application/process-payment.use-case.js';
@@ -66,6 +67,7 @@ import {
       useExisting: WompiTransactionsService,
     },
     SeedService,
+    AntiFraudService,
     IdempotencyService,
     CreateTransactionUseCase,
     ProcessWompiPaymentUseCase,
