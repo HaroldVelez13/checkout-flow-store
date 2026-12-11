@@ -14,6 +14,11 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 # Copy application code
 COPY . .
 
+# Entrypoint runs pnpm install at runtime to populate anonymous volumes
+COPY apps/web/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+ENTRYPOINT ["/docker-entrypoint.sh"]
+
 EXPOSE 5173
 
-CMD ["pnpm", "--filter", "web", "dev", "--host", "0.0.0.0", "--port", "5173"]
+CMD ["pnpm", "--filter", "web", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
