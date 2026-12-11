@@ -1,26 +1,15 @@
 /**
  * AnnouncementBar - top slim bar with shipping and WhatsApp contact.
- * Single responsibility: render a fixed-height announcement strip.
+ * Static position (not sticky/fixed). Single responsibility.
  */
-import { cn } from '@/shared/lib/utils.js';
-
-interface AnnouncementBarProps {
-  className?: string;
-}
-
-export function AnnouncementBar({ className }: AnnouncementBarProps = {}) {
+export default function AnnouncementBar() {
   return (
-    <div
-      className={cn(
-        'h-8 bg-[#0F1F1A] text-white text-xs flex items-center justify-center gap-2',
-        className,
-      )}
-    >
+    <div className="h-8 bg-[#0F1F1A] text-white text-xs flex items-center justify-center gap-2 px-4">
       <span>Envío gratis Bogotá + $6.500 nacional</span>
-      <span className="text-[#0F1F1A]/20">|</span>
+      <span>|</span>
       <a
         href="tel:+573001234567"
-        className="text-[#0F1F1A]/80 hover:text-white underline underline-offset-2"
+        className="hover:underline"
         aria-label="WhatsApp +57 300 123 4567"
       >
         WhatsApp +57 300 123 4567
@@ -28,5 +17,3 @@ export function AnnouncementBar({ className }: AnnouncementBarProps = {}) {
     </div>
   );
 }
-
-export default AnnouncementBar;
