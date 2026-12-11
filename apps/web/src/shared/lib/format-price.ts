@@ -1,20 +1,14 @@
 /**
- * Format price in cents to a localized currency string.
- * Accepts string or number cents. Guards against NaN.
+ * Format price in cents to a localized COP currency string.
+ * Accepts string or number cents. Pure helper, no let, no mutation.
+ * Defaults to COP (Colombian Peso) with es-CO locale, no decimals.
  */
-export function formatPrice(
-  cents: string | number,
-  currency: string = 'USD',
-): string {
-  const centsNum = typeof cents === 'string' ? parseInt(cents, 10) : cents;
-  if (!Number.isFinite(centsNum)) {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-    }).format(0);
-  }
-  return new Intl.NumberFormat('en-US', {
+export function formatPrice(cents: string | number): string {
+  const n = typeof cents === 'string' ? parseInt(cents, 10) : cents;
+  return new Intl.NumberFormat('es-CO', {
     style: 'currency',
-    currency,
-  }).format(centsNum / 100);
+    currency: 'COP',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(n / 100);
 }

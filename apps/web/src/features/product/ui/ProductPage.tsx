@@ -1,9 +1,9 @@
 /**
  * ProductPage - lean orchestrator for the product listing page.
- * Renders a grid of ProductCard components.
+ * Renders a centered grid of ProductCard components.
  * Data access via useProductList hook.
+ * Wrapped by Layout (sticky Header + Footer).
  */
-
 import { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -42,9 +42,12 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <div className="text-center">
-          <h2 className="text-xl font-medium text-md-onSurface mb-2">Error loading products</h2>
-          <p className="text-md-onSurfaceVariant mb-4">{productsError.message}</p>
-          <button onClick={() => window.location.reload()} className="btn-primary">
+          <h2 className="text-xl font-medium text-[#0F1F1A] mb-2">Error loading products</h2>
+          <p className="text-[#6B7280] mb-4">{productsError.message}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-[#0F1F1A] text-white rounded text-sm"
+          >
             Retry
           </button>
         </div>
@@ -58,13 +61,16 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
 
   if (products.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 border-2 border-md-outline rounded-2xl bg-wompi-bg">
+      <div className="min-h-screen flex flex-col items-center justify-center p-4 border-2 border-[#E5E7EB] rounded-2xl bg-[#F9FAFB]">
         <div className="text-center">
-          <h2 className="text-xl font-medium text-md-onSurface mb-2">No products available</h2>
-          <p className="text-md-onSurfaceVariant mb-4">
+          <h2 className="text-xl font-medium text-[#0F1F1A] mb-2">No products available</h2>
+          <p className="text-[#6B7280] mb-4">
             The product catalog is empty. Please check the seeder or API.
           </p>
-          <button onClick={() => window.location.reload()} className="btn-primary">
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-[#0F1F1A] text-white rounded text-sm"
+          >
             Retry
           </button>
         </div>
@@ -73,28 +79,27 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
   }
 
   return (
-    <div className="app min-h-screen bg-wompi-bg">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 min-h-[600px] border border-dashed p-4 mx-4 md:mx-auto max-w-[1200px]">
-        {enriched.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            onSelect={(p, v) => {
-              dispatch(addToCart({ productId: p.id, quantity: 1 }));
-              dispatch(setScreen('cardDelivery'));
-              onAddToCart(p.id, 1, v.priceCents, p.currency);
-              navigate('/card-delivery');
-            }}
-          />
-        ))}
-      </div>
-      <div className="mt-8 flex justify-center">
-        <button
-          onClick={() => navigate('/card-delivery')}
-          className="btn-primary w-full max-w-md min-h-[56px]"
+    <div className="app min-h-screen bg-[#F9FAFB]">
+      <div className="max-w-[1280px] mx-auto px-6 py-8">
+        <h2 className="text-[24px] font-bold text-[#0F1F1A] mb-6">
+          Nuevos en WARA
+        </h2>
+        <div
+          className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 justify-items-center min-h-[700px]"
         >
-          Proceed to Checkout
-        </button>
+          {enriched.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAddToCart={(productId, quantity, priceCents, currency) => {
+                dispatch(addToCart({ productId, quantity }));
+                dispatch(setScreen('cardDelivery'));
+                onAddToCart(productId, quantity, priceCents, currency);
+                navigate('/card-delivery');
+              }}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
