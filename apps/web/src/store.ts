@@ -1,10 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { persistStore, persistReducer } from 'redux-persist';
-import createWebStorage from 'redux-persist/lib/storage/createWebStorage';
+import * as createWebStorageModule from 'redux-persist/lib/storage/createWebStorage';
 import { combineReducers } from 'redux';
 import { cartSlice } from './slices/cartSlice';
 import { transactionSlice } from './slices/transactionSlice';
 import { uiSlice } from './slices/uiSlice';
+
+const createWebStorage = (createWebStorageModule as any).default || createWebStorageModule;
 
 const createNoopStorage = () => ({
   getItem: () => Promise.resolve(null),
