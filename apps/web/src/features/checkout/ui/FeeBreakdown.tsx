@@ -4,7 +4,6 @@
  */
 
 import { formatPrice } from '@/shared/lib/format-price.js';
-import { cn } from '@/shared/lib/utils.js';
 
 interface FeeBreakdownProps {
   subtotalCents: number;

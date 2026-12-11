@@ -8,29 +8,18 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { removeItem, updateQuantity, clearCart } from '@/features/cart/cartSlice.js';
-import { selectCartItems, selectCartCount, selectCartTotal } from '@/features/cart/cartSlice.js';
+import { selectCartItems, selectCartCount } from '@/features/cart/cartSlice.js';
 import { QuantitySelector } from './QuantitySelector.js';
 import { StockBadge } from './StockBadge.tsx';
 import { FeeBreakdown } from '@/features/checkout/ui/FeeBreakdown.js';
 import { Button } from '@/shared/ui/Button.js';
 import { formatPrice } from '@/shared/lib/format-price.js';
 
-interface CartItemView {
-  productId: string;
-  name: string;
-  priceCents: number;
-  currency: string;
-  imageUrl: string;
-  stock: number;
-  quantity: number;
-}
-
 export function CartPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const items = useSelector(selectCartItems);
   const count = useSelector(selectCartCount);
-  const totalCents = useSelector(selectCartTotal);
 
   const handleRemove = (productId: string) => {
     dispatch(removeItem(productId));

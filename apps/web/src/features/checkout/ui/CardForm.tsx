@@ -36,7 +36,10 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
   const handleCardNumberChange = (value: string) => {
     const digits = onlyDigits(value);
     setCardNumber(formatCardInput(digits));
-    setErrors((prev) => ({ ...prev, cardNumber: undefined }));
+    setErrors((prev) => {
+      const { cardNumber: _, ...rest } = prev;
+      return rest;
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {

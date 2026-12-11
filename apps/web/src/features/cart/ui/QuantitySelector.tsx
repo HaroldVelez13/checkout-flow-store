@@ -5,8 +5,6 @@
  * No let, pure.
  */
 
-import { Button } from '@/shared/ui/Button.js';
-
 interface QuantitySelectorProps {
   value: number;
   min?: number;

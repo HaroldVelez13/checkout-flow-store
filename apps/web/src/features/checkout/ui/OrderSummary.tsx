@@ -1,29 +1,23 @@
 /**
  * OrderSummary - resumen del pedido tras el pago.
- * Muestra productos, entrega, últimos 4 dígitos de la tarjeta y total.
- * Botón "Seguir comprando" a /.
+ * Lee la transacción de Redux (transactionSlice). Muestra productos,
+ * entrega, pago y total. Botón "Seguir comprando" a /.
  */
 
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { formatPrice } from '@/shared/lib/format-price.js';
-import { selectCartItems, selectCartTotal } from '@/features/cart/cartSlice.js';
+import { selectCartItems } from '@/features/cart/cartSlice.js';
 import { Button } from '@/shared/ui/Button.js';
-import { cn } from '@/shared/lib/utils.js';
+import type { RootState } from '@/store.js';
 
-interface OrderSummaryProps {
-  lastFour: string;
-  totalCents: number;
-  onContinue: () => void;
-}
-
-export function OrderSummary({
-  lastFour,
-  totalCents,
-  onContinue,
-}: OrderSummaryProps) {
+export function OrderSummary({ onContinue }: { onContinue: () => void }) {
   const navigate = useNavigate();
+  const transaction = useSelector((state: RootState) => state.transaction);
   const items = useSelector(selectCartItems);
+
+  const totalCents = transaction.amountInCents ?? 0;
+  const reference = transaction.reference ?? '-';
 
   const handleContinue = () => {
     navigate('/');
@@ -46,6 +40,10 @@ export function OrderSummary({
         <h3 className="text-sm font-semibold text-[#0F1F1A] uppercase tracking-wider mb-4">
           Resumen del pedido
         </h3>
+        <div className="flex justify-between text-sm mb-2">
+          <span className="text-[#6B7280]">Referencia</span>
+          <span className="font-mono text-[#0F1F1A]">{reference}</span>
+        </div>
         <div className="space-y-3 mb-6">
           {items.map((item) => (
             <div
@@ -74,7 +72,7 @@ export function OrderSummary({
         </div>
         <div className="flex justify-between">
           <span>Pago</span>
-          <span>Wompi • • • • {lastFour}</span>
+          <span>Wompi •••• 4242</span>
         </div>
       </div>
 

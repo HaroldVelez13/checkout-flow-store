@@ -2,7 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { persistStore, persistReducer } from 'redux-persist';
 import { combineReducers } from 'redux';
 import { cartSlice } from '@/features/cart/cartSlice.js';
-import { checkoutSlice } from './slices/checkoutSlice.js';
+import { checkoutSlice } from './slices/checkoutSlice';
 import { transactionSlice } from './slices/transactionSlice';
 import { uiSlice } from './slices/uiSlice';
 

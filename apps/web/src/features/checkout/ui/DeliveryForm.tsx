@@ -61,15 +61,17 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
     // Early return si la validación de zod falla
     const parsed = deliverySchema.safeParse(data);
     if (!parsed.success) {
-      parsed.error.flatten().fieldErrors.forEach((messages, field) => {
-        setError(field as string, {
-          type: 'manual',
-          message: messages?.[0],
-        });
-      });
+      Object.entries(parsed.error.flatten().fieldErrors).forEach(
+        ([field, messages]) => {
+          setError(field as keyof DeliveryFormData, {
+            type: 'manual',
+            message: messages?.[0],
+          });
+        },
+      );
       return;
     }
-    dispatch(setDeliveryData(parsed.data));
+    dispatch(setDeliveryData({ ...parsed.data, notes: parsed.data.notes ?? '' }));
     dispatch(nextStep());
     navigate('/payment');
     onComplete?.();

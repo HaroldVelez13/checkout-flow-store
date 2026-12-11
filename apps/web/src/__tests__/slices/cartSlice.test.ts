@@ -127,7 +127,7 @@ describe('cartSlice', () => {
   });
 
   it('selectCartCount sums quantities', () => {
-    const state = cartSlice.reducer(
+    let state = cartSlice.reducer(
       { items: [] },
       addItem({
         productId: 'prod-1',
@@ -138,16 +138,16 @@ describe('cartSlice', () => {
         stock: 25,
         quantity: 2,
       }),
-      addItem({
-        productId: 'prod-2',
-        name: 'Producto 2',
-        priceCents: 2000,
-        currency: 'COP',
-        imageUrl: 'https://example.com/img.jpg',
-        stock: 25,
-        quantity: 3,
-      }),
     );
+    state = cartSlice.reducer(state, addItem({
+      productId: 'prod-2',
+      name: 'Producto 2',
+      priceCents: 2000,
+      currency: 'COP',
+      imageUrl: 'https://example.com/img.jpg',
+      stock: 25,
+      quantity: 3,
+    }));
     expect(selectCartCount({ cart: state } as any)).toBe(5);
     expect(selectCartTotal({ cart: state } as any)).toBe(2 * 1000 + 3 * 2000);
   });
