@@ -1,21 +1,30 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { persistStore, persistReducer } from 'redux-persist';
-import * as createWebStorageModule from 'redux-persist/lib/storage/createWebStorage';
 import { combineReducers } from 'redux';
 import { cartSlice } from './slices/cartSlice';
 import { transactionSlice } from './slices/transactionSlice';
 import { uiSlice } from './slices/uiSlice';
 
-const createWebStorage = (createWebStorageModule as any).default || createWebStorageModule;
-
 const createNoopStorage = () => ({
-  getItem: () => Promise.resolve(null),
-  setItem: (value: unknown) => Promise.resolve(value),
-  removeItem: () => Promise.resolve(),
+  getItem: (_k: string) => Promise.resolve(null),
+  setItem: (_k: string, v: string) => Promise.resolve(v),
+  removeItem: (_k: string) => Promise.resolve(),
 });
 
 const storage =
-  typeof window !== 'undefined' ? createWebStorage('local') : createNoopStorage();
+  typeof window !== 'undefined' && window.localStorage
+    ? {
+        getItem: (k: string) => Promise.resolve(localStorage.getItem(k)),
+        setItem: (k: string, v: string) => {
+          localStorage.setItem(k, v);
+          return Promise.resolve();
+        },
+        removeItem: (k: string) => {
+          localStorage.removeItem(k);
+          return Promise.resolve();
+        },
+      }
+    : createNoopStorage();
 
 const persistConfig = {
   key: 'root',
