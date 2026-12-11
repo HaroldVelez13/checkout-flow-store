@@ -1,4 +1,4 @@
-import { Injectable, OnApplicationBootstrap, Logger } from '@nestjs/common';
+import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import {
   PRODUCT_REPOSITORY,
@@ -9,7 +9,7 @@ import { Money } from '../../../domain/value-objects/money.vo.js';
 import { Stock } from '../../../domain/value-objects/stock.vo.js';
 
 @Injectable()
-export class SeedService implements OnApplicationBootstrap {
+export class SeedService implements OnModuleInit {
   private readonly logger = new Logger(SeedService.name);
 
   constructor(
@@ -17,7 +17,8 @@ export class SeedService implements OnApplicationBootstrap {
     private readonly productRepository: ProductRepository,
   ) {}
 
-  async onApplicationBootstrap() {
+  async onModuleInit() {
+    this.logger.log('Seeding...');
     try {
       const countResult = await this.productRepository.count();
       if (countResult.isErr()) {
@@ -53,6 +54,7 @@ export class SeedService implements OnApplicationBootstrap {
         },
       ];
 
+      let seeded = 0;
       for (const p of products) {
         const priceResult = Money.create(p.priceCents, p.currency);
         if (priceResult.isErr()) {
@@ -93,8 +95,10 @@ export class SeedService implements OnApplicationBootstrap {
           continue;
         }
 
-        this.logger.log(`Seeded product: ${p.name}`);
+        seeded++;
       }
+
+      this.logger.log(`Seeded ${seeded} products`);
     } catch (error) {
       this.logger.error(`Seed failed: ${error}`);
     }

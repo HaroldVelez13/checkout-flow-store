@@ -36,20 +36,20 @@ export class ProductsController {
   })
   async listProducts() {
     const result = await this.productRepository.findAll();
-    if (result.isErr()) {
-      throw new InternalServerErrorException(result.error.message);
-    }
-    return {
-      success: true,
-      data: result.value.map((p) => ({
-        id: p.id,
-        name: p.name,
-        price: p.price.amount,
-        currency: p.price.currency,
-        stock: p.stock.value,
-        version: p.version,
-      })),
-    };
+    return result.match(
+      (products) =>
+        products.map((p) => ({
+          id: p.id,
+          name: p.name,
+          price: p.price.amount,
+          currency: p.price.currency,
+          stock: p.stock.value,
+          version: p.version,
+        })),
+      (error) => {
+        throw new InternalServerErrorException(error.message);
+      },
+    );
   }
 
   @Get(':id')

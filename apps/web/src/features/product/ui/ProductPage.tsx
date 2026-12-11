@@ -4,9 +4,9 @@
  * App-level loader handled by App.tsx via useAppBootstrap.
  */
 
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { addToCart } from '@/slices/cartSlice.js';
 import { setScreen } from '@/slices/uiSlice.js';
 import { useProductList } from '@/features/product/hooks/useProductList.js';
@@ -23,12 +23,41 @@ interface ProductPageProps {
   ) => void;
 }
 
+/**
+ * Simple error boundary to catch render errors in the product tree
+ * and show a fallback UI instead of a blank page.
+ */
+class ProductErrorBoundary extends React.Component<
+  { fallback: React.ReactNode; children?: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { fallback: React.ReactNode; children?: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  render(): React.ReactNode {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children ?? null;
+  }
+}
+
 export function ProductPage({ onAddToCart }: ProductPageProps) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const { data: productsRaw, isLoading, error: productsError } = useProductList();
-  const products = (productsRaw ?? []).map(enrichProduct);
+  const products = useMemo(
+    () => (Array.isArray(productsRaw) ? productsRaw : []),
+    [productsRaw],
+  );
+  const enriched = products.map(enrichProduct);
 
   if (productsError) {
     return (
@@ -49,12 +78,24 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
   }
 
   return (
-    <ProductView
-      products={products}
-      onAddToCart={onAddToCart}
-      dispatch={dispatch}
-      navigate={navigate}
-    />
+    <ProductErrorBoundary fallback={
+      <div className="min-h-screen flex flex-col items-center justify-center p-4">
+        <div className="text-center">
+          <h2 className="text-xl font-medium text-md-onSurface mb-2">Something went wrong</h2>
+          <p className="text-md-onSurfaceVariant mb-4">Unable to render product details.</p>
+          <button onClick={() => window.location.reload()} className="btn-primary">
+            Retry
+          </button>
+        </div>
+      </div>
+    }>
+      <ProductView
+        products={enriched}
+        onAddToCart={onAddToCart}
+        dispatch={dispatch}
+        navigate={navigate}
+      />
+    </ProductErrorBoundary>
   );
 }
 
