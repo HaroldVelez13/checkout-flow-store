@@ -1,84 +1,88 @@
 /**
- * Header - sticky top navigation bar (3 rows).
- * Row1: AnnouncementBar (shipping + WhatsApp).
- * Row2: logo + wordmark, center search, right Account/Heart/Cart with badge.
- * Row3: category navigation links.
+ * Header - sticky top navigation bar (2 rows).
+ * Row main: logo + WARA wordmark, centered desktop search, Account/Heart/Cart icons with badge.
+ * Row nav: category links (NUEVOS, ROPA, ACCESORIOS, HOGAR, OFERTAS).
+ * No slide animation, only opacity transitions.
  */
-import { useSelector } from 'react-redux';
+import { useSelector, useState } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Icon } from '@/shared/ui/Icon.js';
 import { cn } from '@/shared/lib/utils.js';
 import type { RootState } from '@/store.js';
 
-interface HeaderProps {
-  className?: string;
-}
+const CATEGORIES = ['NUEVOS', 'ROPA', 'ACCESORIOS', 'HOGAR', 'OFERTAS'];
 
-export function Header({ className }: HeaderProps = {}) {
-  const cartCount = useSelector((state: RootState) => state.cart?.items?.length ?? 0);
+const magnifierSvg = (
+  <svg
+    className="absolute left-3 top-3 w-4 h-4 text-[#6B7280]"
+    fill="none"
+    stroke="#6B7280"
+    strokeWidth="1.5"
+    viewBox="0 0 24 24"
+    aria-hidden
+  >
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.3-4.3" />
+  </svg>
+);
+
+export function Header() {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const cartCount = useSelector(
+    (state: RootState) => state.cart?.items?.length ?? 0,
+  );
 
   return (
-    <header className={cn('sticky top-0 z-50 bg-white', className)}>
-      {/* Row 1: Announcement bar */}
-      <div className="h-8 bg-[#0F1F1A] text-white text-xs flex items-center justify-center gap-2">
-        <span>Envío gratis Bogotá + $6.500 nacional</span>
-        <span className="text-[#0F1F1A]/20">|</span>
-        <a
-          href="tel:+573001234567"
-          className="text-[#0F1F1A]/80 hover:text-white underline underline-offset-2"
-          aria-label="WhatsApp +57 300 123 4567"
-        >
-          WhatsApp +57 300 123 4567
-        </a>
-      </div>
-
-      {/* Row 2: main sticky bar */}
-      <div
-        className={cn(
-          'h-[64px] border-b border-[#E5E7EB] flex items-center justify-between px-6 max-w-[1200px] mx-auto w-full',
-          'backdrop-blur supports-[backdrop-filter]:bg-white/90',
-        )}
-      >
-        {/* Left: logo + wordmark */}
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-[#E5E7EB]">
+      {/* Row main */}
+      <div className="max-w-[1200px] mx-auto px-6 h-[64px] flex items-center justify-between gap-4">
+        {/* Left: logo + WARA wordmark */}
         <Link to="/" className="flex items-center gap-2">
-          <img src="/logo-w-bag-512.png" alt="WARA" className="h-10 w-10 rounded-xl" />
+          <img
+            src="/logo-w-bag-512.png"
+            alt="WARA"
+            className="h-10 w-10 rounded-xl object-cover"
+          />
           <span className="font-extrabold tracking-[-0.02em] text-[#0F1F1A] text-xl">
             WARA
           </span>
         </Link>
 
-        {/* Center: search */}
-        <div className="flex-1 max-w-[520px] mx-auto px-2 sm:px-4 lg:px-8">
-          <div className="relative w-full">
-            <Icon
-              name="search"
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]"
-              aria-hidden
-            />
-            <input
-              type="search"
-              placeholder="Buscar en WARA..."
-              className="w-full h-10 rounded-full bg-[#F5F5F5] px-4 pl-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]"
-            />
-          </div>
+        {/* Center desktop: search */}
+        <div
+          className={cn(
+            'hidden md:flex relative w-full max-w-[520px]',
+            searchOpen ? 'opacity-100 transition-opacity' : 'opacity-100 transition-opacity',
+          )}
+        >
+          {magnifierSvg}
+          <input
+            type="text"
+            placeholder="Buscar en WARA..."
+            className="w-full h-10 rounded-full bg-[#F5F5F5] pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A]"
+          />
         </div>
 
         {/* Right: Account, Heart, Cart with badge */}
         <div className="flex items-center gap-4">
-          <button className="w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] transition-colors">
-            <Icon name="person" size={20} />
+          <button className="w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] transition-colors opacity-100 transition-opacity">
+            <svg className="w-5 h-5" fill="none" stroke="#374151" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden>
+              <path d="M7 7h.01M7 7h.01M7 7l10 10M5.9 5.9a9 9 0 1112.7 12.7" />
+            </svg>
           </button>
-          <button className="w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] transition-colors">
-            <Icon name="favorite" size={20} />
+          <button className="w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] transition-colors opacity-100 transition-opacity">
+            <svg className="w-5 h-5" fill="none" stroke="#374151" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden>
+              <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.682-1.682a4.5 4.5 0 00-6.364 0z" />
+            </svg>
           </button>
           <button
-            className="relative w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] transition-colors"
+            className="relative w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] transition-colors opacity-100 transition-opacity"
             aria-label={`Cart (${cartCount} items)`}
           >
-            <Icon name="shopping_cart" size={20} />
+            <svg className="w-5 h-5" fill="none" stroke="#374151" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden>
+              <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4a2 2 0 000-4zm-8 2a2 2 0 11-4 0a2 2 0 004 0z" />
+            </svg>
             {cartCount > 0 && (
-              <span className="absolute top-1 right-1 z-10 h-5 min-w-5 rounded-full bg-[#0F1F1A] text-[10px] font-bold text-white flex items-center justify-center px-1">
+              <span className="absolute -top-2 -right-2 bg-[#0F1F1A] text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
                 {cartCount}
               </span>
             )}
@@ -86,13 +90,13 @@ export function Header({ className }: HeaderProps = {}) {
         </div>
       </div>
 
-      {/* Row 3: category navigation */}
-      <nav className="h-[48px] border-b border-[#E5E7EB] flex items-center gap-6 px-6 max-w-[1200px] mx-auto w-full">
-        {['NUEVOS', 'ROPA', 'ACCESORIOS', 'HOGAR', 'SALE'].map((label) => (
+      {/* Row nav */}
+      <nav className="max-w-[1200px] mx-auto px-6 h-[48px] flex items-center gap-6 border-t border-[#F5F5F5]">
+        {CATEGORIES.map((label) => (
           <a
             key={label}
             href="#"
-            className="uppercase tracking-[0.5px] font-medium text-[#374151] text-sm hover:text-black transition-colors"
+            className="uppercase tracking-[0.5px] font-medium text-[#374151] text-sm hover:text-black transition-colors opacity-100 transition-opacity"
           >
             {label}
           </a>
