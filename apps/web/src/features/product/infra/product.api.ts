@@ -16,13 +16,41 @@ export async function getProducts(): Promise<
   }
 
   const raw = result.value;
-  const list = Array.isArray(raw)
-    ? raw
-    : Array.isArray((raw as { data?: unknown }).data)
-      ? (raw as { data?: unknown }).data
-      : Array.isArray((raw as { value?: unknown }).value)
-        ? (raw as { value?: unknown }).value
-        : [];
+  if (import.meta.env?.DEV) {
+    console.debug('[product.api] raw response shape:', {
+      isArray: Array.isArray(raw),
+      keys: raw && typeof raw === 'object' ? Object.keys(raw) : typeof raw,
+      length: Array.isArray(raw) ? raw.length : undefined,
+    });
+  }
+
+  let list: unknown[] = [];
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (
+    raw &&
+    typeof raw === 'object' &&
+    Array.isArray((raw as { data?: unknown[] }).data)
+  ) {
+    list = (raw as { data?: unknown[] }).data!;
+  } else if (
+    raw &&
+    typeof raw === 'object' &&
+    Array.isArray((raw as { value?: unknown[] }).value)
+  ) {
+    list = (raw as { value?: unknown[] }).value!;
+  }
+
+  // Dev guard: if API returned data but we extracted nothing, something is wrong
+  if (
+    import.meta.env?.DEV &&
+    list.length === 0 &&
+    raw &&
+    typeof raw === 'object' &&
+    !Array.isArray(raw)
+  ) {
+    console.debug('[product.api] extracted empty list from non-empty raw response', raw);
+  }
 
   return ok(list as Product[]);
 }

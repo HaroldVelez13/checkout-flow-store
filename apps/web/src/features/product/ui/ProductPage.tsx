@@ -59,6 +59,10 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
   );
   const enriched = products.map(enrichProduct);
 
+  if (import.meta.env?.DEV) {
+    console.debug('[ProductPage] productsRaw:', productsRaw, 'count:', products.length);
+  }
+
   if (productsError) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
@@ -73,8 +77,24 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
     );
   }
 
-  if (isLoading || products.length === 0) {
+  if (isLoading) {
     return <ProductSkeleton />;
+  }
+
+  if (products.length === 0) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-4 border-2 border-md-outline rounded-2xl bg-wompi-bg">
+        <div className="text-center">
+          <h2 className="text-xl font-medium text-md-onSurface mb-2">No products available</h2>
+          <p className="text-md-onSurfaceVariant mb-4">
+            The product catalog is empty. Please check the seeder or API.
+          </p>
+          <button onClick={() => window.location.reload()} className="btn-primary">
+            Retry
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
