@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils.js';
-import type { RootState } from '@/store.js';
+import { selectCartCount } from '@/features/cart/cartSlice.js';
 
 const CATEGORIES = ['NUEVOS', 'ROPA', 'ACCESORIOS', 'HOGAR', 'OFERTAS'];
 
@@ -28,9 +28,7 @@ const magnifierSvg = (
 
 export function Header() {
   const [searchOpen] = useState(false);
-  const cartCount = useSelector(
-    (state: RootState) => state.cart?.items?.length ?? 0,
-  );
+  const cartCount = useSelector(selectCartCount);
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-[#E5E7EB]">
