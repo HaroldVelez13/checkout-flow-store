@@ -11,8 +11,8 @@ import { addToCart } from '@/slices/cartSlice.js';
 import { setScreen } from '@/slices/uiSlice.js';
 import { useProductList } from '@/features/product/hooks/useProductList.js';
 import { enrichProduct } from '@/features/product/domain/product.js';
-import { ProductCard } from '@/features/product/components/ProductCard.js';
-import { ProductSkeleton } from '@/features/product/components/ProductSkeleton.js';
+import { ProductCard } from '@/features/product/ui/ProductCard.js';
+import { ProductGridSkeleton } from './ProductGridSkeleton.js';
 
 interface ProductPageProps {
   onAddToCart: (
@@ -56,7 +56,7 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
   }
 
   if (isLoading) {
-    return <ProductSkeleton />;
+    return <ProductGridSkeleton />;
   }
 
   if (products.length === 0) {
@@ -81,16 +81,22 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
   return (
     <div className="app min-h-screen bg-[#F9FAFB]">
       <div className="max-w-[1280px] mx-auto px-6 py-8">
-        <h2 className="text-[24px] font-bold text-[#0F1F1A] mb-6">
+        <h1 className="text-2xl font-bold text-[#0F1F1A] mb-6">
           Nuevos en WARA
-        </h2>
-        <div
-          className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 justify-items-center min-h-[700px]"
-        >
+        </h1>
+        <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 gap-y-8 justify-items-center min-h-[700px]">
           {enriched.map((product) => (
             <ProductCard
               key={product.id}
-              product={product}
+              product={{
+                id: product.id,
+                name: product.name,
+                description: product.description,
+                price: String(product.priceCents),
+                currency: product.currency,
+                stock: product.stock,
+                imageUrl: product.imageUrl,
+              }}
               onAddToCart={(productId, quantity, priceCents, currency) => {
                 dispatch(addToCart({ productId, quantity }));
                 dispatch(setScreen('cardDelivery'));
