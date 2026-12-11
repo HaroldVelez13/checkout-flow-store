@@ -8,6 +8,7 @@ import { Badge } from '@/shared/ui/Badge.js';
 import { Card } from '@/shared/ui/Card.js';
 import type { EnrichedProduct } from '@/features/product/domain/product.js';
 import { StockBadge } from './StockBadge.js';
+import { formatPrice } from '@/shared/lib/format-price.js';
 
 type ProductVariantType = {
   id: string;
@@ -32,10 +33,7 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
         </div>
         <div className="text-right">
           <span className="block text-lg font-bold text-md-onPrimary">
-            {new Intl.NumberFormat('es-CO', {
-              style: 'currency',
-              currency: product.currency,
-            }).format(product.priceCents / 100)}
+            {formatPrice(product.priceCents, product.currency)}
           </span>
           <StockBadge stock={product.stock} />
         </div>
