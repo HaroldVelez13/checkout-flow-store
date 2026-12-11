@@ -6,9 +6,22 @@ import { cartSlice } from './slices/cartSlice';
 import { transactionSlice } from './slices/transactionSlice';
 import { uiSlice } from './slices/uiSlice';
 
+const createNoopStorage = () => ({
+  getItem: () => Promise.resolve(null),
+  setItem: () => Promise.resolve(),
+  removeItem: () => Promise.resolve(),
+});
+
+export function createStorage() {
+  if (typeof window !== 'undefined') {
+    return storage;
+  }
+  return createNoopStorage();
+}
+
 const persistConfig = {
   key: 'root',
-  storage,
+  storage: createStorage(),
   whitelist: ['cart', 'transaction', 'ui'],
 };
 
