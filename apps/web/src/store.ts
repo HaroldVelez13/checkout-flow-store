@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { persistStore, persistReducer } from 'redux-persist';
-import storage from 'redux-persist/lib/storage';
+import createWebStorage from 'redux-persist/lib/storage/createWebStorage';
 import { combineReducers } from 'redux';
 import { cartSlice } from './slices/cartSlice';
 import { transactionSlice } from './slices/transactionSlice';
@@ -8,20 +8,16 @@ import { uiSlice } from './slices/uiSlice';
 
 const createNoopStorage = () => ({
   getItem: () => Promise.resolve(null),
-  setItem: () => Promise.resolve(),
+  setItem: (value: unknown) => Promise.resolve(value),
   removeItem: () => Promise.resolve(),
 });
 
-export function createStorage() {
-  if (typeof window !== 'undefined') {
-    return storage;
-  }
-  return createNoopStorage();
-}
+const storage =
+  typeof window !== 'undefined' ? createWebStorage('local') : createNoopStorage();
 
 const persistConfig = {
   key: 'root',
-  storage: createStorage(),
+  storage,
   whitelist: ['cart', 'transaction', 'ui'],
 };
 
@@ -37,9 +33,7 @@ export const store = configureStore({
   reducer: persistedReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
-      },
+      serializableCheck: false,
     }),
 });
 
