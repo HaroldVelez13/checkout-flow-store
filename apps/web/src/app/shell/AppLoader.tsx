@@ -29,7 +29,7 @@ export function AppLoader({ error }: { error?: string | null }) {
     >
       <div className="mb-12">
         <span className="text-2xl font-bold tracking-wider text-primary">
-          checkout-flow-store
+          WARA
         </span>
       </div>
 
