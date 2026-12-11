@@ -20,9 +20,13 @@ export interface WompiGateway {
 export interface Product {
   id: string;
   name: string;
+  description: string;
+  category: string;
   price: string;
   currency: string;
   stock: number;
+  imageUrl: string;
+  version: number;
 }
 
 export interface Transaction {

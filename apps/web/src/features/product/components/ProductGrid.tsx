@@ -10,21 +10,32 @@ interface ProductGridProps {
     id: string;
     name: string;
     description: string;
+    category: string;
     priceCents: number;
     currency: string;
     stock: number;
+    imageUrl: string;
     variants: Array<{ id: string; name: string; priceCents: number; stock: number }>;
     deliveryEstimate: string;
     returnPolicy: string;
   }>;
-  onSelect: (product: ProductGridProps['products'][number]) => void;
+  onAddToCart: (
+    productId: string,
+    quantity: number,
+    priceCents: number,
+    currency: string,
+  ) => void;
 }
 
-export function ProductGrid({ products, onSelect }: ProductGridProps) {
+export function ProductGrid({ products, onAddToCart }: ProductGridProps) {
   return (
     <div className="flex flex-col gap-6">
       {products.map((p) => (
-        <ProductCard key={p.id} product={p as any} onSelect={onSelect} />
+        <ProductCard
+          key={p.id}
+          product={p as any}
+          onAddToCart={onAddToCart}
+        />
       ))}
     </div>
   );

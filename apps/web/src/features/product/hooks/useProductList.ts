@@ -11,9 +11,12 @@ import { queryKeys } from '@/shared/lib/keys.js';
 export interface Product {
   id: string;
   name: string;
+  description: string;
+  category: string;
   price: string;
   currency: string;
   stock: number;
+  imageUrl: string;
   version: number;
 }
 
