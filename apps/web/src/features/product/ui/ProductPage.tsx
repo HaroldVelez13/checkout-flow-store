@@ -74,7 +74,7 @@ export function ProductPage() {
 
   return (
     <div className="app min-h-screen bg-[#F9FAFB]">
-      <div className="max-w-[1280px] mx-auto px-6 py-8">
+      <div className="max-w-[1440px] mx-auto px-6 py-8">
         <h1 className="text-2xl font-bold text-[#0F1F1A] mb-6">
           Nuevos en WARA
         </h1>
