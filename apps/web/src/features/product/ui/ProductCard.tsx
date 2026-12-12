@@ -13,6 +13,7 @@
  */
 
 import { formatPrice } from '@/shared/lib/format-price';
+import { ShoppingBag } from 'lucide-react';
 
 interface ProductCardProps {
   product: {
@@ -52,6 +53,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
           <img
             src={product.imageUrl || '/logo-w-bag-512.png'}
             alt={product.name}
+            title={product.name}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover object-center transform transition-transform duration-500 ease-in-out hover:scale-110"
@@ -70,19 +72,20 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
           {product.stock > 0 ? 'EN STOCK' : 'AGOTADO'}
         </span>
       </div>
-      <div className="p-4 flex flex-col gap-2 flex-1 pb-8">
-        <h3 className="text-sm font-medium text-[#0F1F1A] line-clamp-2" title={product.name}>
+      <div className="p-4 flex flex-col gap-2 flex-1 pb-6">
+        <h3 className="text-base font-semibold text-[#0F1F1A] line-clamp-2 leading-tight" title={product.name}>
           {product.name}
         </h3>
-        <p className="text-xs text-[#6B7280] line-clamp-1">{product.description}</p>
-        <span className="text-sm font-bold text-[#0F1F1A]">
+        <p className="text-sm text-[#6B7280] line-clamp-1 leading-snug">{product.description}</p>
+        <span className="text-base font-bold text-[#0F1F1A] mt-1">
           {formatPrice(priceCents || 0)}
         </span>
         <button
           type="button"
           onClick={handleAddToCart}
-          className="mt-6 mb-6 w-full h-12 rounded-full bg-[#0F1F1A] text-white font-semibold text-base hover:bg-black transition-colors"
+          className="mt-4 mx-4 mb-4 w-[calc(100%-32px)] h-11 rounded-full bg-[#0F1F1A] text-white text-sm font-medium flex items-center justify-center gap-2 px-3 hover:bg-black transition-colors"
         >
+          <ShoppingBag className="w-4 h-4" />
           Agregar al carrito
         </button>
       </div>
