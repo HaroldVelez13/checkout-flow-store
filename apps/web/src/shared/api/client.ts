@@ -12,7 +12,16 @@ export class ApiError extends Error {
 }
 
 function getApiBase(): string {
-  const base = (import.meta.env?.VITE_API_URL as string | undefined) ?? 'http://localhost:3000';
+  const envBase = import.meta.env?.VITE_API_URL as string | undefined;
+  const rawBase = envBase ?? 'http://localhost:3000';
+  // Browser cannot resolve docker service names like `api:3000`; only the
+  // host's mapped port `localhost:3000` works. In docker, the vite dev server
+  // proxies `/api` to `http://api:3000` (internal docker network), so the
+  // browser-facing baseURL must use localhost:3000.
+  const base = rawBase.replace(/api:3000/g, 'localhost:3000');
+  if (import.meta.env?.DEV) {
+    console.debug('[apiClient] baseURL:', base);
+  }
   const stripped = base.replace(/\/+$/, '');
   return stripped.endsWith('/api') ? stripped : `${stripped}/api`;
 }
