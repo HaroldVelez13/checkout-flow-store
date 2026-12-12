@@ -40,18 +40,16 @@ export function PaymentPage() {
   }, [errors.cardNumber]);
 
   const handleExpiryChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const name = e.target.name;
-    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-    if (name === 'expYear') {
-      setExpYear(value.slice(0, 2));
-    } else if (value.length === 4) {
-      setExpMonth(value.slice(0, 2));
-      setExpYear(value.slice(2, 4));
-    } else {
-      setExpMonth(value);
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (digits.length <= 2) {
+      setExpMonth(digits);
       // Keep existing expYear, don't reset to ''
+    } else {
+      setExpMonth(digits.slice(0, 2));
+      setExpYear(digits.slice(2, 4));
     }
     if (errors.expMonth) setErrors((prev) => { const { expMonth: _, ...rest } = prev; return rest; });
+    if (errors.expYear) setErrors((prev) => { const { expYear: _, ...rest } = prev; return rest; });
   }, []);
 
   const handleCvcChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,8 +62,13 @@ export function PaymentPage() {
     if (errors.cardHolder) setErrors((prev) => { const { cardHolder: _, ...rest } = prev; return rest; });
   }, []);
 
-  // Easter egg fill: populate test card data + delivery data if empty (DEV/localhost only)
+  // Easter egg fill: populate test card data directly via state setters (DEV/localhost only)
   const handleEasterEggFill = useCallback(() => {
+    setCardNumber('4242424242424242');
+    setExpMonth('12');
+    setExpYear('30');
+    setCvc('123');
+    setCardHolder('JUAN PEREZ');
     if (!deliveryData) {
       dispatch(
         setDeliveryData({

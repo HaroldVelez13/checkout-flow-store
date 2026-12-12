@@ -15,14 +15,6 @@ import {
 } from '@/shared/utils/card-brands';
 import { CardPreview } from '@/features/checkout/components/CardPreview';
 
-const TEST_CARD = {
-  cardNumber: '4242 4242 4242 4242',
-  expiryMonth: '12',
-  expiryYear: '30',
-  cvv: '123',
-  holder: 'JUAN PEREZ',
-} as const;
-
 interface CardFormProps {
   cardNumber: string;
   cardHolder: string;
@@ -91,38 +83,7 @@ export function CardForm({
       clickRef.current.count = 0;
       if (clickRef.current.timer) clearTimeout(clickRef.current.timer);
 
-      // Fill all card fields via DOM so React controlled inputs pick up values
-      const cardInput = document.querySelector('input[name="cardNumber"]') as HTMLInputElement | null;
-      if (cardInput) {
-        cardInput.value = TEST_CARD.cardNumber;
-        cardInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      const expiryInput = document.querySelector('input[placeholder="MM"]') as HTMLInputElement | null;
-      if (expiryInput) {
-        expiryInput.value = TEST_CARD.expiryMonth;
-        expiryInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      const yearInput = document.querySelector('input[placeholder="YY"]') as HTMLInputElement | null;
-      if (yearInput) {
-        yearInput.value = TEST_CARD.expiryYear;
-        yearInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      const cvcInput = document.querySelector('input[placeholder="123"]') as HTMLInputElement | null;
-      if (cvcInput) {
-        cvcInput.value = TEST_CARD.cvv;
-        cvcInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      const holderInput = document.querySelector('input[placeholder="JUAN PEREZ"]') as HTMLInputElement | null;
-      if (holderInput) {
-        holderInput.value = TEST_CARD.holder;
-        holderInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-
-      // Notify parent to fill delivery data if empty
+      // Fill all card fields via parent state setters (DEV/localhost only)
       onEasterEggFill?.();
     }
   };
@@ -212,13 +173,13 @@ export function CardForm({
                 inputMode="numeric"
                 autoComplete="off"
                 data-form-type="other"
-                name="expMonth"
-                value={expMonth}
+                name="expiry"
+                value={expMonth && expYear ? `${expMonth}/${expYear}` : expMonth || ''}
                 onChange={onExpiryChange}
-                placeholder="MM"
-                maxLength={2}
+                placeholder="MM/YY"
+                maxLength={5}
                 className={cn(
-                  'h-12 w-full pl-4 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                  'h-12 w-full pl-4 pr-10 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                   errors.expMonth && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
                 )}
               />
@@ -231,20 +192,6 @@ export function CardForm({
                 </p>
               )}
             </div>
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              data-form-type="other"
-              name="expYear"
-              value={expYear}
-              onChange={(e) => {
-                onExpiryChange(e);
-              }}
-              placeholder="YY"
-              maxLength={2}
-              className="hidden"
-            />
           </div>
 
           <div className="space-y-2">
@@ -262,7 +209,7 @@ export function CardForm({
                 placeholder="123"
                 maxLength={4}
                 className={cn(
-                  'h-12 w-full pl-4 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                  'h-12 w-full pl-4 pr-10 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                   errors.cvc && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
                 )}
               />
@@ -292,7 +239,7 @@ export function CardForm({
               onChange={onHolderChange}
               placeholder="JUAN PEREZ"
               className={cn(
-                'h-12 w-full pl-4 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium uppercase tracking-wide placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                'h-12 w-full pl-4 pr-10 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium uppercase tracking-wide placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                 errors.cardHolder && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
               )}
             />
