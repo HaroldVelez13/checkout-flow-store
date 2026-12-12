@@ -31,8 +31,12 @@ export function ProductPage() {
   const [searchParams] = useSearchParams();
   const cat = searchParams.get('cat');
   const filteredProducts = cat
-    ? enriched.filter((p) => p.category === cat)
+    ? enriched.filter((p) =>
+        p.category.toLowerCase().includes(cat.toLowerCase()),
+      )
     : enriched;
+  const displayProducts =
+    filteredProducts.length > 0 ? filteredProducts : enriched;
 
   if (import.meta.env?.DEV) {
     console.debug('[ProductPage] productsRaw:', productsRaw, 'count:', products.length);
@@ -85,7 +89,7 @@ export function ProductPage() {
           Nuevos en WARA
         </h1>
         <ProductGrid
-          products={filteredProducts.map((product) => ({
+          products={displayProducts.map((product) => ({
             id: product.id,
             name: product.name,
             description: product.description,
