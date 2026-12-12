@@ -5,7 +5,7 @@
  * Layout: tarjeta izquierda, resumen derecha sticky (misma estructura que DeliveryForm).
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import {
   getCardType,
@@ -17,6 +17,13 @@ import { Lock, Info } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { selectCartItems } from '@/features/cart/cartSlice';
 import { formatPrice } from '@/shared/lib/format-price';
+
+const TEST_CARD = {
+  cardNumber: '4242 4242 4242 4242',
+  expiry: '12/30',
+  cvv: '123',
+  holder: 'JUAN PEREZ',
+} as const;
 
 interface CardFormProps {
   onSubmit: (data: {
@@ -36,6 +43,30 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
   const [cvc, setCvc] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [processing, setProcessing] = useState(false);
+
+  const clickRef = useRef({ count: 0, timer: null as ReturnType<typeof setTimeout> | null });
+  const isTestMode =
+    import.meta.env.DEV ||
+    (typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1'));
+
+  const handlePayInfoClick = () => {
+    if (!isTestMode) return;
+    clickRef.current.count += 1;
+    if (clickRef.current.timer) clearTimeout(clickRef.current.timer);
+    clickRef.current.timer = setTimeout(() => {
+      clickRef.current.count = 0;
+    }, 2000);
+    if (clickRef.current.count >= 4) {
+      clickRef.current.count = 0;
+      if (clickRef.current.timer) clearTimeout(clickRef.current.timer);
+      setCardNumber(TEST_CARD.cardNumber);
+      setExpValue(TEST_CARD.expiry);
+      setCvc(TEST_CARD.cvv);
+      setCardHolder(TEST_CARD.holder);
+    }
+  };
 
   const cartItems = useSelector(selectCartItems);
 
@@ -137,6 +168,17 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
         <h2 className="text-lg font-semibold text-[#0F1F1A] flex items-center gap-2 mb-3">
           <Lock className="w-4 h-4" />
           Información de pago
+          <span className="group relative ml-1">
+            <Info
+              className="w-3.5 h-3.5 text-[#6B7280] cursor-pointer"
+              onClick={handlePayInfoClick}
+            />
+            <span
+              className="absolute left-0 top-6 w-64 p-2 bg-[#0F1F1A] text-white text-[10px] rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible z-10"
+            >
+              Pago seguro encriptado con Wompi. No guardamos tu tarjeta.
+            </span>
+          </span>
         </h2>
         <p className="text-sm text-[#6B7280] mb-6">
           Pago seguro encriptado con Wompi
