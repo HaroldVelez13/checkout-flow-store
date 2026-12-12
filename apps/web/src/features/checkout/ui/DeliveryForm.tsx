@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight, Info, Lock, Truck } from 'lucide-react';
 import { setDeliveryData, nextStep } from '@/slices/checkoutSlice';
 import { selectCartItems, selectCartTotal } from '@/features/cart/cartSlice';
 import { formatPrice } from '@/shared/lib/format-price';
@@ -301,10 +301,6 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                     )}
                   </div>
                 </div>
-                <p className="text-xs text-[#9CA3AF] mt-2">
-                  Llega en 2-4 días hábiles a {watchedCity} y {watchedDept}
-                </p>
-
                 <div>
                   <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
                     Notas (opcional)
@@ -368,62 +364,111 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
         </div>
 
         {/* Derecha: resumen sticky */}
-        <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-xl p-6 border border-[#E5E7EB]">
-          <h3 className="font-semibold text-[#0F1F1A] mb-3">
-            Resumen
-          </h3>
-          <p className="text-sm text-[#6B7280] mb-4">
-            Revisa tu entrega antes de pagar
+        <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-2xl border border-[#E5E7EB] p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-semibold text-[#0F1F1A] flex items-center gap-2">
+              <Lock className="w-4 h-4" />
+              Resumen
+            </h3>
+            <span className="text-xs bg-white border border-[#E5E7EB] rounded-full px-2.5 py-1 text-[#0F1F1A] font-medium">
+              {cartItems.length} productos
+            </span>
+          </div>
+          <p className="text-xs text-[#6B7280] mb-6">
+            Revisa antes de pagar
           </p>
 
           {cartItems.length > 0 ? (
-            <div className="space-y-3 mb-4">
+            <div className="space-y-3 mb-6">
               {cartItems.map((item) => (
                 <div
                   key={item.productId}
-                  className="flex justify-between items-baseline gap-2 text-sm"
+                  className="flex gap-3 items-start"
                 >
-                  <span className="text-[#6B7280] truncate">
-                    {item.name}
-                  </span>
-                  <span className="font-medium text-[#0F1F1A]">
+                  <img
+                    src={item.imageUrl || '/favicon/logo-w-bag-512.png'}
+                    alt={item.name}
+                    title={item.name}
+                    className="w-14 h-14 rounded-xl object-cover object-center bg-white border border-[#E5E7EB]"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-[#0F1F1A] line-clamp-1 leading-tight">
+                      {item.name}
+                    </p>
+                    <p className="text-[10px] text-[#6B7280] mt-0.5">
+                      Qty {item.quantity}
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium text-[#0F1F1A] shrink-0">
                     {formatPrice(item.priceCents * item.quantity)}
                   </span>
                 </div>
               ))}
-              <div className="mt-2 border-t border-[#D1D5DB] pt-2 flex justify-between text-sm">
-                <span className="text-[#6B7280]">Subtotal</span>
-                <span className="font-medium text-[#0F1F1A]">
-                  {formatPrice(subtotalCents)}
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-[#6B7280]">Tarifa Wompi (1.5%)</span>
-                <span className="font-medium text-[#0F1F1A]">
-                  {formatPrice(feeCents)}
-                </span>
-              </div>
-              <div className="mt-1 flex justify-between text-base font-bold text-[#0F1F1A]">
-                <span>Total</span>
-                <span>{formatPrice(totalCents)}</span>
-              </div>
             </div>
           ) : (
-            <p className="text-xs text-[#9CA3AF]">
+            <p className="text-xs text-[#9CA3AF] mb-6">
               Agrega productos al carrito para ver el resumen.
             </p>
           )}
 
-          <a
-            href="/cart"
-            className="mt-4 block text-xs text-[#0F1F1A] underline underline-offset-2 hover:text-[#B8FF9F]"
-          >
-            Editar carrito
-          </a>
+          <div className="mt-5 border-t border-[#E5E7EB] pt-4 space-y-2">
+            <div className="flex justify-between text-[11px]">
+              <span className="text-[#6B7280]">Subtotal</span>
+              <span className="font-medium text-[#0F1F1A]">
+                {formatPrice(subtotalCents)}
+              </span>
+            </div>
+            <div className="flex justify-between items-center gap-1 text-[11px]">
+              <span className="text-[#6B7280] flex items-center gap-1">
+                Tarifa Wompi (1.5%)
+                <span className="group relative">
+                  <Info className="w-2.5 h-2.5 cursor-help text-[#6B7280]" />
+                  <span
+                    className="absolute right-0 top-6 w-48 p-2 bg-[#0F1F1A] text-white text-[10px] rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10"
+                  >
+                    Comisión pasarela Wompi
+                  </span>
+                </span>
+              </span>
+              <span className="font-medium text-[#0F1F1A]">
+                {formatPrice(feeCents)}
+              </span>
+            </div>
+            <div className="flex justify-between items-baseline gap-1 mt-2 border-t-2 border-[#0F1F1A] pt-2">
+              <span className="text-sm font-bold text-[#0F1F1A]">Total</span>
+              <span className="text-base font-bold text-[#0F1F1A]">
+                {formatPrice(totalCents)}
+              </span>
+            </div>
+          </div>
 
-          <p className="mt-4 text-xs text-[#9CA3AF]">
-            Llega en 2-4 días hábiles a Bogotá y Cundinamarca
-          </p>
+          <div className="mt-5">
+            <button
+              onClick={() => navigate('/cart')}
+              className="w-full text-[11px] underline underline-offset-2 text-[#0F1F1A] font-medium"
+            >
+              Editar carrito
+            </button>
+
+            <div className="mt-3 p-3 bg-white rounded-xl border border-[#E5E7EB] flex gap-2 items-start">
+              <Truck className="w-4 h-4 text-[#0F1F1A] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-medium text-[#0F1F1A] leading-tight">
+                  Llega en 2-4 días hábiles
+                </p>
+                <p className="text-[10px] text-[#6B7280] leading-tight">
+                  {watchedCity} y {watchedDept}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center gap-1 text-[10px] text-[#6B7280]">
+            <Lock className="w-3 h-3 shrink-0" />
+            <span>
+              Pago seguro encriptado • 30 días devoluciones
+            </span>
+          </div>
         </div>
       </div>
     </div>
