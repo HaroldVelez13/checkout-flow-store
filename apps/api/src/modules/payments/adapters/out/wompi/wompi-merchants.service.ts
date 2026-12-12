@@ -26,14 +26,13 @@ export class WompiMerchantsService {
   ) {
     const env = this.configService.get('WOMPI_ENV', 'sandbox');
     const configured = this.configService.get('WOMPI_BASE_URL');
-    let baseUrl = configured;
-    if (!baseUrl) {
-      baseUrl =
-        env === 'sandbox' || env === 'test' || env === 'stagtest'
-          ? 'https://api-sandbox.co.uat.wompi.dev/v1'
-          : 'https://api.co.uat.wompi.dev/v1';
-    }
-    this.baseUrl = baseUrl.replace(/\/v1\/?$/, '');
+    // Use WOMPI_BASE_URL env var as primary; fall back to the real UAT sandbox URL
+    // from PDF Test tools page 5: https://api-sandbox.co.uat.wompi.dev/v1
+    const baseUrl = (configured || 'https://api-sandbox.co.uat.wompi.dev/v1').replace(
+      /\/v1\/?$/,
+      '',
+    );
+    this.baseUrl = baseUrl;
   }
 
   async getAcceptanceToken(): Promise<Result<WompiMerchantResponse, WompiError>> {

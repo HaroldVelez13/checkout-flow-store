@@ -25,14 +25,11 @@ export class WompiTransactionsService implements WompiGateway {
   ) {
     const env = this.configService.get('WOMPI_ENV', 'sandbox');
     const configured = this.configService.get('WOMPI_BASE_URL');
-    let baseUrl = configured;
-    if (!baseUrl) {
-      baseUrl =
-        env === 'sandbox' || env === 'test' || env === 'stagtest'
-          ? 'https://api-sandbox.co.uat.wompi.dev/v1'
-          : 'https://api.co.uat.wompi.dev/v1';
-    }
-    this.baseUrl = baseUrl.replace(/\/v1\/?$/, '');
+    const baseUrl = (configured || 'https://api-sandbox.co.uat.wompi.dev/v1').replace(
+      /\/v1\/?$/,
+      '',
+    );
+    this.baseUrl = baseUrl;
   }
 
   async charge(cmd: {

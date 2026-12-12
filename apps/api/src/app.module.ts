@@ -9,12 +9,16 @@ import { CustomersModule } from './modules/customers/customers.module.js';
 import { DeliveriesModule } from './modules/deliveries/deliveries.module.js';
 import { getDatabaseConfig } from './config/database.config.js';
 import { throttlerConfig } from './config/security.config.js';
+import { envValidationSchema } from './config/env.validation.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: envValidationSchema,
+    }),
     throttlerConfig,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
