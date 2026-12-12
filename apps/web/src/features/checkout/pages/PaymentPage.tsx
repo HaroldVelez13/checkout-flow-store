@@ -40,15 +40,16 @@ export function PaymentPage() {
   }, [errors.cardNumber]);
 
   const handleExpiryChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const name = e.target.name;
     const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-    let month = value.slice(0, 2);
-    let year = value.slice(2, 4);
-    if (value.length > 2) {
-      setExpMonth(month);
-      setExpYear(year);
+    if (name === 'expYear') {
+      setExpYear(value.slice(0, 2));
+    } else if (value.length === 4) {
+      setExpMonth(value.slice(0, 2));
+      setExpYear(value.slice(2, 4));
     } else {
       setExpMonth(value);
-      setExpYear('');
+      // Keep existing expYear, don't reset to ''
     }
     if (errors.expMonth) setErrors((prev) => { const { expMonth: _, ...rest } = prev; return rest; });
   }, []);

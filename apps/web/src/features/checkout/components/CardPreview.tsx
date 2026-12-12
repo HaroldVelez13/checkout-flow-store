@@ -9,13 +9,15 @@ import { detectCardBrand } from '@/shared/utils/card-brands';
 interface CardPreviewProps {
   cardNumber: string;
   cardHolder: string;
-  expiry: string;
+  expMonth: string;
+  expYear: string;
 }
 
 export function CardPreview({
   cardNumber,
   cardHolder,
-  expiry,
+  expMonth,
+  expYear,
 }: CardPreviewProps) {
   const brand = detectCardBrand(cardNumber);
   const digits = cardNumber.replace(/\D/g, '');
@@ -31,6 +33,8 @@ export function CardPreview({
       : brand === 'mastercard'
         ? 'MASTERCARD'
         : 'VISA';
+
+  const expiry = expMonth && expYear ? `${expMonth}/${expYear}` : expMonth || '';
 
   return (
     <div className="relative rounded-2xl p-6 text-white shadow-[0_12px_40px_rgba(15,31,26,0.35)] overflow-hidden">

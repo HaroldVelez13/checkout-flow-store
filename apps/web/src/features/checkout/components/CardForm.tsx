@@ -104,6 +104,12 @@ export function CardForm({
         expiryInput.dispatchEvent(new Event('input', { bubbles: true }));
       }
 
+      const yearInput = document.querySelector('input[placeholder="YY"]') as HTMLInputElement | null;
+      if (yearInput) {
+        yearInput.value = TEST_CARD.expiryYear;
+        yearInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
       const cvcInput = document.querySelector('input[placeholder="123"]') as HTMLInputElement | null;
       if (cvcInput) {
         cvcInput.value = TEST_CARD.cvv;
@@ -136,15 +142,14 @@ export function CardForm({
     return sum % 10 === 0;
   }
 
-  const expiry = `${expMonth}${expYear ? `/${expYear}` : ''}`;
-
   return (
     <div className="space-y-6">
       {/* Card preview */}
       <CardPreview
         cardNumber={cardNumber}
         cardHolder={cardHolder}
-        expiry={expiry}
+        expMonth={expMonth}
+        expYear={expYear}
       />
 
       {/* Form fields */}
@@ -207,6 +212,7 @@ export function CardForm({
                 inputMode="numeric"
                 autoComplete="off"
                 data-form-type="other"
+                name="expMonth"
                 value={expMonth}
                 onChange={onExpiryChange}
                 placeholder="MM"
@@ -230,6 +236,7 @@ export function CardForm({
               inputMode="numeric"
               autoComplete="off"
               data-form-type="other"
+              name="expYear"
               value={expYear}
               onChange={(e) => {
                 onExpiryChange(e);
