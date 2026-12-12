@@ -5,7 +5,7 @@
  * The product grid reads these URL params, so no filter state is duplicated.
  */
 import { useSelector } from 'react-redux';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils';
 import { selectCartCount } from '@/features/cart/cartSlice';
 
@@ -34,6 +34,7 @@ const magnifierSvg = (
 export function Header() {
   const cartCount = useSelector(selectCartCount);
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const search = searchParams.get('search') ?? '';
   const cat = searchParams.get('cat') ?? '';
@@ -116,26 +117,28 @@ export function Header() {
         </div>
       </div>
 
-      {/* Row nav: category links (active underline, writes ?cat= to URL) */}
-      <nav className="max-w-[1200px] mx-auto px-6 h-[48px] flex items-center gap-6 border-t border-[#F5F5F5]">
-        {CATEGORIES.map((item) => {
-          const active = item.cat === '' ? cat === '' : cat === item.cat;
-          return (
-            <Link
-              key={item.label}
-              to={buildCategoryUrl(item.cat)}
-              className={cn(
-                'uppercase tracking-[0.5px] font-medium text-sm transition-colors',
-                active
-                  ? 'text-[#0F1F1A] underline underline-offset-4 decoration-[#0F1F1A]'
-                  : 'text-[#374151] hover:text-black',
-              )}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
+      {/* Row nav: category links (active underline, writes ?cat= to URL). Only on homepage. */}
+      {location.pathname === '/' && (
+        <nav className="max-w-[1200px] mx-auto px-6 h-[48px] flex items-center gap-6 border-t border-[#F5F5F5]">
+          {CATEGORIES.map((item) => {
+            const active = item.cat === '' ? cat === '' : cat === item.cat;
+            return (
+              <Link
+                key={item.label}
+                to={buildCategoryUrl(item.cat)}
+                className={cn(
+                  'uppercase tracking-[0.5px] font-medium text-sm transition-colors',
+                  active
+                    ? 'text-[#0F1F1A] underline underline-offset-4 decoration-[#0F1F1A]'
+                    : 'text-[#374151] hover:text-black',
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }

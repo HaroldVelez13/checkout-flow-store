@@ -158,22 +158,43 @@ export function PaymentPage() {
   }
 
   return (
-    <PaymentForm
-      cardNumber={cardNumber}
-      cardHolder={cardHolder}
-      expMonth={expMonth}
-      expYear={expYear}
-      cvc={cvc}
-      errors={errors}
-      onCardNumberChange={handleCardNumberChange}
-      onExpiryChange={handleExpiryChange}
-      onCvcChange={handleCvcChange}
-      onHolderChange={handleHolderChange}
-      isLoading={isLoading}
-      onSubmit={handleSubmit}
-      isFormValid={isFormValid}
-      onEasterEggFill={handleEasterEggFill}
-    />
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+      <div className="relative max-w-7xl w-full max-h-[90vh] overflow-auto rounded-2xl bg-white shadow-2xl p-6 z-10">
+        <button
+          type="button"
+          onClick={() => navigate('/delivery')}
+          className="absolute top-4 right-4 w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] hover:text-[#0F1F1A] transition-colors z-20"
+          aria-label="Cerrar pago"
+        >
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="#374151"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+            aria-hidden
+          >
+            <path d="M6 6l12 12M18 6L6 12" />
+          </svg>
+        </button>
+        <PaymentForm
+          cardNumber={cardNumber}
+          cardHolder={cardHolder}
+          expMonth={expMonth}
+          expYear={expYear}
+          cvc={cvc}
+          errors={errors}
+          onCardNumberChange={handleCardNumberChange}
+          onExpiryChange={handleExpiryChange}
+          onCvcChange={handleCvcChange}
+          onHolderChange={handleHolderChange}
+          isLoading={isLoading}
+          onSubmit={handleSubmit}
+          isFormValid={isFormValid}
+          onEasterEggFill={handleEasterEggFill}
+        />
+      </div>
+    </div>
   );
 }
 
