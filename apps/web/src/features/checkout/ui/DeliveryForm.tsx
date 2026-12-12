@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Info } from 'lucide-react';
 import { setDeliveryData, nextStep } from '@/slices/checkoutSlice';
 import { selectCartItems, selectCartTotal } from '@/features/cart/cartSlice';
 import { formatPrice } from '@/shared/lib/format-price';
@@ -128,9 +128,23 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             {/* Sección Contacto */}
             <div className="space-y-5">
-              <h2 className="text-lg font-semibold text-[#0F1F1A]">
-                Información de contacto
-              </h2>
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-[#0F1F1A]">
+                  Información de contacto
+                </h2>
+                <div className="group relative">
+                  <button
+                    type="button"
+                    className="w-5 h-5 rounded-full bg-[#F8F9F8] border border-[#E5E7EB] flex items-center justify-center text-[#6B7280] hover:text-[#0F1F1A] hover:border-[#0F1F1A] transition-colors"
+                  >
+                    <Info className="w-3 h-3" />
+                  </button>
+                  <div className="absolute right-0 top-7 w-64 p-3 bg-[#0F1F1A] text-white text-xs rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                    Usamos tu nombre y contacto para confirmar tu pedido y
+                    coordinar la entrega con la transportadora.
+                  </div>
+                </div>
+              </div>
 
               <div className="space-y-5">
                 <div>
@@ -200,9 +214,23 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
 
               {/* Sección Envío */}
               <div className="mt-8 border-t border-[#E5E7EB] pt-8 space-y-5">
-                <h2 className="text-lg font-semibold text-[#0F1F1A]">
-                  Información de envío
-                </h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-[#0F1F1A]">
+                    Información de envío
+                  </h2>
+                  <div className="group relative">
+                    <button
+                      type="button"
+                      className="w-5 h-5 rounded-full bg-[#F8F9F8] border border-[#E5E7EB] flex items-center justify-center text-[#6B7280] hover:text-[#0F1F1A] hover:border-[#0F1F1A] transition-colors"
+                    >
+                      <Info className="w-3 h-3" />
+                    </button>
+                    <div className="absolute right-0 top-7 w-64 p-3 bg-[#0F1F1A] text-white text-xs rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                      Dirección donde recibirás tu pedido. Verificamos que no
+                      sea apartado postal ni P.O. box.
+                    </div>
+                  </div>
+                </div>
 
                 <div>
                   <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
@@ -228,23 +256,6 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
-                      Ciudad
-                    </label>
-                    <input
-                      {...register('city')}
-                      type="text"
-                      autoComplete="address-level2"
-                      defaultValue="Bogotá"
-                      className={inputClass('city')}
-                    />
-                    {errors.city && (
-                      <p className="text-xs text-[#9CA3AF] mt-2">
-                        {errors.city.message}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
                       Departamento
                     </label>
                     <select
@@ -265,6 +276,23 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                     {errors.department && (
                       <p className="text-xs text-[#9CA3AF] mt-2">
                         {errors.department.message}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+                      Ciudad
+                    </label>
+                    <input
+                      {...register('city')}
+                      type="text"
+                      autoComplete="address-level2"
+                      defaultValue="Bogotá"
+                      className={inputClass('city')}
+                    />
+                    {errors.city && (
+                      <p className="text-xs text-[#9CA3AF] mt-2">
+                        {errors.city.message}
                       </p>
                     )}
                   </div>
