@@ -183,9 +183,24 @@ export class TypeOrmProductRepository implements ProductRepository {
       if (!product) {
         return err(new PersistenceError('not_found', 'Product not found'));
       }
-      const incrementResult = product.incrementStock(quantity);
-      if (incrementResult.isErr()) return err(incrementResult.error);
-      return this.save(product);
+
+      // Atomic optimistic-locked increment, mirroring reserveStock raw SQL
+      // (create-transaction.use-case.ts:183) so concurrent releases cannot
+      // overshoot or lose updates.
+      const updateResult = await this.repository.query(
+        'UPDATE products SET stock = stock + $1, version = version + 1 WHERE id = $2 AND version = $3 RETURNING *',
+        [quantity, productId, product.version],
+      );
+      const affectedRows = (updateResult as any)?.length ?? (updateResult as any)?.rowCount ?? 0;
+      if (affectedRows === 0) {
+        return err(
+          new PersistenceError(
+            'concurrent_modification',
+            'Concurrent modification detected on stock increment',
+          ),
+        );
+      }
+      return ok(undefined);
     } catch (error) {
       if (error instanceof QueryFailedError) {
         return err(

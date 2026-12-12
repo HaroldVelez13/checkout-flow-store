@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Check, Lock } from 'lucide-react';
@@ -20,6 +21,7 @@ import type { RootState } from '@/store';
 export function SummaryPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   const itemsFromStore = useSelector(selectCartItems);
   const transaction = useSelector((state: RootState) => state.transaction);
 
@@ -31,11 +33,17 @@ export function SummaryPage() {
     }
   }, [itemsFromStore]);
 
-  // Clear cart and checkout state after purchase confirmation.
+  // Clear cart and checkout state after purchase confirmation, and refetch
+  // products so the homepage reflects updated stock (e.g. EN STOCK 8 after
+  // buying 5 of 13) instead of the stale 5-minute cache.
   useEffect(() => {
     dispatch(clearCart());
     dispatch(resetCheckout());
-  }, [dispatch]);
+    queryClient.invalidateQueries({ queryKey: ['products'] });
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('wara-cart');
+    }
+  }, [dispatch, queryClient]);
 
   const items = itemsRef.current;
 
@@ -53,6 +61,8 @@ export function SummaryPage() {
   const handleContinue = () => {
     dispatch(clearCart());
     dispatch(resetCheckout());
+    queryClient.invalidateQueries({ queryKey: ['products'] });
+    queryClient.refetchQueries({ queryKey: ['products'] });
     navigate('/');
   };
 

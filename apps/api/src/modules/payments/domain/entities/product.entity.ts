@@ -121,16 +121,13 @@ export class Product {
         new ProductDomainError('invalid_quantity', 'Quantity must be a non-negative integer'),
       );
     }
-    if (qty > this._stock.value) {
+    const reserveResult = this._stock.reserve(qty);
+    if (reserveResult.isErr()) {
       return err(
-        new ProductDomainError('insufficient_stock', 'Insufficient stock available'),
+        new ProductDomainError('insufficient_stock', reserveResult.error.message),
       );
     }
-    const stockResult = Stock.create(this._stock.value - qty, this._stock.reservedStock);
-    if (stockResult.isErr()) {
-      return err(stockResult.error);
-    }
-    this._stock = stockResult.value;
+    this._stock = reserveResult.value;
     return ok(undefined);
   }
 
@@ -140,11 +137,13 @@ export class Product {
         new ProductDomainError('invalid_quantity', 'Quantity must be a non-negative integer'),
       );
     }
-    const stockResult = Stock.create(this._stock.value + qty, this._stock.reservedStock);
-    if (stockResult.isErr()) {
-      return err(stockResult.error);
+    const releaseResult = this._stock.release(qty);
+    if (releaseResult.isErr()) {
+      return err(
+        new ProductDomainError('invalid_release', releaseResult.error.message),
+      );
     }
-    this._stock = stockResult.value;
+    this._stock = releaseResult.value;
     return ok(undefined);
   }
 }
