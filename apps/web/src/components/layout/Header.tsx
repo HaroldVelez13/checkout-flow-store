@@ -17,7 +17,7 @@ const CATEGORIES = ['NUEVOS', 'ROPA', 'ACCESORIOS', 'HOGAR', 'OFERTAS'];
 
 const magnifierSvg = (
   <svg
-    className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7280] pointer-events-none"
+    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6B7280] pointer-events-none"
     fill="none"
     stroke="#6B7280"
     strokeWidth="1.5"
@@ -81,7 +81,7 @@ export function Header() {
         </Link>
 
         {/* Center desktop: search */}
-        <div className="relative w-[400px]">
+        <div className="relative w-[400px] shrink-0">
           <input
             type="text"
             placeholder="Buscar productos, marcas, categorías"
@@ -90,7 +90,7 @@ export function Header() {
             onFocus={handleFocus}
             onBlur={handleBlur}
             className={cn(
-              'h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-10 pr-10 text-sm placeholder:text-[#9CA3AF] outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+              'h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-10 pr-10 text-sm placeholder:text-[#9CA3AF] outline-none focus:ring-2 focus:ring-[#B8FF9F]',
             )}
           />
           {magnifierSvg}
@@ -128,9 +128,12 @@ export function Header() {
                       className="flex items-center gap-3 p-2 hover:bg-[#F5F5F5] cursor-pointer"
                     >
                       <img
-                        src={p.imageUrl}
+                        src={p.imageUrl || '/logo-w-bag-512.png'}
                         alt={p.name}
                         className="w-10 h-10 rounded-lg object-cover bg-[#F5F5F5]"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = '/logo-w-bag-512.png';
+                        }}
                       />
                       <div className="flex-1 min-w-0">
                         <p
