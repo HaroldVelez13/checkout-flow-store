@@ -17,7 +17,7 @@ const CATEGORIES = ['NUEVOS', 'ROPA', 'ACCESORIOS', 'HOGAR', 'OFERTAS'];
 
 const magnifierSvg = (
   <svg
-    className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7280]"
+    className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7280] pointer-events-none"
     fill="none"
     stroke="#6B7280"
     strokeWidth="1.5"
@@ -79,7 +79,7 @@ export function Header() {
             onFocus={handleFocus}
             onBlur={handleBlur}
             className={cn(
-              'h-12 w-full rounded-full border border-[#E5E7EB] bg-white px-5 pr-10 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+              'h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-10 pr-10 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A]',
             )}
           />
           {magnifierSvg}
