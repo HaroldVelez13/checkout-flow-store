@@ -1,0 +1,151 @@
+/**
+ * PaymentPage - página de pago con formulario Apple/Stripe/Linear.
+ * Orquesta CardForm + OrderSummary vía PaymentForm.
+ * Maneja estado del formulario, validación, envío a Wompi.
+ */
+
+import { useState, useCallback } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { setTransaction, clearTransaction } from '@/slices/transactionSlice';
+import { setStep } from '@/slices/checkoutSlice';
+import { PaymentForm } from '@/features/checkout/components/PaymentForm';
+import { createTransaction, payTransaction } from '@/features/checkout/infra/transaction.api';
+import type { RootState } from '@/store';
+import { useSelector } from 'react-redux';
+
+export function PaymentPage() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const cartItems = useSelector((state: RootState) => state.cart.items);
+
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardHolder, setCardHolder] = useState('');
+  const [expMonth, setExpMonth] = useState('');
+  const [expYear, setExpYear] = useState('');
+  const [cvc, setCvc] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(false);
+
+  const digits = cardNumber.replace(/\D/g, '');
+  const isCardValid = digits.length >= 13;
+  const isExpiryValid = expMonth.length === 2 && expYear.length === 2;
+  const isCvcValid = cvc.length >= 3 && /^\d+$/.test(cvc);
+  const isHolderValid = cardHolder.trim().length >= 2;
+  const isFormValid = isCardValid && isExpiryValid && isCvcValid && isHolderValid;
+
+  const handleCardNumberChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setCardNumber(e.target.value);
+    if (errors.cardNumber) setErrors((prev) => { const { cardNumber: _, ...rest } = prev; return rest; });
+  }, [errors.cardNumber]);
+
+  const handleExpiryChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+    let month = value.slice(0, 2);
+    let year = value.slice(2, 4);
+    if (value.length > 2) {
+      setExpMonth(month);
+      setExpYear(year);
+    } else {
+      setExpMonth(value);
+      setExpYear('');
+    }
+    if (errors.expMonth) setErrors((prev) => { const { expMonth: _, ...rest } = prev; return rest; });
+  }, []);
+
+  const handleCvcChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setCvc(e.target.value.replace(/\D/g, '').slice(0, 4));
+    if (errors.cvc) setErrors((prev) => { const { cvc: _, ...rest } = prev; return rest; });
+  }, []);
+
+  const handleHolderChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setCardHolder(e.target.value.toUpperCase());
+    if (errors.cardHolder) setErrors((prev) => { const { cardHolder: _, ...rest } = prev; return rest; });
+  }, []);
+
+  const handleSubmit = useCallback(async () => {
+    if (!isFormValid) {
+      const nextErrors: Record<string, string> = {};
+      if (!isCardValid) nextErrors.cardNumber = 'Número de tarjeta inválido';
+      if (!isExpiryValid) nextErrors.expMonth = 'Expiración MM/YY requerida';
+      if (!isCvcValid) nextErrors.cvc = 'CVV de 3 dígitos requerido';
+      if (!isHolderValid) nextErrors.cardHolder = 'Titular requerido';
+      setErrors(nextErrors);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const item = cartItems[0];
+      if (!item) return;
+
+      const createResult = await createTransaction({
+        productId: item.productId,
+        quantity: item.quantity,
+        customerEmail: 'cliente@wara.store',
+        customerName: cardHolder || 'CLIENTE',
+        acceptanceToken: 'acceptance_token_mock',
+      });
+
+      if (createResult.isErr()) {
+        setIsLoading(false);
+        return;
+      }
+
+      const txn = createResult.value;
+
+      const payResult = await payTransaction(txn.id, {
+        transactionId: txn.id,
+        cardToken: 'tok_visa',
+        installments: 1,
+      });
+
+      if (payResult.isErr()) {
+        setIsLoading(false);
+        return;
+      }
+
+      dispatch(
+        setTransaction({
+          id: txn.id,
+          reference: txn.reference,
+          amountInCents: txn.amountInCents,
+          currency: txn.currency,
+          status: txn.status,
+          productId: txn.productId,
+          customerId: txn.customerId,
+        }),
+      );
+      dispatch(clearTransaction());
+      dispatch(setStep(5));
+      navigate('/summary');
+    } catch {
+      setIsLoading(false);
+    }
+  }, [isFormValid, isCardValid, isExpiryValid, isCvcValid, isHolderValid, cartItems, dispatch, navigate]);
+
+  if (cartItems.length === 0) {
+    navigate('/cart');
+    return null;
+  }
+
+  return (
+    <PaymentForm
+      cardNumber={cardNumber}
+      cardHolder={cardHolder}
+      expMonth={expMonth}
+      expYear={expYear}
+      cvc={cvc}
+      errors={errors}
+      onCardNumberChange={handleCardNumberChange}
+      onExpiryChange={handleExpiryChange}
+      onCvcChange={handleCvcChange}
+      onHolderChange={handleHolderChange}
+      isLoading={isLoading}
+      onSubmit={handleSubmit}
+      isFormValid={isFormValid}
+    />
+  );
+}
+
+export default PaymentPage;

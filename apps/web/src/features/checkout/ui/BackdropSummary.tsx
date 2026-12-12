@@ -20,7 +20,6 @@ import {
   calculateTotal,
   formatMoneyCents,
 } from '@/features/checkout/domain/fees';
-import { FREE_DELIVERY_THRESHOLD_CENTS } from '@/shared/constants/fees';
 import { FeeBreakdown } from '@/features/checkout/components/FeeBreakdown';
 
 interface BackdropSummaryProps {
@@ -61,11 +60,6 @@ export function BackdropSummary({
     baseFeeCents,
     deliveryFeeCents,
   );
-
-  const isFreeDelivery =
-    productAmountCents >= FREE_DELIVERY_THRESHOLD_CENTS;
-  const deliveryCityName =
-    paymentForm?.city ?? DELIVERY_CITY;
 
   if (isLoading || !transaction) {
     return (
@@ -128,12 +122,10 @@ export function BackdropSummary({
             </Collapsible>
 
             <FeeBreakdown
-              productAmountCents={productAmountCents}
-              baseFeeCents={baseFeeCents}
-              deliveryFeeCents={deliveryFeeCents}
+              subtotalCents={productAmountCents}
+              shippingCents={deliveryFeeCents}
+              feeCents={baseFeeCents}
               totalCents={totalCents}
-              isFreeDelivery={isFreeDelivery}
-              deliveryCityName={deliveryCityName}
             />
           </CardContent>
           <CardFooter className="space-y-3">

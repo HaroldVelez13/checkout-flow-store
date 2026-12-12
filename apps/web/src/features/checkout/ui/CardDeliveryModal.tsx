@@ -174,7 +174,23 @@ export function CardDeliveryModal({
               cvc={cardFormData.cvc}
               errors={cardErrors as Record<string, string>}
               onCardNumberChange={handleCardNumberChange}
-              onFieldChange={(field, value) => setCardField(field as keyof typeof cardFormData, value)}
+              onExpiryChange={(e) => {
+                const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                const month = value.slice(0, 2);
+                const year = value.slice(2, 4);
+                if (value.length > 2) {
+                  setCardField('expMonth', month);
+                  setCardField('expYear', year);
+                } else {
+                  setCardField('expMonth', value);
+                  setCardField('expYear', '');
+                }
+              }}
+              onCvcChange={(e) => setCardField('cvc', e.target.value.replace(/\D/g, '').slice(0, 4))}
+              onHolderChange={(e) => setCardField('cardHolder', e.target.value.toUpperCase())}
+              isLoading={false}
+              onSubmit={() => handleSubmit({ preventDefault: () => {} } as React.FormEvent)}
+              isFormValid={isFormValid}
             />
             <DeliveryForm
               customerName={deliveryFormData.customerName}

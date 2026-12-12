@@ -4,22 +4,19 @@
  * Cada página de checkout va envuelta en Layout con el CheckoutStepper.
  */
 
-import { Routes, Route, useNavigate, Navigate } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { ProductPage } from '@/features/product/ui/ProductPage';
 import { CartPage } from '@/features/cart/ui/CartPage';
 import { DeliveryForm } from '@/features/checkout/ui/DeliveryForm';
-import { CardForm } from '@/features/checkout/ui/CardForm';
+import { PaymentPage } from '@/features/checkout/pages/PaymentPage';
 import { OrderSummary } from '@/features/checkout/ui/OrderSummary';
 import { CardDeliveryModal } from '@/features/checkout/ui/CardDeliveryModal';
 import { BackdropSummary } from '@/features/checkout/ui/BackdropSummary';
 import { StatusPage } from '@/features/checkout/ui/StatusPage';
 import { CheckoutStepper } from '@/features/checkout/ui/CheckoutStepper';
 import { useCheckoutFlow } from '@/features/checkout/hooks/useCheckoutFlow';
-import { setStep, selectDeliveryData, selectAcceptanceToken, setAcceptanceToken } from '@/slices/checkoutSlice';
-import { setTransaction } from '@/slices/transactionSlice';
-import { createTransaction, payTransaction, getAcceptanceToken } from '@/features/checkout/infra/transaction.api';
-import type { RootState } from '@/store';
+import { setStep } from '@/slices/checkoutSlice';
 
 function CheckoutPage({ children }: { children: React.ReactNode }) {
   return (
@@ -39,12 +36,7 @@ export function AppRouter() {
     handleOrderComplete,
     handleProceedFromSummary,
   } = useCheckoutFlow();
-  const navigate = useNavigate();
   const dispatch = useDispatch();
-
-  const cartItems = useSelector((state: RootState) => state.cart.items);
-  const deliveryData = useSelector(selectDeliveryData);
-  const acceptanceToken = useSelector(selectAcceptanceToken);
 
   return (
     <div className="app min-h-screen bg-[#F9FAFB]">
@@ -75,61 +67,7 @@ export function AppRouter() {
             path="/payment"
             element={
               <CheckoutPage>
-                <CardForm
-                  isLoading={false}
-                  onSubmit={async () => {
-                    if (!deliveryData) return;
-                    const item = cartItems[0];
-                    if (!item) return;
-                    let token = acceptanceToken;
-                    if (!token) {
-                      const tokenResult = await getAcceptanceToken();
-                      if (tokenResult.isOk()) {
-                        token = tokenResult.value;
-                        dispatch(setAcceptanceToken(token));
-                      } else if (
-                        import.meta.env.DEV ||
-                        location.hostname === 'localhost'
-                      ) {
-                        console.warn(
-                          '[router] acceptance token fetch failed, using mock',
-                          tokenResult.error.message,
-                        );
-                        token = 'acceptance_token_mock';
-                      } else {
-                        return;
-                      }
-                    }
-                    const result = await createTransaction({
-                      productId: item.productId,
-                      quantity: item.quantity,
-                      customerEmail: deliveryData.email,
-                      customerName: deliveryData.customerName,
-                      acceptanceToken: token,
-                    });
-                    if (result.isErr()) return;
-                    const txn = result.value;
-                    const payResult = await payTransaction(txn.id, {
-                      transactionId: txn.id,
-                      cardToken: 'tok_visa',
-                      installments: 1,
-                    });
-                    if (payResult.isErr()) return;
-                    dispatch(
-                      setTransaction({
-                        id: txn.id,
-                        reference: txn.reference,
-                        amountInCents: txn.amountInCents,
-                        currency: txn.currency,
-                        status: txn.status,
-                        productId: txn.productId,
-                        customerId: txn.customerId,
-                      }),
-                    );
-                    dispatch(setStep(5));
-                    navigate('/summary');
-                  }}
-                />
+                <PaymentPage />
               </CheckoutPage>
             }
           />

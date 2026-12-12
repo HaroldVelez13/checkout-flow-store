@@ -1,52 +1,49 @@
 /**
- * FeeBreakdown - presentational fee breakdown display.
- * Pure: same props => same output.
+ * FeeBreakdown - desglose de cargos del pedido (Wompi 1.5%).
+ * Pure: same props => same output. All amounts in cents.
+ * Format: es-CO COP 0 decimals.
  */
 
-import { formatMoneyCents } from '@/features/checkout/domain/fees';
+import { formatPrice } from '@/shared/lib/format-price';
 
 interface FeeBreakdownProps {
-  productAmountCents: number;
-  baseFeeCents: number;
-  deliveryFeeCents: number;
+  subtotalCents: number;
+  shippingCents: number;
+  feeCents: number;
   totalCents: number;
-  isFreeDelivery: boolean;
-  deliveryCityName: string;
 }
 
 export function FeeBreakdown({
-  productAmountCents,
-  baseFeeCents,
-  deliveryFeeCents,
+  subtotalCents,
+  shippingCents,
+  feeCents,
   totalCents,
-  isFreeDelivery,
-  deliveryCityName,
 }: FeeBreakdownProps) {
   return (
-    <div className="space-y-3 pt-2 border-t border-md-outlineVariant">
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-md-onSurfaceVariant">Product amount</span>
-        <span className="font-medium text-md-onSurface">
-          {formatMoneyCents(productAmountCents)}
+    <div className="space-y-2 pt-2 border-t border-[#E5E7EB]">
+      <div className="flex items-center justify-between text-xs text-[#6B7280]">
+        <span>Subtotal</span>
+        <span className="font-medium text-[#0F1F1A]">
+          {formatPrice(subtotalCents)}
         </span>
       </div>
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-md-onSurfaceVariant">Base fee (always)</span>
-        <span className="font-medium text-md-onSurface">
-          {formatMoneyCents(baseFeeCents)}
+      <div className="flex items-center justify-between text-xs text-[#6B7280]">
+        <span>Envío</span>
+        <span className="font-medium text-[#0F1F1A]">
+          {shippingCents === 0 ? 'Gratis' : formatPrice(shippingCents)}
         </span>
       </div>
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-md-onSurfaceVariant">
-          Delivery fee{isFreeDelivery ? ' (free)' : ` (${deliveryCityName})`}
-        </span>
-        <span className="font-medium text-md-onSurface">
-          {deliveryFeeCents === 0 ? 'Free' : formatMoneyCents(deliveryFeeCents)}
+      <div className="flex items-center justify-between text-xs text-[#6B7280]">
+        <span>Comisión Wompi (1.5%)</span>
+        <span className="font-medium text-[#0F1F1A]">
+          {formatPrice(feeCents)}
         </span>
       </div>
-      <div className="flex items-center justify-between pt-3 border-t border-md-outline">
-        <span className="text-sm font-bold text-md-onSurface">Total</span>
-        <span className="text-lg font-bold text-md-onPrimary">{totalCents}</span>
+      <div className="flex items-center justify-between pt-2 border-t border-[#0F1F1A] mt-1">
+        <span className="text-sm font-bold text-[#0F1F1A]">Total</span>
+        <span className="text-base font-bold text-[#0F1F1A]">
+          {formatPrice(totalCents)}
+        </span>
       </div>
     </div>
   );
