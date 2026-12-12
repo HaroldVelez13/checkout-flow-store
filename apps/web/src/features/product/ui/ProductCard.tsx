@@ -69,7 +69,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
         <span
           className={
             product.stock > 0
-              ? 'absolute top-3 left-3 bg-white/90 backdrop-blur-md text-[#0F1F1A] text-xs font-medium tracking-wide px-2.5 py-1 rounded-full'
+              ? 'absolute top-3 left-3 bg-[#B8FF9F] text-[#0F1F1A] border border-[#0F1F1A]/5 shadow-sm font-semibold tracking-wide px-2.5 py-1 rounded-full'
               : 'absolute top-3 left-3 bg-[#F87171]/90 backdrop-blur-md text-white text-xs font-medium tracking-wide px-2.5 py-1 rounded-full'
           }
         >

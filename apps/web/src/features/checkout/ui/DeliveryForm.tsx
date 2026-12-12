@@ -160,7 +160,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
-      <div className="max-w-7xl mx-auto px-6 pt-6 pb-12 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-12">
+      <div className="max-w-7xl mx-auto px-6 pt-6 pb-8 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-6">
         {/* Izquierda: formulario */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)] order-2 lg:order-1">
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -399,7 +399,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
         </div>
 
         {/* Derecha: resumen sticky */}
-        <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-2xl border border-[#E5E7EB] p-6">
+        <div className="order-1 lg:order-2 lg:sticky lg:top-[calc(112px+16px)] h-fit bg-[#F8F9F8] rounded-2xl border border-[#E5E7EB] p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-semibold text-[#0F1F1A] flex items-center gap-2">
               <Lock className="w-4 h-4" />

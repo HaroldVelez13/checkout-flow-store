@@ -66,11 +66,11 @@ export function CartPage() {
 
   return (
     <div className="app min-h-screen bg-[#F9FAFB]">
-      <div className="max-w-7xl mx-auto px-6 pt-6 pb-12">
+      <div className="max-w-7xl mx-auto px-6 pt-6 pb-8">
         <h2 className="text-2xl font-bold text-[#0F1F1A] mb-6">
           Tu carrito ({count})
         </h2>
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-6">
           {/* Left: items list */}
           <div className="lg:col-span-2 space-y-4">
             {items.map((item) => (

@@ -99,8 +99,8 @@ export function ProductPage() {
   }
 
   return (
-    <div className="app w-full min-h-screen bg-[#F5F5F5]">
-      <div className="w-full max-w-[1440px] mx-auto px-6 pt-6">
+    <div className="app w-full bg-[#F5F5F5]">
+      <div className="w-full max-w-[1440px] mx-auto px-6 pt-6 pb-8">
         <ProductGrid
           products={enriched.map((product) => ({
             id: product.id,
