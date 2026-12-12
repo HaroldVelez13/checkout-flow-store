@@ -125,7 +125,7 @@ export function CartPage() {
                 subtotalCents={subtotalCents}
                 shippingCents={shippingCents}
                 feeCents={feeCents}
-                totalCents={subtotalCents + shippingCents + feeCents}
+                totalCents={totalCents}
               />
               <Button
                 onClick={handleCheckout}
