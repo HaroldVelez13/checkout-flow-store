@@ -89,7 +89,7 @@ export function ProductPage() {
     return <ProductGridSkeleton />;
   }
 
-  if (products.length === 0) {
+  if (!isLoading && products.length === 0 && meta?.total === 0) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-4 border-2 border-[#E5E7EB] rounded-2xl bg-[#F9FAFB]">
         <div className="text-center">

@@ -26,34 +26,50 @@ export async function getProducts(params?: {
     return result as Result<{ products: any[]; meta?: any }, ApiError>;
   }
 
-  const raw = result.value;
+  // `result.value` is the deserialized axios body (unknown API shape); cast to
+  // any for runtime shape inspection in this normalization layer.
+  const raw = result.value as any;
   if (import.meta.env?.DEV) {
-    console.debug('[product.api] raw response shape:', {
-      isArray: Array.isArray(raw),
-      keys: raw && typeof raw === 'object' ? Object.keys(raw) : typeof raw,
-      length: Array.isArray(raw) ? raw.length : undefined,
+    console.debug('[product.api] raw response:', raw);
+  }
+
+  let products: any[] = [];
+  let meta: any = undefined;
+
+  // New paginated contract: { success: true, data: { products: [...], meta: {...} } }
+  // or wrapped { data: { products: [...], meta } }
+  if (
+    raw &&
+    typeof raw === 'object' &&
+    raw.data &&
+    typeof raw.data === 'object' &&
+    !Array.isArray(raw.data) &&
+    Array.isArray(raw.data.products)
+  ) {
+    products = raw.data.products;
+    meta = raw.data.meta ?? meta;
+  }
+  // Legacy: plain array
+  else if (Array.isArray(raw)) {
+    products = raw;
+    meta = { total: raw.length, page: 1, limit: 12, pages: 1 };
+  }
+  // Wrapped: { data: [...] }
+  else if (
+    raw &&
+    typeof raw === 'object' &&
+    Array.isArray(raw.data)
+  ) {
+    products = raw.data;
+    meta = { total: raw.data.length, page: 1, limit: 12, pages: 1 };
+  }
+
+  if (import.meta.env?.DEV) {
+    console.debug('[product.api] normalized result:', {
+      products: products.length,
+      meta,
     });
   }
 
-  let list: unknown[] = [];
-  let meta: any = undefined;
-  if (Array.isArray(raw)) {
-    list = raw;
-  } else if (
-    raw &&
-    typeof raw === 'object' &&
-    Array.isArray((raw as { data?: unknown[] }).data)
-  ) {
-    list = (raw as { data?: unknown[] }).data!;
-    meta = (raw as { meta?: unknown }).meta;
-  } else if (
-    raw &&
-    typeof raw === 'object' &&
-    Array.isArray((raw as { value?: unknown[] }).value)
-  ) {
-    list = (raw as { value?: unknown[] }).value!;
-    meta = (raw as { meta?: unknown }).meta;
-  }
-
-  return ok({ products: list as any[], meta });
+  return ok({ products, meta });
 }
