@@ -174,6 +174,32 @@ export class TypeOrmProductRepository implements ProductRepository {
       );
     }
   }
+
+  async incrementStock(productId: string, quantity: number): Promise<Result<void, Error>> {
+    try {
+      const productResult = await this.findById(productId);
+      if (productResult.isErr()) return err(productResult.error);
+      const product = productResult.value;
+      if (!product) {
+        return err(new PersistenceError('not_found', 'Product not found'));
+      }
+      const incrementResult = product.incrementStock(quantity);
+      if (incrementResult.isErr()) return err(incrementResult.error);
+      return this.save(product);
+    } catch (error) {
+      if (error instanceof QueryFailedError) {
+        return err(
+          new PersistenceError(
+            'query_failed',
+            `Failed to increment stock: ${error.message}`,
+          ),
+        );
+      }
+      return err(
+        new PersistenceError('unknown', `Failed to increment stock: ${error}`),
+      );
+    }
+  }
 }
 
 export { PRODUCT_REPOSITORY };

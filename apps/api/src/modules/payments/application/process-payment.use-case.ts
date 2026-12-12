@@ -116,16 +116,9 @@ export class ProcessWompiPaymentUseCase {
     const approveResult = transaction.approve();
     if (approveResult.isErr()) return err(approveResult.error);
 
-    const productResult = await this.productRepository.findById(transaction.productId);
-    if (productResult.isErr()) return err(productResult.error);
-    const product = productResult.value;
-    if (!product) return err(new DomainError('product_not_found', 'Product not found'));
-
-    const pricePerUnit = parseInt(product.price.amount, 10);
-    const quantity = pricePerUnit > 0 ? Math.round(transaction.amountInCents / pricePerUnit) : 0;
-
-    const decrementResult = await this.productRepository.decrementStock(transaction.productId, quantity);
-    if (decrementResult.isErr()) return err(decrementResult.error);
+    // Stock was already reserved at PENDING creation
+    // (create-transaction.use-case.ts reserveStock). No further stock
+    // mutation is needed on APPROVED to avoid double decrement.
 
     const deliveryResult = Delivery.create({
       transactionId: transaction.id,
@@ -147,6 +140,9 @@ export class ProcessWompiPaymentUseCase {
   private async handleDeclined(transaction: Transaction): Promise<Result<Transaction, Error>> {
     const declineResult = transaction.decline();
     if (declineResult.isErr()) return err(declineResult.error);
+
+    // Release the stock reserved at PENDING creation back to available stock.
+    await this.releaseReservedStock(transaction);
     const saveResult = await this.transactionRepository.save(transaction);
     if (saveResult.isErr()) return err(saveResult.error);
     return ok(transaction);
@@ -155,8 +151,23 @@ export class ProcessWompiPaymentUseCase {
   private async handleFailed(transaction: Transaction): Promise<Result<Transaction, Error>> {
     const failResult = transaction.fail();
     if (failResult.isErr()) return err(failResult.error);
+
+    // Release the stock reserved at PENDING creation back to available stock.
+    await this.releaseReservedStock(transaction);
     const saveResult = await this.transactionRepository.save(transaction);
     if (saveResult.isErr()) return err(saveResult.error);
     return ok(transaction);
+  }
+
+  private async releaseReservedStock(transaction: Transaction): Promise<void> {
+    const productResult = await this.productRepository.findById(transaction.productId);
+    if (productResult.isErr()) return;
+    const product = productResult.value;
+    if (!product) return;
+    const pricePerUnit = parseInt(product.price.amount, 10);
+    const quantity = pricePerUnit > 0 ? Math.round(transaction.amountInCents / pricePerUnit) : 0;
+    if (quantity > 0) {
+      await this.productRepository.incrementStock(transaction.productId, quantity);
+    }
   }
 }
