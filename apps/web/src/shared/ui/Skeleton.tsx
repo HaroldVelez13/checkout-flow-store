@@ -1,4 +1,4 @@
-import { cn } from '@/shared/lib/utils.js';
+import { cn } from '@/shared/lib/utils';
 
 /**
  * Reusable Material Design 3 skeleton placeholder.

@@ -7,10 +7,10 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { setScreen } from '@/slices/uiSlice.js';
-import type { RootState } from '@/store.js';
-import { clearTransaction } from '@/slices/transactionSlice.js';
-import { clearCart } from '@/features/cart/cartSlice.js';
+import { setScreen } from '@/slices/uiSlice';
+import type { RootState } from '@/store';
+import { clearTransaction } from '@/slices/transactionSlice';
+import { clearCart } from '@/features/cart/cartSlice';
 
 export interface SelectedProduct {
   id: string;

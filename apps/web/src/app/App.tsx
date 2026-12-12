@@ -1,7 +1,7 @@
-import { Providers } from './providers.js';
-import { AppRouter } from './router.js';
-import { useAppBootstrap } from './hooks/useAppBootstrap.js';
-import { AppLoader } from './shell/AppLoader.js';
+import { Providers } from './providers';
+import { AppRouter } from './router';
+import { useAppBootstrap } from './hooks/useAppBootstrap';
+import { AppLoader } from './shell/AppLoader';
 
 export default function App() {
   const { isReady, error } = useAppBootstrap();

@@ -6,21 +6,21 @@
 
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { ProductPage } from '@/features/product/ui/ProductPage.js';
-import { CartPage } from '@/features/cart/ui/CartPage.js';
-import { DeliveryForm } from '@/features/checkout/ui/DeliveryForm.js';
-import { CardForm } from '@/features/checkout/ui/CardForm.js';
-import { OrderSummary } from '@/features/checkout/ui/OrderSummary.js';
-import { CardDeliveryModal } from '@/features/checkout/ui/CardDeliveryModal.js';
-import { BackdropSummary } from '@/features/checkout/ui/BackdropSummary.js';
-import { StatusPage } from '@/features/checkout/ui/StatusPage.js';
-import { Layout } from './Layout.js';
-import { CheckoutStepper } from '@/features/checkout/ui/CheckoutStepper.js';
-import { useCheckoutFlow } from '@/features/checkout/hooks/useCheckoutFlow.js';
-import { setStep, selectDeliveryData } from '@/slices/checkoutSlice.js';
-import { setTransaction } from '@/slices/transactionSlice.js';
-import { createTransaction, payTransaction } from '@/features/checkout/infra/transaction.api.js';
-import type { RootState } from '@/store.js';
+import { ProductPage } from '@/features/product/ui/ProductPage';
+import { CartPage } from '@/features/cart/ui/CartPage';
+import { DeliveryForm } from '@/features/checkout/ui/DeliveryForm';
+import { CardForm } from '@/features/checkout/ui/CardForm';
+import { OrderSummary } from '@/features/checkout/ui/OrderSummary';
+import { CardDeliveryModal } from '@/features/checkout/ui/CardDeliveryModal';
+import { BackdropSummary } from '@/features/checkout/ui/BackdropSummary';
+import { StatusPage } from '@/features/checkout/ui/StatusPage';
+import { Layout } from './Layout';
+import { CheckoutStepper } from '@/features/checkout/ui/CheckoutStepper';
+import { useCheckoutFlow } from '@/features/checkout/hooks/useCheckoutFlow';
+import { setStep, selectDeliveryData } from '@/slices/checkoutSlice';
+import { setTransaction } from '@/slices/transactionSlice';
+import { createTransaction, payTransaction } from '@/features/checkout/infra/transaction.api';
+import type { RootState } from '@/store';
 
 function CheckoutPage({ currentStep, children }: { currentStep: number; children: React.ReactNode }) {
   return (

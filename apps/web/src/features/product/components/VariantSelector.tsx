@@ -3,7 +3,7 @@
  * Pure: same props => same output. Emits onSelect with selected variant.
  */
 
-import { Button } from '@/shared/ui/Button.js';
+import { Button } from '@/shared/ui/Button';
 
 interface VariantSelectorProps {
   variants: { id: string; name: string; stock: number }[];

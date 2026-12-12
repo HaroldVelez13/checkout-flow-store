@@ -3,7 +3,7 @@
  * Pure: same props => same output. Emits onChange with new quantity.
  */
 
-import { Button } from '@/shared/ui/Button.js';
+import { Button } from '@/shared/ui/Button';
 
 interface QuantitySelectorProps {
   quantity: number;

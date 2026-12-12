@@ -8,7 +8,7 @@ import {
   formatCardNumber as formatCardNumberFromCentral,
   unformatCardNumber as unformatCardNumberFromCentral,
   type Brand,
-} from './card-brand.js';
+} from './card-brand';
 
 /**
  * Validate Luhn checksum for a card number.

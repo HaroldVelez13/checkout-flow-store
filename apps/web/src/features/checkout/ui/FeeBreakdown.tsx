@@ -3,7 +3,7 @@
  * Pure: same props => same output. All amounts in cents.
  */
 
-import { formatPrice } from '@/shared/lib/format-price.js';
+import { formatPrice } from '@/shared/lib/format-price';
 
 interface FeeBreakdownProps {
   subtotalCents: number;

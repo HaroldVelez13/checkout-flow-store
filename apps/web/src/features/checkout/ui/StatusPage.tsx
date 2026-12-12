@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useState, useEffect } from 'react';
-import { Icon } from '@/shared/ui/Icon.js';
-import { useTransactionStatus } from '../hooks/useTransactionStatus.js';
-import { Button } from '@/shared/ui/Button.js';
-import { Card } from '@/shared/ui/Card.js';
-import type { RootState } from '@/store.js';
+import { Icon } from '@/shared/ui/Icon';
+import { useTransactionStatus } from '../hooks/useTransactionStatus';
+import { Button } from '@/shared/ui/Button';
+import { Card } from '@/shared/ui/Card';
+import type { RootState } from '@/store';
 
 type TransactionStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'FAILED' | 'CANCELLED';
 

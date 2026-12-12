@@ -7,12 +7,12 @@
 import { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { addItem } from '@/features/cart/cartSlice.js';
-import { setScreen } from '@/slices/uiSlice.js';
-import { useProductList } from '@/features/product/hooks/useProductList.js';
-import { enrichProduct } from '@/features/product/domain/product.js';
-import { ProductCard } from '@/features/product/ui/ProductCard.js';
-import { ProductGridSkeleton } from './ProductGridSkeleton.js';
+import { addItem } from '@/features/cart/cartSlice';
+import { setScreen } from '@/slices/uiSlice';
+import { useProductList } from '@/features/product/hooks/useProductList';
+import { enrichProduct } from '@/features/product/domain/product';
+import { ProductCard } from '@/features/product/ui/ProductCard';
+import { ProductGridSkeleton } from './ProductGridSkeleton';
 
 interface ProductPageProps {
   onAddToCart: (

@@ -6,10 +6,10 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { formatPrice } from '@/shared/lib/format-price.js';
-import { selectCartItems } from '@/features/cart/cartSlice.js';
-import { Button } from '@/shared/ui/Button.js';
-import type { RootState } from '@/store.js';
+import { formatPrice } from '@/shared/lib/format-price';
+import { selectCartItems } from '@/features/cart/cartSlice';
+import { Button } from '@/shared/ui/Button';
+import type { RootState } from '@/store';
 
 export function OrderSummary({ onContinue }: { onContinue: () => void }) {
   const navigate = useNavigate();

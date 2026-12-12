@@ -7,8 +7,8 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { cn } from '@/shared/lib/utils.js';
-import { selectCartCount } from '@/features/cart/cartSlice.js';
+import { cn } from '@/shared/lib/utils';
+import { selectCartCount } from '@/features/cart/cartSlice';
 
 const CATEGORIES = ['NUEVOS', 'ROPA', 'ACCESORIOS', 'HOGAR', 'OFERTAS'];
 

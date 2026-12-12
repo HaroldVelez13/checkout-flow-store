@@ -6,13 +6,13 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { Icon } from '@/shared/ui/Icon.js';
-import { setScreen, setError, setPaymentForm } from '@/slices/uiSlice.js';
-import { useCardForm } from '@/features/checkout/hooks/useCardForm.js';
-import { useDeliveryForm } from '@/features/checkout/hooks/useDeliveryForm.js';
-import { CardForm } from '@/features/checkout/components/CardForm.js';
-import { DeliveryForm } from '@/features/checkout/components/DeliveryForm.js';
-import { PayButton } from '@/features/checkout/components/PayButton.js';
+import { Icon } from '@/shared/ui/Icon';
+import { setScreen, setError, setPaymentForm } from '@/slices/uiSlice';
+import { useCardForm } from '@/features/checkout/hooks/useCardForm';
+import { useDeliveryForm } from '@/features/checkout/hooks/useDeliveryForm';
+import { CardForm } from '@/features/checkout/components/CardForm';
+import { DeliveryForm } from '@/features/checkout/components/DeliveryForm';
+import { PayButton } from '@/features/checkout/components/PayButton';
 import {
   isCardNumberValid,
   isExpiryValid,
@@ -22,7 +22,7 @@ import {
   isAddressValid,
   isCityValid,
   isPhoneValid,
-} from '@/features/checkout/domain/card-validation.js';
+} from '@/features/checkout/domain/card-validation';
 
 interface CardDeliveryModalProps {
   onClose: () => void;

@@ -2,9 +2,9 @@
  * Layout - app shell wrapper with sticky Header and Footer.
  * Single responsibility: composes header + children + footer.
  */
-import { cn } from '@/shared/lib/utils.js';
-import { Header } from '@/components/layout/Header.js';
-import { Footer } from '@/components/layout/Footer.js';
+import { cn } from '@/shared/lib/utils';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
 
 interface LayoutProps {
   children: React.ReactNode;

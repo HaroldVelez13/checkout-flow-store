@@ -8,7 +8,7 @@
 import {
   visaRegex as centralVisaRegex,
   mastercardRegex as centralMastercardRegex,
-} from '@/shared/constants/card.js';
+} from '@/shared/constants/card';
 
 export type Brand = 'visa' | 'mastercard' | 'amex' | 'unknown';
 

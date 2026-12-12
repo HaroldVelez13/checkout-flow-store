@@ -3,7 +3,7 @@
  * Pure: same props => same output.
  */
 
-import { Button } from '@/shared/ui/Button.js';
+import { Button } from '@/shared/ui/Button';
 
 interface PayButtonProps {
   isFormValid: boolean;

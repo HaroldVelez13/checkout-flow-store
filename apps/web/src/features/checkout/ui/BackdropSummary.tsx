@@ -5,23 +5,23 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Icon } from '@/shared/ui/Icon.js';
-import { useTransactionStatus } from '@/features/checkout/hooks/useTransactionStatus.js';
-import { clearTransaction } from '@/slices/transactionSlice.js';
-import { clearCart } from '@/features/cart/cartSlice.js';
-import { setScreen } from '@/slices/uiSlice.js';
-import { Button } from '@/shared/ui/Button.js';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/shared/ui/Card.js';
+import { Icon } from '@/shared/ui/Icon';
+import { useTransactionStatus } from '@/features/checkout/hooks/useTransactionStatus';
+import { clearTransaction } from '@/slices/transactionSlice';
+import { clearCart } from '@/features/cart/cartSlice';
+import { setScreen } from '@/slices/uiSlice';
+import { Button } from '@/shared/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/shared/ui/Card';
 import { Collapsible } from '@/shared/ui/Collapsible.tsx';
-import type { RootState } from '@/store.js';
+import type { RootState } from '@/store';
 import {
   calculateBaseFee,
   calculateDeliveryFee,
   calculateTotal,
   formatMoneyCents,
-} from '@/features/checkout/domain/fees.js';
-import { FREE_DELIVERY_THRESHOLD_CENTS } from '@/shared/constants/fees.js';
-import { FeeBreakdown } from '@/features/checkout/components/FeeBreakdown.js';
+} from '@/features/checkout/domain/fees';
+import { FREE_DELIVERY_THRESHOLD_CENTS } from '@/shared/constants/fees';
+import { FeeBreakdown } from '@/features/checkout/components/FeeBreakdown';
 
 interface BackdropSummaryProps {
   onProceed: () => void;

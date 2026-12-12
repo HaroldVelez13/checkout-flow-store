@@ -7,7 +7,7 @@
  */
 
 import { useNavigate } from 'react-router-dom';
-import { cn } from '@/shared/lib/utils.js';
+import { cn } from '@/shared/lib/utils';
 
 const STEPS = [
   { label: 'Productos', route: '/' },

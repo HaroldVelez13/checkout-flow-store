@@ -3,7 +3,7 @@
  * Pure: same props => same output.
  */
 
-import { Badge } from '@/shared/ui/Badge.js';
+import { Badge } from '@/shared/ui/Badge';
 
 interface StockBadgeProps {
   stock: number;

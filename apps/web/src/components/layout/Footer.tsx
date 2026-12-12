@@ -3,7 +3,7 @@
  * Dark bg #0F1F1A, 4 cols: brand, contacto, ayuda, legal.
  * Base row with copyright, Wompi and payment methods.
  */
-import { cn } from '@/shared/lib/utils.js';
+import { cn } from '@/shared/lib/utils';
 
 interface FooterProps {
   className?: string;

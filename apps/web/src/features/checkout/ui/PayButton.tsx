@@ -3,8 +3,8 @@
  * Props: loading, onClick, total. Loading: spinner + "Pagando $X...".
  */
 
-import { formatPrice } from '@/shared/lib/format-price.js';
-import { Button } from '@/shared/ui/Button.js';
+import { formatPrice } from '@/shared/lib/format-price';
+import { Button } from '@/shared/ui/Button';
 
 interface PayButtonProps {
   loading: boolean;

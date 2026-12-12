@@ -6,10 +6,10 @@
 import { useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { setScreen } from '@/slices/uiSlice.js';
-import { Icon } from '@/shared/ui/Icon.js';
-import type { RootState } from '@/store.js';
-import { cn } from '@/shared/lib/utils.js';
+import { setScreen } from '@/slices/uiSlice';
+import { Icon } from '@/shared/ui/Icon';
+import type { RootState } from '@/store';
+import { cn } from '@/shared/lib/utils';
 
 const STEPS = [
   { id: 'products', label: 'Products', route: '/' },

@@ -1,10 +1,10 @@
-import { apiClient, request, ApiError } from '@/shared/api/client.js';
+import { apiClient, request, ApiError } from '@/shared/api/client';
 import type { Result } from 'neverthrow';
 import type {
   Transaction,
   CreateTransactionInput,
   ProcessPaymentInput,
-} from '@/features/checkout/application/ports.js';
+} from '@/features/checkout/application/ports';
 
 /**
  * Create a new transaction (PENDING).

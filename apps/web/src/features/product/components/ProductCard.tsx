@@ -10,12 +10,12 @@
  * Actions: quantity stepper + Add to Cart button full width tonal purple.
  */
 import { useState } from 'react';
-import { Button } from '@/shared/ui/Button.js';
-import { Card } from '@/shared/ui/Card.js';
-import type { EnrichedProduct } from '@/features/product/domain/product.js';
-import { formatPrice } from '@/shared/lib/format-price.js';
-import { isInStock } from '@/features/product/domain/product.js';
-import { cn } from '@/shared/lib/utils.js';
+import { Button } from '@/shared/ui/Button';
+import { Card } from '@/shared/ui/Card';
+import type { EnrichedProduct } from '@/features/product/domain/product';
+import { formatPrice } from '@/shared/lib/format-price';
+import { isInStock } from '@/features/product/domain/product';
+import { cn } from '@/shared/lib/utils';
 
 interface ProductCardProps {
   product: EnrichedProduct;

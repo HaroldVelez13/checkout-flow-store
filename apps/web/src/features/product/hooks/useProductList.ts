@@ -5,8 +5,8 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
-import { getProducts } from '@/features/product/infra/product.api.js';
-import { queryKeys } from '@/shared/lib/keys.js';
+import { getProducts } from '@/features/product/infra/product.api';
+import { queryKeys } from '@/shared/lib/keys';
 
 export interface Product {
   id: string;

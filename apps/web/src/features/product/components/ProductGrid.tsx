@@ -3,7 +3,7 @@
  * Pure: same props => same output.
  */
 
-import { ProductCard } from './ProductCard.js';
+import { ProductCard } from './ProductCard';
 
 interface ProductGridProps {
   products: Array<{

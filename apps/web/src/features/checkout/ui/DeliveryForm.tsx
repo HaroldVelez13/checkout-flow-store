@@ -10,9 +10,9 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { setDeliveryData, nextStep } from '@/slices/checkoutSlice.js';
-import { Button } from '@/shared/ui/Button.js';
-import { cn } from '@/shared/lib/utils.js';
+import { setDeliveryData, nextStep } from '@/slices/checkoutSlice';
+import { Button } from '@/shared/ui/Button';
+import { cn } from '@/shared/lib/utils';
 
 const deliverySchema = z.object({
   customerName: z

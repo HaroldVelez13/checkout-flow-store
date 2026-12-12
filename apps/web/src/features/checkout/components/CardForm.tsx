@@ -4,8 +4,8 @@
  * Pure: same props => same output. Emits onChange with form data.
  */
 
-import { Icon } from '@/shared/ui/Icon.js';
-import { detectCardBrand, isCardNumberValid } from '@/features/checkout/domain/card-validation.js';
+import { Icon } from '@/shared/ui/Icon';
+import { detectCardBrand, isCardNumberValid } from '@/features/checkout/domain/card-validation';
 
 interface CardFormProps {
   cardNumber: string;

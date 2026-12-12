@@ -9,8 +9,8 @@
  * Info: title, description, price (COP) + "Agregar al carrito" button.
  * No var/let, only const.
  */
-import { formatPrice } from '@/shared/lib/format-price.js';
-import { cn } from '@/shared/lib/utils.js';
+import { formatPrice } from '@/shared/lib/format-price';
+import { cn } from '@/shared/lib/utils';
 
 interface ProductMediaProps {
   imageUrl: string;

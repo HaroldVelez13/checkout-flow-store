@@ -3,7 +3,7 @@
  * Pure: same props => same output.
  */
 
-import { formatMoneyCents } from '@/features/checkout/domain/fees.js';
+import { formatMoneyCents } from '@/features/checkout/domain/fees';
 
 interface FeeBreakdownProps {
   productAmountCents: number;

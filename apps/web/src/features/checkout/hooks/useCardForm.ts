@@ -4,8 +4,8 @@
  */
 
 import { useState, useCallback } from 'react';
-import { detectBrand, formatCardNumber, unformatCardNumber, type Brand } from '@/features/checkout/domain/card-brand.js';
-import { luhnValidate } from '@/features/checkout/domain/Luhn.js';
+import { detectBrand, formatCardNumber, unformatCardNumber, type Brand } from '@/features/checkout/domain/card-brand';
+import { luhnValidate } from '@/features/checkout/domain/Luhn';
 
 interface FormData {
   cardNumber: string;

@@ -7,13 +7,13 @@
 
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { removeItem, updateQuantity, clearCart } from '@/features/cart/cartSlice.js';
-import { selectCartItems, selectCartCount } from '@/features/cart/cartSlice.js';
-import { QuantitySelector } from './QuantitySelector.js';
+import { removeItem, updateQuantity, clearCart } from '@/features/cart/cartSlice';
+import { selectCartItems, selectCartCount } from '@/features/cart/cartSlice';
+import { QuantitySelector } from './QuantitySelector';
 import { StockBadge } from './StockBadge.tsx';
-import { FeeBreakdown } from '@/features/checkout/ui/FeeBreakdown.js';
-import { Button } from '@/shared/ui/Button.js';
-import { formatPrice } from '@/shared/lib/format-price.js';
+import { FeeBreakdown } from '@/features/checkout/ui/FeeBreakdown';
+import { Button } from '@/shared/ui/Button';
+import { formatPrice } from '@/shared/lib/format-price';
 
 export function CartPage() {
   const dispatch = useDispatch();

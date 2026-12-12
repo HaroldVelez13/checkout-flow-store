@@ -1,6 +1,6 @@
-import { apiClient, request, ApiError } from '@/shared/api/client.js';
+import { apiClient, request, ApiError } from '@/shared/api/client';
 import { ok, type Result } from 'neverthrow';
-import type { Product } from '@/features/checkout/application/ports.js';
+import type { Product } from '@/features/checkout/application/ports';
 
 /**
  * Fetch all products from the API.

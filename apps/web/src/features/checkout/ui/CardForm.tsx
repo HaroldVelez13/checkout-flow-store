@@ -6,11 +6,11 @@
  */
 
 import { useState } from 'react';
-import { getCardType, onlyDigits, formatCardInput } from '@/shared/constants/card.js';
-import { isCardNumberValid, isExpiryValid, isCvcValid, isHolderValid } from '@/features/checkout/domain/card-validation.js';
-import { Icon } from '@/shared/ui/Icon.js';
-import { Button } from '@/shared/ui/Button.js';
-import { cn } from '@/shared/lib/utils.js';
+import { getCardType, onlyDigits, formatCardInput } from '@/shared/constants/card';
+import { isCardNumberValid, isExpiryValid, isCvcValid, isHolderValid } from '@/features/checkout/domain/card-validation';
+import { Icon } from '@/shared/ui/Icon';
+import { Button } from '@/shared/ui/Button';
+import { cn } from '@/shared/lib/utils';
 
 interface CardFormProps {
   onSubmit: (data: {

@@ -3,7 +3,7 @@
  * Mirrors the ProductPage layout: 3 columns desktop, 1 mobile.
  */
 
-import { Skeleton } from '@/shared/ui/Skeleton.js';
+import { Skeleton } from '@/shared/ui/Skeleton';
 
 export function ProductSkeleton() {
   return (

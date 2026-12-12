@@ -9,7 +9,7 @@ import {
   DEFAULT_DELIVERY_FEE_CENTS,
   DELIVERY_FEES,
   FREE_DELIVERY_THRESHOLD_CENTS,
-} from '@/shared/constants/fees.js';
+} from '@/shared/constants/fees';
 
 /**
  * Calculate base fee (BASE_FEE_PERCENT of product amount, always added).

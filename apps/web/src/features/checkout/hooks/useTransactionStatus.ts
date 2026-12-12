@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { getTransactionById } from '@/features/checkout/infra/transaction.api.js';
-import { queryKeys } from '@/shared/lib/keys.js';
+import { getTransactionById } from '@/features/checkout/infra/transaction.api';
+import { queryKeys } from '@/shared/lib/keys';
 
 export function useTransactionStatus(id: string | null) {
   return useQuery({
