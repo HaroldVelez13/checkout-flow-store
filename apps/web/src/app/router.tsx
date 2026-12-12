@@ -5,7 +5,6 @@
  */
 
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useDispatch } from 'react-redux';
 import { ProductPage } from '@/features/product/ui/ProductPage';
 import { CartPage } from '@/features/cart/ui/CartPage';
@@ -43,56 +42,47 @@ export function AppRouter() {
   return (
     <div className="app min-h-screen bg-[#F9FAFB]">
       {screen === 'products' || screen === null ? (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="min-h-0"
-          >
-            <Routes>
-              <Route path="/" element={<ProductPage />} />
-              <Route
-                path="/ofertas"
-                element={<Navigate to="/?cat=ofertas" replace />}
-              />
-              <Route
-                path="/cart"
-                element={
-                  <CheckoutPage>
-                    <CartPage />
-                  </CheckoutPage>
-                }
-              />
-              <Route
-                path="/delivery"
-                element={
-                  <CheckoutPage>
-                    <DeliveryForm onComplete={() => dispatch(setStep(4))} />
-                  </CheckoutPage>
-                }
-              />
-              <Route
-                path="/payment"
-                element={
-                  <CheckoutPage>
-                    <PaymentPage />
-                  </CheckoutPage>
-                }
-              />
-              <Route
-                path="/summary"
-                element={
-                  <CheckoutPage>
-                    <SummaryPage />
-                  </CheckoutPage>
-                }
-              />
-            </Routes>
-          </motion.div>
-        </AnimatePresence>
+        <div key={location.pathname} className="animate-fade-in min-h-0">
+          <Routes>
+            <Route path="/" element={<ProductPage />} />
+            <Route
+              path="/ofertas"
+              element={<Navigate to="/?cat=ofertas" replace />}
+            />
+            <Route
+              path="/cart"
+              element={
+                <CheckoutPage>
+                  <CartPage />
+                </CheckoutPage>
+              }
+            />
+            <Route
+              path="/delivery"
+              element={
+                <CheckoutPage>
+                  <DeliveryForm onComplete={() => dispatch(setStep(4))} />
+                </CheckoutPage>
+              }
+            />
+            <Route
+              path="/payment"
+              element={
+                <CheckoutPage>
+                  <PaymentPage />
+                </CheckoutPage>
+              }
+            />
+            <Route
+              path="/summary"
+              element={
+                <CheckoutPage>
+                  <SummaryPage />
+                </CheckoutPage>
+              }
+            />
+          </Routes>
+        </div>
       ) : null}
 
       {/* Modales/pantallas de flujo posterior al pago (estado uiSlice) */}
