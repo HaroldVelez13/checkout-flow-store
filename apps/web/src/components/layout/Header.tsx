@@ -80,7 +80,7 @@ export function Header() {
             onFocus={handleFocus}
             onBlur={handleBlur}
             className={cn(
-              'h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-10 pr-10 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+              'h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-10 pr-10 text-sm placeholder:text-[#9CA3AF] outline-none focus:ring-2 focus:ring-[#0F1F1A]',
             )}
           />
           {magnifierSvg}
