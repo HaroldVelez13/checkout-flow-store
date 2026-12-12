@@ -13,7 +13,7 @@ import {
   formatCardInput,
 } from '@/shared/constants/card';
 import { luhnValidate } from '@/features/checkout/domain/Luhn';
-import { Lock, Info } from 'lucide-react';
+import { Lock, Info, Calendar } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { selectCartItems } from '@/features/cart/cartSlice';
 import { formatPrice } from '@/shared/lib/format-price';
@@ -87,6 +87,13 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
     cvc.length >= 3 &&
     cardHolder.trim().length >= 2;
 
+  const brandLabel =
+    cardType === 'visa'
+      ? 'Visa'
+      : cardType === 'mastercard'
+      ? 'Mastercard'
+      : '';
+
   const handleCardNumberChange = (value: string) => {
     const digits = onlyDigits(value);
     setCardNumber(formatCardInput(digits));
@@ -154,34 +161,37 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
     });
   };
 
-  const brandLabel =
-    cardType === 'visa'
-      ? 'Visa'
-      : cardType === 'mastercard'
-      ? 'Mastercard'
-      : '';
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-12">
       {/* Izquierda: formulario */}
-      <div className="order-2 lg:order-1 bg-[#FAFAFA] rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-        <h2 className="text-lg font-semibold text-[#0F1F1A] flex items-center gap-2 mb-3">
-          <Lock className="w-4 h-4" />
-          Información de pago
-          <span className="group relative ml-1">
-            <Info
-              className="w-3.5 h-3.5 text-[#6B7280] cursor-pointer"
-              onClick={handlePayInfoClick}
-            />
-            <span
-              className="absolute left-0 top-6 w-64 p-2 bg-[#0F1F1A] text-white text-[10px] rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible z-10"
-            >
-              Pago seguro encriptado con Wompi. No guardamos tu tarjeta.
+      <div className="order-2 lg:order-1 bg-white rounded-xl border border-[#E5E7EB] shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6 sm:p-8">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-base font-semibold text-[#0F1F1A] flex items-center gap-2">
+            <Lock className="w-4 h-4" />
+            Información de pago
+            <span className="group relative ml-1">
+              <Info
+                className="w-3.5 h-3.5 text-[#6B7280] cursor-pointer"
+                onClick={handlePayInfoClick}
+              />
+              <span
+                className="absolute left-0 top-6 w-64 p-2 bg-[#0F1F1A] text-white text-[10px] rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible z-10"
+              >
+                Pago seguro encriptado con Wompi. No guardamos tu tarjeta.
+              </span>
             </span>
-          </span>
-        </h2>
-        <p className="text-sm text-[#6B7280] mb-6">
-          Pago seguro encriptado con Wompi
+          </h2>
+          <div className="flex gap-1">
+            <span className="text-[10px] border border-[#E5E7EB] rounded-full px-2 py-0.5 bg-white text-[#0F1F1A] font-medium">
+              VISA
+            </span>
+            <span className="text-[10px] border border-[#E5E7EB] rounded-full px-2 py-0.5 bg-white text-[#0F1F1A] font-medium">
+              MC
+            </span>
+          </div>
+        </div>
+        <p className="text-xs text-[#6B7280] mb-6">
+          Pago 100% seguro • Encriptado SSL • No guardamos tu tarjeta
         </p>
 
         <form onSubmit={handleSubmit} noValidate>
@@ -190,43 +200,38 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
             <label className="text-xs font-semibold text-[#0F1F1A] block mb-1 tracking-wide">
               Número de tarjeta
             </label>
-            <div className="relative">
+            <div className="relative mt-1.5">
               <input
                 type="text"
                 inputMode="numeric"
                 autoComplete="cc-number"
                 value={cardNumber}
                 onChange={(e) => handleCardNumberChange(e.target.value)}
-                placeholder="1234 5678 9012 3456"
+                placeholder="4242 4242 4242 4242"
                 maxLength={19}
                 className={cn(
-                  'h-12 w-full px-4 bg-white border border-[#E5E7EB] rounded-xl text-xs placeholder:text-[#9CA3AF] focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all',
-                  errors.cardNumber && 'border-red-500',
+                  'h-12 w-full pl-4 pr-24 bg-[#F8F9F8] border border-transparent rounded-xl text-xs placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all',
+                  errors.cardNumber && 'border-red-500 focus:border-red-500',
                 )}
               />
-              {cardType !== 'unknown' && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#E5E7EB]">
-                  <span className="text-[10px] font-medium text-[#0F1F1A] uppercase">
-                    {brandLabel}
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                {isCardValid && cardType !== 'unknown' && (
+                  <span className="text-green-600 text-[10px]">
+                    ✓
                   </span>
-                </div>
-              )}
-              {isCardValid && cardType !== 'unknown' && (
-                <span className="absolute right-12 top-1/2 -translate-y-1/2 text-[10px] text-green-600">
-                  ✓
+                )}
+                <span
+                  className="bg-white border border-[#E5E7EB] rounded-full px-2.5 py-1 text-[10px] font-medium text-[#0F1F1A]"
+                >
+                  {cardType !== 'unknown' ? brandLabel.toUpperCase() : 'VISA'}
                 </span>
-              )}
+              </div>
               {errors.cardNumber && (
-                <p className="absolute right-3 bottom-1 text-[10px] text-red-500">
+                <p className="text-xs text-red-500 mt-1">
                   {errors.cardNumber}
                 </p>
               )}
             </div>
-            {errors.cardNumber && (
-              <p className="text-xs text-red-500 mt-1">
-                {errors.cardNumber}
-              </p>
-            )}
           </div>
 
           {/* Expiración y CVV en grid 2 cols */}
@@ -236,24 +241,29 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
               <label className="text-xs font-semibold text-[#0F1F1A] block mb-1 tracking-wide">
                 Expiración
               </label>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="cc-exp"
-                value={expValue}
-                onChange={(e) => handleExpiryChange(e.target.value)}
-                placeholder="MM/YY"
-                maxLength={5}
-                className={cn(
-                  'h-12 w-full px-4 bg-white border border-[#E5E7EB] rounded-xl text-xs placeholder:text-[#9CA3AF] focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all',
-                  errors.expiry && 'border-red-500',
+              <div className="relative mt-1.5">
+                <Calendar
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]"
+                />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="cc-exp"
+                  value={expValue}
+                  onChange={(e) => handleExpiryChange(e.target.value)}
+                  placeholder="MM/YY"
+                  maxLength={5}
+                  className={cn(
+                    'h-12 w-full pl-10 bg-[#F8F9F8] border border-transparent rounded-xl text-xs placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all',
+                    errors.expiry && 'border-red-500',
+                  )}
+                />
+                {errors.expiry && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {errors.expiry}
+                  </p>
                 )}
-              />
-              {errors.expiry && (
-                <p className="text-xs text-red-500 mt-1">
-                  {errors.expiry}
-                </p>
-              )}
+              </div>
             </div>
 
             {/* CVV */}
@@ -282,7 +292,7 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
                 placeholder="123"
                 maxLength={3}
                 className={cn(
-                  'h-12 w-full px-4 bg-white border border-[#E5E7EB] rounded-xl text-xs placeholder:text-[#9CA3AF] focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all',
+                  'h-12 w-full px-4 bg-[#F8F9F8] border border-transparent rounded-xl text-xs placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all',
                   errors.cvc && 'border-red-500',
                 )}
               />
@@ -299,22 +309,24 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
             <label className="text-xs font-semibold text-[#0F1F1A] block mb-1 tracking-wide">
               Titular de la tarjeta
             </label>
-            <input
-              type="text"
-              autoComplete="cc-name"
-              value={cardHolder}
-              onChange={(e) => handleHolderChange(e.target.value)}
-              placeholder="JUAN PÉREZ"
-              className={cn(
-                'h-12 w-full px-4 bg-white border border-[#E5E7EB] rounded-xl text-xs placeholder:text-[#9CA3AF] focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all uppercase',
-                errors.cardHolder && 'border-red-500',
+            <div className="relative mt-1.5">
+              <input
+                type="text"
+                autoComplete="cc-name"
+                value={cardHolder}
+                onChange={(e) => handleHolderChange(e.target.value)}
+                placeholder="JUAN PÉREZ"
+                className={cn(
+                  'h-12 w-full px-4 bg-[#F8F9F8] border border-transparent rounded-xl text-xs placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all uppercase',
+                  errors.cardHolder && 'border-red-500',
+                )}
+              />
+              {errors.cardHolder && (
+                <p className="text-xs text-red-500 mt-1">
+                  {errors.cardHolder}
+                </p>
               )}
-            />
-            {errors.cardHolder && (
-              <p className="text-xs text-red-500 mt-1">
-                {errors.cardHolder}
-              </p>
-            )}
+            </div>
           </div>
 
           {/* Botón CTA */}
@@ -355,7 +367,7 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
       </div>
 
       {/* Derecha: resumen sticky */}
-      <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-2xl border border-[#E5E7EB] p-6">
+      <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-xl border border-[#E5E7EB] p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-semibold text-[#0F1F1A] flex items-center gap-2">
             <Lock className="w-4 h-4" />
