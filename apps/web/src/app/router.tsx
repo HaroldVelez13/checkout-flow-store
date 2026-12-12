@@ -16,9 +16,9 @@ import { BackdropSummary } from '@/features/checkout/ui/BackdropSummary';
 import { StatusPage } from '@/features/checkout/ui/StatusPage';
 import { CheckoutStepper } from '@/features/checkout/ui/CheckoutStepper';
 import { useCheckoutFlow } from '@/features/checkout/hooks/useCheckoutFlow';
-import { setStep, selectDeliveryData } from '@/slices/checkoutSlice';
+import { setStep, selectDeliveryData, selectAcceptanceToken, setAcceptanceToken } from '@/slices/checkoutSlice';
 import { setTransaction } from '@/slices/transactionSlice';
-import { createTransaction, payTransaction } from '@/features/checkout/infra/transaction.api';
+import { createTransaction, payTransaction, getAcceptanceToken } from '@/features/checkout/infra/transaction.api';
 import type { RootState } from '@/store';
 
 function CheckoutPage({ children }: { children: React.ReactNode }) {
@@ -44,6 +44,7 @@ export function AppRouter() {
 
   const cartItems = useSelector((state: RootState) => state.cart.items);
   const deliveryData = useSelector(selectDeliveryData);
+  const acceptanceToken = useSelector(selectAcceptanceToken);
 
   return (
     <div className="app min-h-screen bg-[#F9FAFB]">
@@ -80,12 +81,31 @@ export function AppRouter() {
                     if (!deliveryData) return;
                     const item = cartItems[0];
                     if (!item) return;
+                    let token = acceptanceToken;
+                    if (!token) {
+                      const tokenResult = await getAcceptanceToken();
+                      if (tokenResult.isOk()) {
+                        token = tokenResult.value;
+                        dispatch(setAcceptanceToken(token));
+                      } else if (
+                        import.meta.env.DEV ||
+                        location.hostname === 'localhost'
+                      ) {
+                        console.warn(
+                          '[router] acceptance token fetch failed, using mock',
+                          tokenResult.error.message,
+                        );
+                        token = 'acceptance_token_mock';
+                      } else {
+                        return;
+                      }
+                    }
                     const result = await createTransaction({
                       productId: item.productId,
                       quantity: item.quantity,
                       customerEmail: deliveryData.email,
                       customerName: deliveryData.customerName,
-                      acceptanceToken: 'acceptance_token_mock',
+                      acceptanceToken: token,
                     });
                     if (result.isErr()) return;
                     const txn = result.value;

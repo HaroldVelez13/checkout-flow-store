@@ -19,11 +19,13 @@ export interface DeliveryData {
 export interface CheckoutState {
   deliveryData: DeliveryData | null;
   step: number;
+  acceptanceToken: string | null;
 }
 
 const initialState: CheckoutState = {
   deliveryData: null,
   step: 1,
+  acceptanceToken: null,
 };
 
 export const checkoutSlice = createSlice({
@@ -48,6 +50,10 @@ export const checkoutSlice = createSlice({
     resetCheckout: (state) => {
       state.deliveryData = null;
       state.step = 1;
+      state.acceptanceToken = null;
+    },
+    setAcceptanceToken: (state, action: PayloadAction<string>) => {
+      state.acceptanceToken = action.payload;
     },
   },
 });
@@ -59,11 +65,14 @@ export const {
   nextStep,
   prevStep,
   resetCheckout,
+  setAcceptanceToken,
 } = checkoutSlice.actions;
 
 export const selectDeliveryData = (state: { checkout: CheckoutState }) =>
   state.checkout.deliveryData;
 export const selectCheckoutStep = (state: { checkout: CheckoutState }) =>
   state.checkout.step;
+export const selectAcceptanceToken = (state: { checkout: CheckoutState }) =>
+  state.checkout.acceptanceToken;
 
 export default checkoutSlice.reducer;

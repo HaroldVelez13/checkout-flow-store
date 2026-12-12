@@ -13,7 +13,7 @@ export class Money {
     readonly currency: string,
   ) {}
 
-  static create(amountInCents: string, currency: string = 'USD'): Result<Money, MoneyDomainError> {
+  static create(amountInCents: string, currency: string = 'COP'): Result<Money, MoneyDomainError> {
     if (!/^\d+$/.test(amountInCents)) {
       return err(new MoneyDomainError('invalid_amount', 'Amount must be a non-negative integer string'));
     }

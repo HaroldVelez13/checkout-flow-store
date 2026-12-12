@@ -56,3 +56,13 @@ export async function getTransactionById(
   );
   return result;
 }
+
+/**
+ * Fetch a Wompi acceptance token from the backend.
+ */
+export async function getAcceptanceToken(): Promise<Result<string, ApiError>> {
+  const result = await request<{ acceptance_token: string; permalink: string }>(
+    () => apiClient.get('/wompi/acceptance-token'),
+  );
+  return result.map((r) => r.acceptance_token);
+}

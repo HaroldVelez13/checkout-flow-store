@@ -25,7 +25,15 @@ export class WompiMerchantsService {
     private readonly httpService: HttpService,
   ) {
     const env = this.configService.get('WOMPI_ENV', 'sandbox');
-    this.baseUrl = `https://${env}.wompi.co`;
+    const configured = this.configService.get('WOMPI_BASE_URL');
+    let baseUrl = configured;
+    if (!baseUrl) {
+      baseUrl =
+        env === 'sandbox' || env === 'test' || env === 'stagtest'
+          ? 'https://api-sandbox.co.uat.wompi.dev/v1'
+          : 'https://api.co.uat.wompi.dev/v1';
+    }
+    this.baseUrl = baseUrl.replace(/\/v1\/?$/, '');
   }
 
   async getAcceptanceToken(): Promise<Result<WompiMerchantResponse, WompiError>> {

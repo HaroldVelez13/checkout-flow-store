@@ -5,6 +5,7 @@ import { WOMPI_GATEWAY } from '../../../domain/ports.js';
 import { WompiMerchantsService } from './wompi-merchants.service.js';
 import { WompiTokenizationService } from './wompi-tokenization.service.js';
 import { WompiTransactionsService } from './wompi-transactions.service.js';
+import { WompiController } from './wompi.controller.js';
 
 @Module({
   imports: [ConfigModule, HttpModule],
@@ -17,6 +18,7 @@ import { WompiTransactionsService } from './wompi-transactions.service.js';
       useClass: WompiTransactionsService,
     },
   ],
+  controllers: [WompiController],
   exports: [
     WompiMerchantsService,
     WompiTokenizationService,
