@@ -1,16 +1,22 @@
 /**
- * CardForm - formulario de tarjeta MD3 Wompi.
- * Número con espacios cada 4 dígitos, exp MM/YY, CVV 3 dígitos, titular.
- * Detecta tipo con getCardType (regex centralizado). Validación Luhn + regex.
- * Loading profesional: botón deshabilitado + spinner + "Procesando con Wompi...".
+ * CardForm - formulario de tarjeta profesional (Stripe / Apple style).
+ * Número con detección de marca, exp MM/YY, CVV 3 dígitos, titular.
+ * Validación Luhn + regex. Loading: botón deshabilitado + spinner.
+ * Layout: tarjeta izquierda, resumen derecha sticky (misma estructura que DeliveryForm).
  */
 
 import { useState } from 'react';
-import { getCardType, onlyDigits, formatCardInput } from '@/shared/constants/card';
-import { isCardNumberValid, isExpiryValid, isCvcValid, isHolderValid } from '@/features/checkout/domain/card-validation';
-import { Icon } from '@/shared/ui/Icon';
-import { Button } from '@/shared/ui/Button';
+import { useSelector } from 'react-redux';
+import {
+  getCardType,
+  onlyDigits,
+  formatCardInput,
+} from '@/shared/constants/card';
+import { luhnValidate } from '@/features/checkout/domain/Luhn';
+import { Lock } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
+import { selectCartItems } from '@/features/cart/cartSlice';
+import { formatPrice } from '@/shared/lib/format-price';
 
 interface CardFormProps {
   onSubmit: (data: {
@@ -26,12 +32,29 @@ interface CardFormProps {
 export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
   const [cardNumber, setCardNumber] = useState('');
   const [cardHolder, setCardHolder] = useState('');
-  const [expMonth, setExpMonth] = useState('');
-  const [expYear, setExpYear] = useState('');
+  const [expValue, setExpValue] = useState('');
   const [cvc, setCvc] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [processing, setProcessing] = useState(false);
+
+  const cartItems = useSelector(selectCartItems);
+
+  const subtotalCents = cartItems.reduce(
+    (sum, item) => sum + (item.priceCents || 0) * item.quantity,
+    0,
+  );
+  const feeCents = Math.round(subtotalCents * 0.015);
+  const totalCents = subtotalCents + feeCents;
 
   const cardType = getCardType(cardNumber);
+  const isCardValid = luhnValidate(cardNumber);
+
+  const isFormValid =
+    cardType !== 'unknown' &&
+    isCardValid &&
+    expValue.length === 5 &&
+    cvc.length >= 3 &&
+    cardHolder.trim().length >= 2;
 
   const handleCardNumberChange = (value: string) => {
     const digits = onlyDigits(value);
@@ -42,169 +65,310 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
     });
   };
 
+  const handleExpiryChange = (value: string) => {
+    const digits = value.replace(/\D/g, '').slice(0, 4);
+    let formatted = '';
+    if (digits.length > 0) formatted += digits.slice(0, 2);
+    if (digits.length > 2) formatted += `/${digits.slice(2, 4)}`;
+    setExpValue(formatted);
+    setErrors((prev) => {
+      const { expMonth: _, ...rest } = prev;
+      return rest;
+    });
+  };
+
+  const handleCvcChange = (value: string) => {
+    setCvc(value.replace(/\D/g, '').slice(0, 3));
+    setErrors((prev) => {
+      const { cvc: _, ...rest } = prev;
+      return rest;
+    });
+  };
+
+  const handleHolderChange = (value: string) => {
+    setCardHolder(value.toUpperCase());
+    setErrors((prev) => {
+      const { cardHolder: _, ...rest } = prev;
+      return rest;
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: Record<string, string> = {};
 
-    if (!isCardNumberValid(cardNumber)) {
-      nextErrors.cardNumber = 'Tarjeta inválida';
+    if (cardType === 'unknown' || !luhnValidate(cardNumber)) {
+      nextErrors.cardNumber = 'Número de tarjeta inválido';
     }
-    if (!isExpiryValid(expMonth, expYear)) {
-      nextErrors.expMonth = 'Expiración inválida';
+    if (expValue.length !== 5) {
+      nextErrors.expiry = 'Expiración MM/YY requerida';
     }
-    if (!isCvcValid(cvc)) {
-      nextErrors.cvc = 'CVV inválido';
+    if (cvc.length < 3) {
+      nextErrors.cvc = 'CVV de 3 dígitos requerido';
     }
-    if (!isHolderValid(cardHolder)) {
+    if (cardHolder.trim().length < 2) {
       nextErrors.cardHolder = 'Titular requerido';
     }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    setProcessing(true);
     onSubmit({
       cardNumber: onlyDigits(cardNumber),
       cardHolder,
-      expMonth,
-      expYear,
+      expMonth: expValue.split('/')[0],
+      expYear: expValue.split('/')[1],
       cvc,
     });
   };
 
+  const brandLabel =
+    cardType === 'visa'
+      ? 'Visa'
+      : cardType === 'mastercard'
+      ? 'Mastercard'
+      : '';
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-[#0F1F1A]">Número de tarjeta</label>
-        <div className="relative">
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="cc-number"
-            value={cardNumber}
-            onChange={(e) => handleCardNumberChange(e.target.value)}
-            placeholder="1234 5678 9012 3456"
-            maxLength={19}
-            className={cn(
-              'h-12 w-full rounded border border-[#E5E7EB] pl-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-              errors.cardNumber && 'border-red-500 focus:ring-red-500',
-            )}
-          />
-          {cardType !== 'unknown' && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB]">
-              <Icon name="credit_card" size={14} className="text-[#0F1F1A]" />
-              <span className="text-[10px] font-medium text-[#0F1F1A] uppercase">
-                {cardType === 'visa' ? 'Visa' : 'Mastercard'}
-              </span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-12">
+      {/* Izquierda: formulario */}
+      <div className="order-2 lg:order-1 bg-[#FAFAFA] rounded-2xl border border-[#E5E7EB] p-6 sm:p-8">
+        <h2 className="text-lg font-semibold text-[#0F1F1A] flex items-center gap-2 mb-3">
+          <Lock className="w-4 h-4" />
+          Información de pago
+        </h2>
+        <p className="text-sm text-[#6B7280] mb-6">
+          Pago seguro encriptado con Wompi
+        </p>
+
+        <form onSubmit={handleSubmit} noValidate>
+          {/* Número de tarjeta */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+              Número de tarjeta
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="cc-number"
+                value={cardNumber}
+                onChange={(e) => handleCardNumberChange(e.target.value)}
+                placeholder="1234 5678 9012 3456"
+                maxLength={19}
+                className={cn(
+                  'w-full h-12 rounded-xl border border-[#E5E7EB] bg-white pl-4 pr-12 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A] focus:border-transparent placeholder:text-[#9CA3AF]',
+                  errors.cardNumber && 'border-red-500 focus:ring-red-500',
+                )}
+              />
+              {cardType !== 'unknown' && (
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB]">
+                  <span className="text-[10px] font-medium text-[#0F1F1A] uppercase">
+                    {brandLabel}
+                  </span>
+                </div>
+              )}
+              {errors.cardNumber && (
+                <p className="absolute right-3 bottom-1 text-[10px] text-red-500">
+                  {errors.cardNumber}
+                </p>
+              )}
             </div>
-          )}
-          {errors.cardNumber && (
-            <p className="absolute right-3 bottom-1 text-[10px] text-red-600">
-              {errors.cardNumber}
-            </p>
-          )}
-        </div>
-        {errors.cardNumber && (
-          <p className="text-[11px] text-red-600 mt-1">{errors.cardNumber}</p>
-        )}
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-[#0F1F1A]">Expiración</label>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="cc-exp"
-              value={expMonth}
-              onChange={(e) =>
-                setExpMonth(e.target.value.replace(/\D/g, '').slice(0, 2))
-              }
-              placeholder="MM"
-              maxLength={2}
-              className={cn(
-                'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-                errors.expMonth && 'border-red-500 focus:ring-red-500',
-              )}
-            />
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="cc-exp"
-              value={expYear}
-              onChange={(e) =>
-                setExpYear(e.target.value.replace(/\D/g, '').slice(0, 2))
-              }
-              placeholder="YY"
-              maxLength={2}
-              className={cn(
-                'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-                errors.expMonth && 'border-red-500 focus:ring-red-500',
-              )}
-            />
-          </div>
-          {errors.expMonth && (
-            <p className="text-[11px] text-red-600">{errors.expMonth}</p>
-          )}
-        </div>
-
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-[#0F1F1A]">CVV</label>
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="cc-csc"
-            value={cvc}
-            onChange={(e) => setCvc(e.target.value.replace(/\D/g, '').slice(0, 3))}
-            placeholder="123"
-            maxLength={3}
-            className={cn(
-              'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-              errors.cvc && 'border-red-500 focus:ring-red-500',
+            {errors.cardNumber && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.cardNumber}
+              </p>
             )}
-          />
-          {errors.cvc && (
-            <p className="text-[11px] text-red-600">{errors.cvc}</p>
-          )}
+          </div>
+
+          {/* Expiración */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+              Expiración
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="cc-exp"
+              value={expValue}
+              onChange={(e) => handleExpiryChange(e.target.value)}
+              placeholder="MM/YY"
+              maxLength={5}
+              className={cn(
+                'w-full h-12 rounded-xl border border-[#E5E7EB] bg-white pl-4 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A] focus:border-transparent placeholder:text-[#9CA3AF]',
+                errors.expiry && 'border-red-500 focus:ring-red-500',
+              )}
+            />
+            {errors.expiry && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.expiry}
+              </p>
+            )}
+          </div>
+
+          {/* CVV */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-1">
+              <label className="text-sm font-medium text-[#0F1F1A]">CVV</label>
+            </div>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="cc-csc"
+              value={cvc}
+              onChange={(e) => handleCvcChange(e.target.value)}
+              placeholder="123"
+              maxLength={3}
+              className={cn(
+                'w-full h-12 rounded-xl border border-[#E5E7EB] bg-white pl-4 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A] focus:border-transparent placeholder:text-[#9CA3AF]',
+                errors.cvc && 'border-red-500 focus:ring-red-500',
+              )}
+            />
+            {errors.cvc && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.cvc}
+              </p>
+            )}
+          </div>
+
+          {/* Titular */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+              Titular de la tarjeta
+            </label>
+            <input
+              type="text"
+              autoComplete="cc-name"
+              value={cardHolder}
+              onChange={(e) => handleHolderChange(e.target.value)}
+              placeholder="JUAN PÉREZ"
+              className={cn(
+                'w-full h-12 rounded-xl border border-[#E5E7EB] bg-white pl-4 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A] focus:border-transparent placeholder:text-[#9CA3AF] uppercase',
+                errors.cardHolder && 'border-red-500 focus:ring-red-500',
+              )}
+            />
+            {errors.cardHolder && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.cardHolder}
+              </p>
+            )}
+          </div>
+
+          {/* Botón CTA */}
+          <button
+            type="submit"
+            className={cn(
+              'mt-6 w-full h-12 rounded-full bg-[#0F1F1A] text-white font-medium flex items-center justify-center gap-2 hover:bg-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed',
+              !isFormValid && 'disabled:opacity-50',
+            )}
+            disabled={!isFormValid || isLoading || processing}
+          >
+            {processing ? (
+              <>
+                <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                Procesando...
+              </>
+            ) : (
+              <>
+                <Lock className="w-4 h-4" />
+                Pagar con Wompi &nbsp;{formatPrice(totalCents)}
+              </>
+            )}
+          </button>
+
+          {/* Trust badges */}
+          <div className="mt-5 flex flex-wrap gap-2 justify-center">
+            <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-xs font-medium text-[#0F1F1A]">
+              VISA
+            </span>
+            <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-xs font-medium text-[#0F1F1A]">
+              MASTERCARD
+            </span>
+            <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-xs font-medium text-[#0F1F1A]">
+              PSE
+            </span>
+            <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-xs font-medium text-[#0F1F1A]">
+              NEQUI
+            </span>
+          </div>
+        </form>
+      </div>
+
+      {/* Derecha: resumen sticky */}
+      <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-2xl border border-[#E5E7EB] p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-semibold text-[#0F1F1A] flex items-center gap-2">
+            <Lock className="w-4 h-4" />
+            Resumen
+          </h3>
+          <span className="text-xs bg-white border border-[#E5E7EB] rounded-full px-2.5 py-1 text-[#0F1F1A] font-medium">
+            {cartItems.length} productos
+          </span>
+        </div>
+        <p className="text-xs text-[#6B7280] mb-6">
+          Revisa antes de pagar
+        </p>
+
+        {cartItems.length > 0 ? (
+          <div className="space-y-3 mb-6">
+            {cartItems.map((item) => (
+              <div key={item.productId} className="flex gap-3 items-start">
+                <img
+                  src={item.imageUrl || '/favicon/logo-w-bag-512.png'}
+                  alt={item.name}
+                  title={item.name}
+                  className="w-14 h-14 rounded-xl object-cover object-center bg-white border border-[#E5E7EB]"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium text-[#0F1F1A] line-clamp-1 leading-tight">
+                    {item.name}
+                  </p>
+                  <p className="text-[10px] text-[#6B7280] mt-0.5">
+                    Qty {item.quantity}
+                  </p>
+                </div>
+                <span className="text-xs font-medium text-[#0F1F1A] shrink-0">
+                  {formatPrice(item.priceCents * item.quantity)}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-[#9CA3AF] mb-6">
+            Agrega productos al carrito para ver el resumen.
+          </p>
+        )}
+
+        <div className="mt-5 border-t border-[#E5E7EB] pt-4 space-y-2">
+          <div className="flex justify-between text-[11px]">
+            <span className="text-[#6B7280]">Subtotal</span>
+            <span className="font-medium text-[#0F1F1A]">
+              {formatPrice(subtotalCents)}
+            </span>
+          </div>
+          <div className="flex justify-between items-center gap-1 text-[11px]">
+            <span className="text-[#6B7280]">Tarifa Wompi (1.5%)</span>
+            <span className="font-medium text-[#0F1F1A]">
+              {formatPrice(feeCents)}
+            </span>
+          </div>
+          <div className="flex justify-between items-baseline gap-1 mt-2 border-t-2 border-[#0F1F1A] pt-2">
+            <span className="text-sm font-bold text-[#0F1F1A]">Total</span>
+            <span className="text-base font-bold text-[#0F1F1A]">
+              {formatPrice(totalCents)}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center gap-1 text-[10px] text-[#6B7280]">
+          <Lock className="w-3 h-3 shrink-0" />
+          <span>
+            Pago seguro encriptado • 30 días devoluciones
+          </span>
         </div>
       </div>
-
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-[#0F1F1A]">Titular de la tarjeta</label>
-        <input
-          type="text"
-          autoComplete="cc-name"
-          value={cardHolder}
-          onChange={(e) => setCardHolder(e.target.value.toUpperCase())}
-          placeholder="JUAN PÉREZ"
-          className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-            errors.cardHolder && 'border-red-500 focus:ring-red-500',
-          )}
-        />
-        {errors.cardHolder && (
-          <p className="text-[11px] text-red-600">{errors.cardHolder}</p>
-        )}
-      </div>
-
-      <div className="pt-4">
-        <Button
-          type="submit"
-          variant="filled"
-          disabled={isLoading}
-          className="w-full h-12 bg-[#0F1F1A] text-white font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isLoading ? (
-            <span className="flex items-center gap-2">
-              <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              Procesando con Wompi...
-            </span>
-          ) : (
-            'Pagar con Wompi'
-          )}
-        </Button>
-      </div>
-    </form>
+    </div>
   );
 }
 
