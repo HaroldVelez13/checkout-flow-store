@@ -141,16 +141,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
     if (now.count >= 4) {
       now.count = 0;
       if (now.timer) clearTimeout(now.timer);
-      reset({
-        customerName: TEST_DATA.customerName,
-        email: TEST_DATA.email,
-        phoneNumber: TEST_DATA.phoneNumber,
-        addressLine1: TEST_DATA.addressLine1,
-        department: TEST_DATA.department,
-        city: TEST_DATA.city,
-        notes: TEST_DATA.notes,
-      });
-      console.log('[WARA EASTER EGG] Test data filled');
+      reset(TEST_DATA);
     }
   };
 
@@ -184,11 +175,6 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                     type="button"
                     onClick={handleInfoClick}
                     className="w-5 h-5 rounded-full bg-[#F8F9F8] border border-[#E5E7EB] flex items-center justify-center text-[#6B7280] hover:text-[#0F1F1A] hover:border-[#0F1F1A] transition-colors cursor-pointer"
-                    title={
-                      isTestMode
-                        ? '4 clicks para datos de prueba (solo test)'
-                        : undefined
-                    }
                   >
                     <Info className="w-3 h-3" />
                   </button>
