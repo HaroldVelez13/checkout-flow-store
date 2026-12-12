@@ -1,6 +1,7 @@
 /**
  * Header - sticky top navigation bar (2 rows).
- * Row main: logo + WARA wordmark, centered desktop search, Account/Heart/Cart icons with badge.
+ * Row main: logo + WARA wordmark, centered desktop search with autocomplete,
+ * Account/Heart/Cart icons with badge.
  * Row nav: category links (NUEVOS, ROPA, ACCESORIOS, HOGAR, OFERTAS).
  * No slide animation, only opacity transitions.
  */
@@ -9,12 +10,14 @@ import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils';
 import { selectCartCount } from '@/features/cart/cartSlice';
+import { useProductList } from '@/features/product/hooks/useProductList';
+import { formatPrice } from '@/shared/lib/format-price';
 
 const CATEGORIES = ['NUEVOS', 'ROPA', 'ACCESORIOS', 'HOGAR', 'OFERTAS'];
 
 const magnifierSvg = (
   <svg
-    className="absolute left-3 top-3 w-4 h-4 text-[#6B7280]"
+    className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7280]"
     fill="none"
     stroke="#6B7280"
     strokeWidth="1.5"
@@ -27,8 +30,28 @@ const magnifierSvg = (
 );
 
 export function Header() {
-  const [searchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
   const cartCount = useSelector(selectCartCount);
+  const { data: products = [], isLoading } = useProductList();
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setQuery(value);
+    setIsOpen(value.length >= 2);
+  };
+
+  const handleFocus = () => {
+    if (query.length >= 2) setIsOpen(true);
+  };
+
+  const handleBlur = () => {
+    setTimeout(() => setIsOpen(false), 150);
+  };
+
+  const filtered = products.filter((p) =>
+    p.name.toLowerCase().includes(query.toLowerCase()),
+  );
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-[#E5E7EB]">
@@ -47,13 +70,55 @@ export function Header() {
         </Link>
 
         {/* Center desktop: search */}
-        <div className={cn('hidden md:flex relative w-full max-w-[520px]', searchOpen ? 'opacity-100' : 'opacity-100')}>
-          {magnifierSvg}
+        <div className="relative w-full max-w-[400px]">
           <input
             type="text"
-            placeholder="Buscar en WARA..."
-            className="w-full h-10 rounded-full bg-[#F5F5F5] pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A]"
+            placeholder="Buscar productos, marcas, categorías"
+            value={query}
+            onChange={handleInputChange}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            className={cn(
+              'h-12 w-full rounded-full border border-[#E5E7EB] bg-white px-5 pr-10 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+            )}
           />
+          {magnifierSvg}
+
+          {isOpen && query.length >= 2 && !isLoading && (
+            <div className="absolute z-50 mt-1 w-full max-h-[320px] overflow-y-auto border border-[#E5E7EB] bg-white rounded-xl shadow-lg">
+              {filtered.length === 0 ? (
+                <div className="px-4 py-2 text-sm text-[#6B7280]">
+                  No se encontraron productos
+                </div>
+              ) : (
+                <ul>
+                  {filtered.slice(0, 6).map((p) => (
+                    <li
+                      key={p.id}
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-[#F5F5F5] cursor-pointer"
+                    >
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        className="w-10 h-10 rounded-lg object-cover bg-[#F5F5F5]"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p
+                          className="text-sm font-medium text-[#0F1F1A] truncate"
+                          title={p.name}
+                        >
+                          {p.name}
+                        </p>
+                        <p className="text-xs text-[#6B7280]">
+                          {formatPrice(p.price)}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Right: Account, Heart, Cart with badge */}
