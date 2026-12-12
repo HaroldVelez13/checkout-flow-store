@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { setTransaction, clearTransaction } from '@/slices/transactionSlice';
 import { setStep, setDeliveryData } from '@/slices/checkoutSlice';
 import { PaymentForm } from '@/features/checkout/components/PaymentForm';
-import { createTransaction, payTransaction } from '@/features/checkout/infra/transaction.api';
+import { createTransaction, payTransaction, getAcceptanceToken } from '@/features/checkout/infra/transaction.api';
 import type { RootState } from '@/store';
 
 export function PaymentPage() {
@@ -100,12 +100,20 @@ export function PaymentPage() {
       const item = cartItems[0];
       if (!item) return;
 
+      // Fetch real Wompi acceptance token from backend
+      const tokenResult = await getAcceptanceToken();
+      if (tokenResult.isErr()) {
+        setIsLoading(false);
+        return;
+      }
+      const acceptanceToken = tokenResult.value;
+
       const createResult = await createTransaction({
         productId: item.productId,
         quantity: item.quantity,
-        customerEmail: 'cliente@wara.store',
+        customerEmail: 'cliente@wara.co',
         customerName: cardHolder || 'CLIENTE',
-        acceptanceToken: 'acceptance_token_mock',
+        acceptanceToken,
       });
 
       if (createResult.isErr()) {
