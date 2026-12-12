@@ -7,7 +7,7 @@
  */
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils';
 import { selectCartCount } from '@/features/cart/cartSlice';
 import { useProductList } from '@/features/product/hooks/useProductList';
@@ -33,6 +33,7 @@ export function Header() {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const cartCount = useSelector(selectCartCount);
+  const navigate = useNavigate();
   const { data: products = [], isLoading } = useProductList();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -135,6 +136,7 @@ export function Header() {
           </button>
           <button
             className="relative w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] transition-colors opacity-100 transition-opacity"
+            onClick={() => navigate('/cart')}
             aria-label={`Cart (${cartCount} items)`}
           >
             <svg className="w-5 h-5" fill="none" stroke="#374151" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden>
