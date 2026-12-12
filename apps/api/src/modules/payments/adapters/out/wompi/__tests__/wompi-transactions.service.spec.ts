@@ -6,10 +6,10 @@ import { AxiosResponse } from 'axios';
 import { createHash } from 'crypto';
 import { WompiTransactionsService } from '../wompi-transactions.service.js';
 import { WompiGateway } from '../../../../domain/ports.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const mockConfigService = () => ({
-  get: jest.fn((key: string) => {
+  get: vi.fn((key: string) => {
     const config: Record<string, string> = {
       WOMPI_ENV: 'sandbox',
       WOMPI_INTEGRITY_SECRET: 'integrity_secret',
@@ -19,17 +19,17 @@ const mockConfigService = () => ({
 });
 
 const mockHttpService = () => ({
-  post: jest.fn(),
+  post: vi.fn(),
 });
 
 describe('WompiTransactionsService', () => {
   let service: WompiTransactionsService;
-  let configService: jest.Mocked<ConfigService>;
-  let httpService: jest.Mocked<HttpService>;
+  let configService: ReturnType<typeof vi.fn>;
+  let httpService: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    configService = mockConfigService() as jest.Mocked<ConfigService>;
-    httpService = mockHttpService() as jest.Mocked<HttpService>;
+    configService = mockConfigService();
+    httpService = mockHttpService();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -79,6 +79,31 @@ describe('WompiTransactionsService', () => {
       expect(callArgs[1].amount_in_cents).toBe(amountInCents);
       expect(callArgs[1].reference).toBe(reference);
       expect(callArgs[1].currency).toBe('COP');
+    });
+
+    it('should return DECLINED status for declined card (e.g. 4111)', async () => {
+      const mockResponse: AxiosResponse = {
+        data: { id: 'txn_456', status: 'DECLINED' },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: {},
+      };
+      httpService.post.mockReturnValue(of(mockResponse));
+
+      const result = await service.charge({
+        amountInCents: 10000,
+        reference: 'ORDER-declined-123',
+        cardToken: 'card_token_4111',
+        acceptanceToken: 'acceptance_123',
+        customerEmail: 'customer@example.com',
+      });
+
+      expect(result.isOk()).toBe(true);
+      if (result.isOk()) {
+        expect(result.value.id).toBe('txn_456');
+        expect(result.value.status).toBe('DECLINED');
+      }
     });
 
     it('should return err when WOMPI_INTEGRITY_SECRET is not configured', async () => {
