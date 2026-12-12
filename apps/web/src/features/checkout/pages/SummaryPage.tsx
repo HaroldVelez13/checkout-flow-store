@@ -2,7 +2,7 @@
  * SummaryPage - pantalla de confirmación de pedido (paso 5: Resumen).
  * Lee los ítems del carrito y calcula subtotal + tarifa Wompi 1.5% + total.
  * La referencia se deriva del transactionId si no hay reference en Redux.
- * Icono moderno WARA con gradiente y confeti sutil.
+ * Icono moderno WARA limpio sin artefactos.
  */
 
 import { useSelector } from 'react-redux';
@@ -27,7 +27,7 @@ export function SummaryPage() {
 
   const reference =
     transaction.reference ||
-    `WARA-#${transaction.id?.slice(0, 8).toUpperCase() ?? '----'}`;
+    `WARA-#${transaction.id?.slice(0, 8).toUpperCase() ?? ''}`;
 
   const handleContinue = () => {
     navigate('/');
@@ -35,13 +35,9 @@ export function SummaryPage() {
 
   return (
     <div className="max-w-[600px] mx-auto px-6 py-8 text-center">
-      {/* Modern WARA confirmation icon */}
-      <div className="relative w-16 h-16 mx-auto mb-4">
-        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#0F1F1A] to-[#1a3328] flex items-center justify-center shadow-lg shadow-[#B8FF9F]/20 border border-[#B8FF9F]/30">
-          <Check className="w-8 h-8 text-[#B8FF9F]" />
-        </div>
-        <div className="absolute -top-1 -right-1 w-2 h-2 bg-[#B8FF9F] rounded-full animate-pulse" />
-        <div className="absolute top-1 left-1 w-2 h-2 bg-[#B8FF9F] rounded-full animate-pulse" />
+      {/* Modern WARA confirmation icon — clean, no artifact dots */}
+      <div className="w-16 h-16 rounded-full bg-[#0F1F1A] flex items-center justify-center shadow-[0_8px_24px_rgba(15,31,26,0.15)] border border-white/10 mx-auto mb-4">
+        <Check className="w-7 h-7 text-[#B8FF9F] stroke-2" />
       </div>
 
       <h2 className="text-2xl font-bold tracking-tight text-[#0F1F1A] mb-2">
