@@ -11,7 +11,7 @@ import { addItem } from '@/features/cart/cartSlice';
 import { setScreen } from '@/slices/uiSlice';
 import { useProductList } from '@/features/product/hooks/useProductList';
 import { enrichProduct } from '@/features/product/domain/product';
-import { ProductCard } from '@/features/product/ui/ProductCard';
+import { ProductGrid } from '@/features/product/components/ProductGrid';
 import { ProductGridSkeleton } from './ProductGridSkeleton';
 
 interface ProductPageProps {
@@ -33,6 +33,10 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
     [productsRaw],
   );
   const enriched = products.map(enrichProduct);
+  const productsById = useMemo(
+    () => new Map(enriched.map((p) => [p.id, p])),
+    [enriched],
+  );
 
   if (import.meta.env?.DEV) {
     console.debug('[ProductPage] productsRaw:', productsRaw, 'count:', products.length);
@@ -84,36 +88,33 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
         <h1 className="text-2xl font-bold text-[#0F1F1A] mb-6">
           Nuevos en WARA
         </h1>
-        <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 gap-y-8 justify-items-center min-h-[700px]">
-          {enriched.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={{
-                id: product.id,
-                name: product.name,
-                description: product.description,
-                price: String(product.priceCents),
-                currency: product.currency,
-                stock: product.stock,
-                imageUrl: product.imageUrl,
-              }}
-              onAddToCart={(productId, quantity, priceCents, currency) => {
-                dispatch(addItem({
-                  productId: product.id,
-                  name: product.name,
-                  priceCents: product.priceCents,
-                  currency: product.currency,
-                  imageUrl: product.imageUrl,
-                  stock: product.stock,
-                  quantity,
-                }));
-                dispatch(setScreen('cardDelivery'));
-                onAddToCart(productId, quantity, priceCents, currency);
-                navigate('/card-delivery');
-              }}
-            />
-          ))}
-        </div>
+        <ProductGrid
+          products={enriched.map((product) => ({
+            id: product.id,
+            name: product.name,
+            description: product.description,
+            price: String(product.priceCents),
+            currency: product.currency,
+            stock: product.stock,
+            imageUrl: product.imageUrl,
+          }))}
+          onAddToCart={(productId, quantity, priceCents, currency) => {
+            const product = productsById.get(productId);
+            if (!product) return;
+            dispatch(addItem({
+              productId: product.id,
+              name: product.name,
+              priceCents: product.priceCents,
+              currency: product.currency,
+              imageUrl: product.imageUrl,
+              stock: product.stock,
+              quantity,
+            }));
+            dispatch(setScreen('cardDelivery'));
+            onAddToCart(productId, quantity, priceCents, currency);
+            navigate('/card-delivery');
+          }}
+        />
       </div>
     </div>
   );
