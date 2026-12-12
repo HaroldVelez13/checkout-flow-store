@@ -45,8 +45,8 @@ interface ProductCardProps {
   ) => void;
 }
 
-const CARD = 'w-full max-w-[360px] h-[420px] flex flex-col rounded-xl bg-white border border-[#E5E7EB] shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden';
-const MEDIA = 'relative w-full h-[252px] bg-[#F5F5F5] overflow-hidden';
+const CARD = 'w-full max-w-[360px] h-[420px] flex flex-col rounded-xl bg-white border border-[#E5E7EB] shadow-sm hover:shadow-md transition-shadow duration-200';
+const MEDIA = 'relative overflow-hidden w-full h-[252px] bg-[#F5F5F5] rounded-t-xl';
 
 function ProductMedia({ imageUrl, name }: ProductMediaProps) {
   return (
