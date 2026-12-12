@@ -52,14 +52,18 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
     <article className={CARD}>
       <div className="relative w-full h-[264px] bg-[#F8F9F8] overflow-hidden rounded-t-xl">
         <img
-          src={product.imageUrl || product.image || '/logo-w-bag-512.png'}
+          src={product.imageUrl || '/logo-w-bag-512.png'}
           alt={product.name}
           title={product.name}
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-in-out"
+          className="w-full h-full object-cover aspect-square"
           onError={(e) => {
-            (e.currentTarget as HTMLImageElement).src = '/logo-w-bag-512.png';
+            const t = e.currentTarget as HTMLImageElement;
+            if (t.src !== location.origin + '/logo-w-bag-512.png') {
+              t.src = '/logo-w-bag-512.png';
+              t.onerror = null;
+            }
           }}
         />
         <span
