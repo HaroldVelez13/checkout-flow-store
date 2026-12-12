@@ -71,7 +71,7 @@ export function Header() {
         </Link>
 
         {/* Center desktop: search */}
-        <div className="relative w-full max-w-[400px]">
+        <div className="relative w-[400px]">
           <input
             type="text"
             placeholder="Buscar productos, marcas, categorías"
@@ -153,15 +153,18 @@ export function Header() {
 
       {/* Row nav */}
       <nav className="max-w-[1200px] mx-auto px-6 h-[48px] flex items-center gap-6 border-t border-[#F5F5F5]">
-        {CATEGORIES.map((label) => (
-          <a
-            key={label}
-            href="#"
-            className="uppercase tracking-[0.5px] font-medium text-[#374151] text-sm hover:text-black transition-colors opacity-100 transition-opacity"
-          >
-            {label}
-          </a>
-        ))}
+        {CATEGORIES.map((label) => {
+          const to = label === 'NUEVOS' ? '/' : label === 'ROPA' ? '/?cat=ropa' : label === 'ACCESORIOS' ? '/?cat=accesorios' : label === 'HOGAR' ? '/?cat=hogar' : '/ofertas';
+          return (
+            <Link
+              key={label}
+              to={to}
+              className="uppercase tracking-[0.5px] font-medium text-[#374151] text-sm hover:text-black transition-colors opacity-100 transition-opacity"
+            >
+              {label}
+            </Link>
+          );
+        })}
       </nav>
     </header>
   );

@@ -3,6 +3,7 @@
  * Dark bg #0F1F1A, 4 cols: brand, contacto, ayuda, legal.
  * Base row with copyright, Wompi and payment methods.
  */
+import { Link } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils';
 
 interface FooterProps {
@@ -67,10 +68,10 @@ export function Footer({ className }: FooterProps = {}) {
               AYUDA
             </h4>
             <ul className="flex flex-col gap-2 text-sm text-[#9CA3AF]">
-              <li><a href="#" className="hover:text-white">Envíos</a></li>
-              <li><a href="#" className="hover:text-white">Devoluciones</a></li>
-              <li><a href="#" className="hover:text-white">Tallas</a></li>
-              <li><a href="#" className="hover:text-white">FAQ</a></li>
+              <li><Link to="/ayuda/envios" className="hover:text-white">Envíos</Link></li>
+              <li><Link to="/ayuda/devoluciones" className="hover:text-white">Devoluciones</Link></li>
+              <li><Link to="/ayuda/tallas" className="hover:text-white">Tallas</Link></li>
+              <li><Link to="/ayuda/faq" className="hover:text-white">FAQ</Link></li>
             </ul>
           </div>
 
@@ -80,9 +81,9 @@ export function Footer({ className }: FooterProps = {}) {
               LEGAL
             </h4>
             <ul className="flex flex-col gap-2 text-sm text-[#9CA3AF]">
-              <li><a href="#" className="hover:text-white">Privacidad</a></li>
-              <li><a href="#" className="hover:text-white">Términos</a></li>
-              <li><a href="#" className="hover:text-white">Reembolsos</a></li>
+              <li><Link to="/legal/privacidad" className="hover:text-white">Privacidad</Link></li>
+              <li><Link to="/legal/terminos" className="hover:text-white">Términos</Link></li>
+              <li><Link to="/legal/reembolsos" className="hover:text-white">Reembolsos</Link></li>
               <li>
                 <span className="hover:text-white cursor-default">
                   NIT 900.123.456-7
@@ -105,10 +106,10 @@ export function Footer({ className }: FooterProps = {}) {
             <span>Pagos seguros con Wompi</span>
           </div>
           <div className="flex items-center gap-2">
-            <span title="VISA" className="px-2 py-1 rounded bg-white/10 border border-[#1F2F2A] text-xs text-[#E5E7EB]">VISA</span>
-            <span title="MasterCard" className="px-2 py-1 rounded bg-white/10 border border-[#1F2F2A] text-xs text-[#E5E7EB]">MASTERCARD</span>
-            <span title="PSE" className="px-2 py-1 rounded bg-white/10 border border-[#1F2F2A] text-xs text-[#E5E7EB]">PSE</span>
-            <span title="Nequi" className="px-2 py-1 rounded bg-white/10 border border-[#1F2F2A] text-xs text-[#E5E7EB]">NEQUI</span>
+            <span title="VISA" className="px-2 py-1 rounded bg-white/10 border border-white/20 text-xs text-[#E5E7EB]">VISA</span>
+            <span title="MasterCard" className="px-2 py-1 rounded bg-white/10 border border-white/20 text-xs text-[#E5E7EB]">MASTERCARD</span>
+            <span title="PSE" className="px-2 py-1 rounded bg-white/10 border border-white/20 text-xs text-[#E5E7EB]">PSE</span>
+            <span title="Nequi" className="px-2 py-1 rounded bg-white/10 border border-white/20 text-xs text-[#E5E7EB]">NEQUI</span>
           </div>
         </div>
       </div>

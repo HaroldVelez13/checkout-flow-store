@@ -79,11 +79,11 @@ export function CartPage() {
                 className="flex items-center gap-4 bg-white border border-[#E5E7EB] rounded-xl p-3"
               >
                 <img
-                  src={item.imageUrl}
+                  src={item.imageUrl || '/logo-w-bag-512.png'}
                   alt={item.name}
                   className="w-20 h-20 object-cover rounded-lg bg-[#F5F5F5]"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/logo-w-bag-512.png';
+                    (e.currentTarget as HTMLImageElement).src = '/logo-w-bag-512.png';
                   }}
                 />
                 <div className="flex-1 min-w-0">
