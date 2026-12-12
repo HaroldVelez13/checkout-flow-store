@@ -38,9 +38,10 @@ export function CartPage() {
     navigate('/');
   };
 
-  const subtotalCents = items.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
+  const subtotalCents = items.reduce((sum, item) => sum + (item.priceCents || 0) * item.quantity, 0);
   const shippingCents = 0; // envío gratis Bogotá
   const feeCents = Math.round(subtotalCents * 0.015); // Wompi 1.5%
+  const totalCents = subtotalCents + shippingCents + feeCents;
 
   if (items.length === 0) {
     return (
@@ -81,6 +82,9 @@ export function CartPage() {
                   src={item.imageUrl}
                   alt={item.name}
                   className="w-20 h-20 object-cover rounded-lg bg-[#F5F5F5]"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/logo-w-bag-512.png';
+                  }}
                 />
                 <div className="flex-1 min-w-0">
                   <h3 className="text-base font-semibold text-[#0F1F1A] line-clamp-1" title={item.name}>
