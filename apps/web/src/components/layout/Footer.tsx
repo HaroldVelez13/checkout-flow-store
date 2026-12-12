@@ -28,7 +28,7 @@ export function Footer({ className }: FooterProps = {}) {
                 alt="WARA"
                 className="h-8 w-8 rounded-xl"
               />
-              <span className="font-extrabold tracking-[-0.02em] text-[#0F1F1A] text-xl bg-white">
+              <span className="font-extrabold tracking-[-0.02em] text-[#E5E7EB] text-xl">
                 WARA
               </span>
             </div>
