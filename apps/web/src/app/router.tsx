@@ -35,7 +35,6 @@ export function AppRouter() {
     screen,
     transaction,
     selectedProduct,
-    handleAddToCart,
     handleCloseModal,
     handleOrderComplete,
     handleProceedFromSummary,
@@ -50,7 +49,7 @@ export function AppRouter() {
     <div className="app min-h-screen bg-[#F9FAFB]">
       {screen === 'products' || screen === null ? (
         <Routes>
-          <Route path="/" element={<ProductPage onAddToCart={handleAddToCart} />} />
+          <Route path="/" element={<ProductPage />} />
           <Route
             path="/cart"
             element={

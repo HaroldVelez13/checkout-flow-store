@@ -8,22 +8,12 @@ import { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { addItem } from '@/features/cart/cartSlice';
-import { setScreen } from '@/slices/uiSlice';
 import { useProductList } from '@/features/product/hooks/useProductList';
 import { enrichProduct } from '@/features/product/domain/product';
 import { ProductGrid } from '@/features/product/components/ProductGrid';
 import { ProductGridSkeleton } from './ProductGridSkeleton';
 
-interface ProductPageProps {
-  onAddToCart: (
-    productId: string,
-    quantity: number,
-    totalAmount: number,
-    currency: string,
-  ) => void;
-}
-
-export function ProductPage({ onAddToCart }: ProductPageProps) {
+export function ProductPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -98,7 +88,7 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
             stock: product.stock,
             imageUrl: product.imageUrl,
           }))}
-          onAddToCart={(productId, quantity, priceCents, currency) => {
+          onAddToCart={(productId, quantity) => {
             const product = productsById.get(productId);
             if (!product) return;
             dispatch(addItem({
@@ -110,9 +100,7 @@ export function ProductPage({ onAddToCart }: ProductPageProps) {
               stock: product.stock,
               quantity,
             }));
-            dispatch(setScreen('cardDelivery'));
-            onAddToCart(productId, quantity, priceCents, currency);
-            navigate('/card-delivery');
+            navigate('/cart');
           }}
         />
       </div>
