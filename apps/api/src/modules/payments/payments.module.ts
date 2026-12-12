@@ -77,6 +77,8 @@ import {
     SeedService,
     CreateTransactionUseCase,
     ProcessWompiPaymentUseCase,
+    CUSTOMER_REPOSITORY,
+    DELIVERY_REPOSITORY,
   ],
 })
 export class PaymentsModule {}

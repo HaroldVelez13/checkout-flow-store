@@ -5,6 +5,8 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
+import { CustomersModule } from './modules/customers/customers.module.js';
+import { DeliveriesModule } from './modules/deliveries/deliveries.module.js';
 import { getDatabaseConfig } from './config/database.config.js';
 import { throttlerConfig } from './config/security.config.js';
 
@@ -25,6 +27,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'apiapp',
     }),
     PaymentsModule,
+    CustomersModule,
+    DeliveriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

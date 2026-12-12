@@ -114,4 +114,23 @@ export class Product {
     this._stock = result.value;
     return ok(undefined);
   }
+
+  decrementStock(qty: number): Result<void, ProductDomainError> {
+    if (!Number.isInteger(qty) || qty < 0) {
+      return err(
+        new ProductDomainError('invalid_quantity', 'Quantity must be a non-negative integer'),
+      );
+    }
+    if (qty > this._stock.value) {
+      return err(
+        new ProductDomainError('insufficient_stock', 'Insufficient stock available'),
+      );
+    }
+    const stockResult = Stock.create(this._stock.value - qty, this._stock.reservedStock);
+    if (stockResult.isErr()) {
+      return err(stockResult.error);
+    }
+    this._stock = stockResult.value;
+    return ok(undefined);
+  }
 }

@@ -10,6 +10,8 @@ export class CustomerMapper {
       name: orm.name,
       phone: orm.phone ?? undefined,
       address: orm.address ?? undefined,
+      city: orm.city ?? undefined,
+      departamento: orm.departamento ?? undefined,
       createdAt: orm.createdAt,
       updatedAt: orm.updatedAt,
     });
@@ -22,6 +24,8 @@ export class CustomerMapper {
     orm.name = domain.name;
     orm.phone = domain.phone ?? '';
     orm.address = domain.address ?? '';
+    orm.city = domain.city ?? '';
+    orm.departamento = domain.departamento ?? '';
     return orm;
   }
 }

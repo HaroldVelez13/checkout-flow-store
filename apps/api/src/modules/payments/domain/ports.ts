@@ -43,6 +43,7 @@ export abstract class ProductRepository {
     search?: string;
   }): Promise<Result<{ data: Product[]; meta: ProductPaginationMeta }, Error>>;
   abstract count(): Promise<Result<number, Error>>;
+  abstract decrementStock(productId: string, quantity: number): Promise<Result<void, Error>>;
 }
 
 export abstract class PaymentRepository {

@@ -15,6 +15,8 @@ export interface CustomerProps {
   name: string;
   phone?: string;
   address?: string;
+  city?: string;
+  departamento?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -26,6 +28,8 @@ export class Customer {
     readonly name: string,
     readonly phone: string | undefined,
     readonly address: string | undefined,
+    readonly city: string | undefined,
+    readonly departamento: string | undefined,
     readonly createdAt: Date,
     readonly updatedAt: Date,
   ) {}
@@ -49,6 +53,8 @@ export class Customer {
         name,
         props.phone?.trim() ?? undefined,
         props.address?.trim() ?? undefined,
+        props.city?.trim() ?? undefined,
+        props.departamento?.trim() ?? undefined,
         props.createdAt ?? now,
         props.updatedAt ?? now,
       ),

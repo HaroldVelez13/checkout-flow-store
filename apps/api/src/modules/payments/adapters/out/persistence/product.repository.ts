@@ -148,6 +148,32 @@ export class TypeOrmProductRepository implements ProductRepository {
       );
     }
   }
+
+  async decrementStock(productId: string, quantity: number): Promise<Result<void, Error>> {
+    try {
+      const productResult = await this.findById(productId);
+      if (productResult.isErr()) return err(productResult.error);
+      const product = productResult.value;
+      if (!product) {
+        return err(new PersistenceError('not_found', 'Product not found'));
+      }
+      const decrementResult = product.decrementStock(quantity);
+      if (decrementResult.isErr()) return err(decrementResult.error);
+      return this.save(product);
+    } catch (error) {
+      if (error instanceof QueryFailedError) {
+        return err(
+          new PersistenceError(
+            'query_failed',
+            `Failed to decrement stock: ${error.message}`,
+          ),
+        );
+      }
+      return err(
+        new PersistenceError('unknown', `Failed to decrement stock: ${error}`),
+      );
+    }
+  }
 }
 
 export { PRODUCT_REPOSITORY };

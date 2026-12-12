@@ -124,11 +124,8 @@ export class ProcessWompiPaymentUseCase {
     const pricePerUnit = parseInt(product.price.amount, 10);
     const quantity = pricePerUnit > 0 ? Math.round(transaction.amountInCents / pricePerUnit) : 0;
 
-    const reserveResult = product.reserve(quantity);
-    if (reserveResult.isErr()) return err(reserveResult.error);
-
-    const saveProductResult = await this.productRepository.save(product);
-    if (saveProductResult.isErr()) return err(saveProductResult.error);
+    const decrementResult = await this.productRepository.decrementStock(transaction.productId, quantity);
+    if (decrementResult.isErr()) return err(decrementResult.error);
 
     const deliveryResult = Delivery.create({
       transactionId: transaction.id,

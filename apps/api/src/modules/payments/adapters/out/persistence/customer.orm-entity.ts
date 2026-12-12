@@ -26,6 +26,12 @@ export class CustomerOrm {
   @Column({ nullable: true })
   address: string;
 
+  @Column({ nullable: true })
+  city: string;
+
+  @Column({ nullable: true })
+  departamento: string;
+
   @VersionColumn()
   version: number;
 
