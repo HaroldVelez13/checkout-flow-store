@@ -93,6 +93,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<DeliveryFormData>({
     resolver: zodResolver(deliverySchema),
@@ -106,6 +107,9 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
       notes: saved?.notes ?? '',
     },
   });
+
+  const watchedCity = watch('city') || 'Bogotá';
+  const watchedDept = watch('department') || 'Cundinamarca';
 
   const onSubmit = (data: DeliveryFormData) => {
     dispatch(setDeliveryData({ ...data, notes: data.notes ?? '' }));
@@ -122,9 +126,9 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
-      <div className="max-w-7xl mx-auto px-6 py-10 lg:grid lg:grid-cols-[1fr_380px] gap-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-12">
         {/* Izquierda: formulario */}
-        <div className="bg-white rounded-xl border border-[#E5E7EB] p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+        <div className="bg-white rounded-xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)] order-2 lg:order-1">
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             {/* Sección Contacto */}
             <div className="space-y-5">
@@ -159,7 +163,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                     className={inputClass('customerName')}
                   />
                   {errors.customerName && (
-                    <p className="text-xs text-[#9CA3AF] mt-2">
+                    <p className="text-xs text-red-500 mt-1.5">
                       {errors.customerName.message}
                     </p>
                   )}
@@ -180,7 +184,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                     className={inputClass('email')}
                   />
                   {errors.email && (
-                    <p className="text-xs text-[#9CA3AF] mt-2">
+                    <p className="text-xs text-red-500 mt-1.5">
                       {errors.email.message}
                     </p>
                   )}
@@ -202,7 +206,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                     className={inputClass('phoneNumber')}
                   />
                   {errors.phoneNumber && (
-                    <p className="text-xs text-[#9CA3AF] mt-2">
+                    <p className="text-xs text-red-500 mt-1.5">
                       {errors.phoneNumber.message}
                     </p>
                   )}
@@ -244,7 +248,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                     className={inputClass('addressLine1')}
                   />
                   {errors.addressLine1 && (
-                    <p className="text-xs text-[#9CA3AF] mt-2">
+                    <p className="text-xs text-red-500 mt-1.5">
                       {errors.addressLine1.message}
                     </p>
                   )}
@@ -274,7 +278,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                       ))}
                     </select>
                     {errors.department && (
-                      <p className="text-xs text-[#9CA3AF] mt-2">
+                      <p className="text-xs text-red-500 mt-1.5">
                         {errors.department.message}
                       </p>
                     )}
@@ -287,16 +291,19 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                       {...register('city')}
                       type="text"
                       autoComplete="address-level2"
-                      defaultValue="Bogotá"
+                      placeholder="Ej: Bogotá / Armenia"
                       className={inputClass('city')}
                     />
                     {errors.city && (
-                      <p className="text-xs text-[#9CA3AF] mt-2">
+                      <p className="text-xs text-red-500 mt-1.5">
                         {errors.city.message}
                       </p>
                     )}
                   </div>
                 </div>
+                <p className="text-xs text-[#9CA3AF] mt-2">
+                  Llega en 2-4 días hábiles a {watchedCity} y {watchedDept}
+                </p>
 
                 <div>
                   <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
@@ -312,7 +319,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                     )}
                   />
                   {errors.notes && (
-                    <p className="text-xs text-[#9CA3AF] mt-2">
+                    <p className="text-xs text-red-500 mt-1.5">
                       {errors.notes.message}
                     </p>
                   )}
@@ -361,7 +368,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
         </div>
 
         {/* Derecha: resumen sticky */}
-        <div className="lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-xl p-6 border border-[#E5E7EB]">
+        <div className="order-1 lg:order-2 lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-xl p-6 border border-[#E5E7EB]">
           <h3 className="font-semibold text-[#0F1F1A] mb-3">
             Resumen
           </h3>
