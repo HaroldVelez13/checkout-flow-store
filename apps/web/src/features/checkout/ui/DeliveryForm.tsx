@@ -1,8 +1,9 @@
 /**
- * DeliveryForm - formulario de entrega Colombia.
+ * DeliveryForm - formulario de entrega Colombia (rediseño profesional).
  * react-hook-form + zodResolver + zod schema.
  * Guarda en checkoutSlice deliveryData y navega a /payment.
  * Validación: email, celular 10 dígitos, dirección mínima 10 chars.
+ * Layout: formulario izquierda (card), resumen derecha (sticky).
  * Early returns para errores. Sin slide, solo fade.
  */
 
@@ -12,7 +13,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { setDeliveryData, nextStep } from '@/slices/checkoutSlice';
-import { Button } from '@/shared/ui/Button';
 import { cn } from '@/shared/lib/utils';
 import type { RootState } from '@/store';
 
@@ -68,149 +68,196 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
     onComplete?.();
   };
 
+  const inputClass = (field: keyof DeliveryFormData) =>
+    cn(
+      'w-full h-12 rounded-xl border border-[#E5E7EB] bg-white px-4 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A] focus:border-transparent placeholder:text-[#9CA3AF]',
+      errors[field] && 'border-red-500 focus:ring-red-500',
+    );
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      <div className="space-y-3">
-        <label className="block text-sm font-medium text-[#0F1F1A]">
-          Nombre completo
-        </label>
-        <input
-          {...register('customerName')}
-          type="text"
-          autoComplete="name"
-          placeholder="Juan Pérez"
-          className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-            errors.customerName && 'border-red-500 focus:ring-red-500',
-          )}
-        />
-        {errors.customerName && (
-          <p className="text-[11px] text-red-600">{errors.customerName.message}</p>
-        )}
+    <div className="max-w-7xl mx-auto px-6 py-10 lg:grid lg:grid-cols-[1fr_380px] gap-12">
+      {/* Izquierda: formulario */}
+      <div className="bg-white rounded-xl border border-[#E5E7EB] p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          {/* Sección Contacto */}
+          <div className="space-y-5">
+            <h2 className="text-lg font-semibold text-[#0F1F1A]">
+              Información de contacto
+            </h2>
+
+            <div className="space-y-5">
+              <div>
+                <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+                  Nombre completo
+                </label>
+                <input
+                  {...register('customerName')}
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Juan Pérez"
+                  className={inputClass('customerName')}
+                />
+                {errors.customerName && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {errors.customerName.message}
+                  </p>
+                )}
+                <p className="text-xs text-[#6B7280] mt-1.5">
+                  Como aparece en tu documento
+                </p>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+                  Email
+                </label>
+                <input
+                  {...register('email')}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="juan@correo.com"
+                  className={inputClass('email')}
+                />
+                {errors.email && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {errors.email.message}
+                  </p>
+                )}
+                <p className="text-xs text-[#6B7280] mt-1.5">
+                  Te enviaremos la confirmación aquí
+                </p>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+                  Celular (Colombia)
+                </label>
+                <input
+                  {...register('phoneNumber')}
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  placeholder="3001234567"
+                  className={inputClass('phoneNumber')}
+                />
+                {errors.phoneNumber && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {errors.phoneNumber.message}
+                  </p>
+                )}
+                <p className="text-xs text-[#6B7280] mt-1.5">
+                  El transportador puede contactarte para la entrega
+                </p>
+              </div>
+            </div>
+
+            {/* Sección Envío */}
+            <div className="mt-8 border-t border-[#E5E7EB] pt-8 space-y-5">
+              <h2 className="text-lg font-semibold text-[#0F1F1A]">
+                Información de envío
+              </h2>
+
+              <div>
+                <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+                  Dirección
+                </label>
+                <input
+                  {...register('addressLine1')}
+                  type="text"
+                  autoComplete="street-address"
+                  placeholder="Calle 85 #12-34 Apto 201"
+                  className={inputClass('addressLine1')}
+                />
+                {errors.addressLine1 && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {errors.addressLine1.message}
+                  </p>
+                )}
+                <p className="text-xs text-[#6B7280] mt-1.5">
+                  No enviamos a apartados postales
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+                    Ciudad
+                  </label>
+                  <input
+                    {...register('city')}
+                    type="text"
+                    autoComplete="address-level2"
+                    defaultValue="Bogotá"
+                    className={inputClass('city')}
+                  />
+                  {errors.city && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {errors.city.message}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+                    Departamento
+                  </label>
+                  <input
+                    {...register('department')}
+                    type="text"
+                    autoComplete="address-level1"
+                    defaultValue="Cundinamarca"
+                    className={inputClass('department')}
+                  />
+                  {errors.department && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {errors.department.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-[#0F1F1A] block mb-2">
+                  Notas (opcional)
+                </label>
+                <textarea
+                  {...register('notes')}
+                  rows={3}
+                  placeholder="Ej: dejar en conserjería"
+                  className={cn(
+                    'w-full rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A] focus:border-transparent resize-none',
+                    errors.notes && 'border-red-500 focus:ring-red-500',
+                  )}
+                />
+                {errors.notes && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {errors.notes.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Botón CTA */}
+            <button
+              type="submit"
+              className="mt-8 w-full h-12 rounded-full bg-[#0F1F1A] text-white text-sm font-medium hover:bg-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Guardando...' : 'Continuar a Pago'}
+            </button>
+          </div>
+        </form>
       </div>
 
-      <div className="space-y-3">
-        <label className="block text-sm font-medium text-[#0F1F1A]">Email</label>
-        <input
-          {...register('email')}
-          type="email"
-          autoComplete="email"
-          placeholder="juan@correo.com"
-          className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-            errors.email && 'border-red-500 focus:ring-red-500',
-          )}
-        />
-        {errors.email && (
-          <p className="text-[11px] text-red-600">{errors.email.message}</p>
-        )}
+      {/* Derecha: resumen sticky */}
+      <div className="lg:sticky lg:top-24 h-fit bg-[#F8F9F8] rounded-xl p-6 border border-[#E5E7EB]">
+        <h3 className="font-semibold text-[#0F1F1A]">
+          Resumen
+        </h3>
+        <p className="text-sm text-[#6B7280] mt-2">
+          Revisa tu entrega antes de pagar
+        </p>
       </div>
-
-      <div className="space-y-3">
-        <label className="block text-sm font-medium text-[#0F1F1A]">
-          Celular (Colombia)
-        </label>
-        <input
-          {...register('phoneNumber')}
-          type="tel"
-          inputMode="numeric"
-          autoComplete="tel"
-          placeholder="3001234567"
-          className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-            errors.phoneNumber && 'border-red-500 focus:ring-red-500',
-          )}
-        />
-        {errors.phoneNumber && (
-          <p className="text-[11px] text-red-600">
-            {errors.phoneNumber.message}
-          </p>
-        )}
-      </div>
-
-      <div className="space-y-3">
-        <label className="block text-sm font-medium text-[#0F1F1A]">
-          Dirección
-        </label>
-        <input
-          {...register('addressLine1')}
-          type="text"
-          autoComplete="address-line1"
-          placeholder="Calle 85 #12-34"
-          className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-            errors.addressLine1 && 'border-red-500 focus:ring-red-500',
-          )}
-        />
-        {errors.addressLine1 && (
-          <p className="text-[11px] text-red-600">
-            {errors.addressLine1.message}
-          </p>
-        )}
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-3">
-          <label className="block text-sm font-medium text-[#0F1F1A]">Ciudad</label>
-          <input
-            {...register('city')}
-            type="text"
-            autoComplete="address-level2"
-            placeholder="Bogotá"
-            className={cn(
-              'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-              errors.city && 'border-red-500 focus:ring-red-500',
-            )}
-          />
-          {errors.city && (
-            <p className="text-[11px] text-red-600">{errors.city.message}</p>
-          )}
-        </div>
-
-        <div className="space-y-3">
-          <label className="block text-sm font-medium text-[#0F1F1A]">
-            Departamento
-          </label>
-          <input
-            {...register('department')}
-            type="text"
-            autoComplete="address-level1"
-            placeholder="Cundinamarca"
-            className={cn(
-              'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
-              errors.department && 'border-red-500 focus:ring-red-500',
-            )}
-          />
-          {errors.department && (
-            <p className="text-[11px] text-red-600">
-              {errors.department.message}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <label className="block text-sm font-medium text-[#0F1F1A]">Notas</label>
-        <input
-          {...register('notes')}
-          type="text"
-          autoComplete="off"
-          placeholder="Ej. dejar en conserjería"
-          className="h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]"
-        />
-      </div>
-
-      <div className="pt-4">
-        <Button
-          type="submit"
-          variant="filled"
-          disabled={isSubmitting}
-          className="w-full h-12 bg-[#0F1F1A] text-white font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isSubmitting ? 'Guardando...' : 'Continuar a Pago'}
-        </Button>
-      </div>
-    </form>
+    </div>
   );
 }
 
