@@ -33,7 +33,7 @@ interface ProductCardProps {
 }
 
 const CARD =
-  'w-full max-w-[360px] h-[420px] flex flex-col rounded-xl bg-white border border-[#E5E7EB] shadow-sm hover:shadow-md';
+  'w-full max-w-[320px] h-[420px] flex flex-col rounded-xl bg-white border border-[#E5E7EB] shadow-sm hover:shadow-md';
 
 export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   const priceCents =
