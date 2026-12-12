@@ -1,9 +1,9 @@
 import {
-  IsUUID,
-  IsInt,
-  Min,
   IsEmail,
+  IsInt,
   IsString,
+  IsUUID,
+  Min,
   IsOptional,
 } from 'class-validator';
 
