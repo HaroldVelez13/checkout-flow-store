@@ -1,19 +1,21 @@
 /**
- * Header - sticky top navigation bar (2 rows).
- * Row main: logo + WARA wordmark, centered desktop search with autocomplete,
- * Account/Heart/Cart icons with badge.
- * Row nav: category links (NUEVOS, ROPA, ACCESORIOS, HOGAR, OFERTAS).
- * No slide animation, only opacity transitions.
+ * Header - sticky top navigation bar (single source of truth for filters).
+ * Row main: logo + WARA wordmark, centered desktop search (writes ?search= to URL).
+ * Row nav: category links (NUEVOS, ROPA, ACCESORIOS, HOGAR, OFERTAS) writing ?cat= to URL.
+ * The product grid reads these URL params, so no filter state is duplicated.
  */
-import { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils';
-import { selectCartCount, addItem } from '@/features/cart/cartSlice';
-import { useProductList } from '@/features/product/hooks/useProductList';
-import { formatPrice } from '@/shared/lib/format-price';
+import { selectCartCount } from '@/features/cart/cartSlice';
 
-const CATEGORIES = ['NUEVOS', 'ROPA', 'ACCESORIOS', 'HOGAR', 'OFERTAS'];
+const CATEGORIES = [
+  { label: 'NUEVOS', cat: '' },
+  { label: 'ROPA', cat: 'ropa' },
+  { label: 'ACCESORIOS', cat: 'accesorios' },
+  { label: 'HOGAR', cat: 'hogar' },
+  { label: 'OFERTAS', cat: 'ofertas' },
+];
 
 const magnifierSvg = (
   <svg
@@ -30,43 +32,33 @@ const magnifierSvg = (
 );
 
 export function Header() {
-  const [query, setQuery] = useState('');
-  const [isOpen, setIsOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const cartCount = useSelector(selectCartCount);
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const { data: productsResult = { products: [] }, isLoading } = useProductList();
-  const products: any[] = productsResult.products;
+  const [searchParams] = useSearchParams();
+  const search = searchParams.get('search') ?? '';
+  const cat = searchParams.get('cat') ?? '';
+
+  const buildCategoryUrl = (catValue: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (catValue) {
+      params.set('cat', catValue);
+    } else {
+      params.delete('cat');
+    }
+    params.set('search', '');
+    params.set('page', '1');
+    return `?${params.toString()}`;
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setQuery(value);
-    setIsOpen(value.length >= 2);
+    const params = new URLSearchParams(searchParams);
+    params.set('search', e.target.value);
+    params.set('page', '1');
+    navigate(`?${params.toString()}`, { replace: true });
   };
-
-  const handleFocus = () => {
-    if (query.length >= 2) setIsOpen(true);
-  };
-
-  const handleBlur = () => {
-    setTimeout(() => setIsOpen(false), 150);
-  };
-
-  const filtered = products.filter((p) =>
-    p.name.toLowerCase().includes(query.toLowerCase()),
-  );
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-[#E5E7EB]">
-      {toastMessage && (
-        <div
-          className="fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-[#0F1F1A] text-white px-4 py-2 rounded-full text-sm shadow-lg animate-in fade-in slide-in-from-top-2 duration-200"
-          role="alert"
-        >
-          {toastMessage}
-        </div>
-      )}
       {/* Row main */}
       <div className="max-w-[1200px] mx-auto px-6 h-[64px] flex items-center justify-between gap-4">
         {/* Left: logo + WARA wordmark */}
@@ -81,78 +73,18 @@ export function Header() {
           </span>
         </Link>
 
-        {/* Center desktop: search */}
+        {/* Center desktop: search (single source; writes ?search= to URL) */}
         <div className="relative w-[400px] shrink-0">
           <input
             type="text"
             placeholder="Buscar productos, marcas, categorías"
-            value={query}
+            value={search}
             onChange={handleInputChange}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
             className={cn(
               'h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-10 pr-10 text-sm placeholder:text-[#9CA3AF] outline-none focus:ring-2 focus:ring-[#B8FF9F]',
             )}
           />
           {magnifierSvg}
-
-          {isOpen && query.length >= 2 && !isLoading && (
-            <div className="absolute z-50 mt-1 w-full max-h-[320px] overflow-y-auto border border-[#E5E7EB] bg-white rounded-xl shadow-lg">
-              {filtered.length === 0 ? (
-                <div className="px-4 py-2 text-sm text-[#6B7280]">
-                  No se encontraron productos
-                </div>
-              ) : (
-                <ul>
-                  {filtered.slice(0, 6).map((p) => (
-                    <li
-                      key={p.id}
-                      onClick={() => {
-                        const priceCents =
-                          typeof p.price === 'string' ? parseInt(p.price, 10) : p.price;
-                        dispatch(
-                          addItem({
-                            productId: p.id,
-                            name: p.name,
-                            priceCents,
-                            currency: p.currency,
-                            imageUrl: p.imageUrl,
-                            stock: p.stock,
-                            quantity: 1,
-                          }),
-                        );
-                        setToastMessage(`Agregado: ${p.name}`);
-                        setQuery('');
-                        setIsOpen(false);
-                        setTimeout(() => setToastMessage(null), 2000);
-                      }}
-                      className="flex items-center gap-3 p-2 hover:bg-[#F5F5F5] cursor-pointer"
-                    >
-                      <img
-                        src={p.imageUrl || '/logo-w-bag-512.png'}
-                        alt={p.name}
-                        className="w-10 h-10 rounded-lg object-cover bg-[#F5F5F5]"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = '/logo-w-bag-512.png';
-                        }}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className="text-sm font-medium text-[#0F1F1A] truncate"
-                          title={p.name}
-                        >
-                          {p.name}
-                        </p>
-                        <p className="text-xs text-[#6B7280]">
-                          {formatPrice(p.price)}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Right: Account, Heart, Cart with badge */}
@@ -184,17 +116,22 @@ export function Header() {
         </div>
       </div>
 
-      {/* Row nav */}
+      {/* Row nav: category links (active underline, writes ?cat= to URL) */}
       <nav className="max-w-[1200px] mx-auto px-6 h-[48px] flex items-center gap-6 border-t border-[#F5F5F5]">
-        {CATEGORIES.map((label) => {
-          const to = label === 'NUEVOS' ? '/' : label === 'ROPA' ? '/?cat=ropa' : label === 'ACCESORIOS' ? '/?cat=accesorios' : label === 'HOGAR' ? '/?cat=hogar' : '/ofertas';
+        {CATEGORIES.map((item) => {
+          const active = item.cat === '' ? cat === '' : cat === item.cat;
           return (
             <Link
-              key={label}
-              to={to}
-              className="uppercase tracking-[0.5px] font-medium text-[#374151] text-sm hover:text-black transition-colors opacity-100 transition-opacity"
+              key={item.label}
+              to={buildCategoryUrl(item.cat)}
+              className={cn(
+                'uppercase tracking-[0.5px] font-medium text-sm transition-colors',
+                active
+                  ? 'text-[#0F1F1A] underline underline-offset-4 decoration-[#0F1F1A]'
+                  : 'text-[#374151] hover:text-black',
+              )}
             >
-              {label}
+              {item.label}
             </Link>
           );
         })}

@@ -1,10 +1,11 @@
 /**
  * ProductPage - lean orchestrator for the product listing page.
- * Renders a centered grid of ProductCard components with pagination, search
- * and category filters. Data access via useProductList hook.
+ * Renders a centered grid of ProductCard components with pagination.
+ * Search (?)search=) and category (?cat=) filters live exclusively in Header
+ * and are read here from the URL; no filter state is duplicated.
  * Wrapped by Layout (sticky Header + Footer).
  */
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { addItem } from '@/features/cart/cartSlice';
@@ -17,12 +18,12 @@ import { ProductGridSkeleton } from './ProductGridSkeleton';
 export function ProductPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
-
   const [searchParams] = useSearchParams();
+
+  // Filters + page are single-sourced in the URL (Header writes search/cat).
+  const search = searchParams.get('search') ?? '';
   const cat = searchParams.get('cat') ?? '';
+  const page = Number(searchParams.get('page') || '1');
 
   const {
     data: result,
@@ -47,22 +48,11 @@ export function ProductPage() {
     [enriched],
   );
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
-    setPage(1);
-  };
-
   const handlePageChange = (p: number) => {
-    setPage(p);
+    const params = new URLSearchParams(searchParams);
+    params.set('page', String(p));
+    navigate(`?${params.toString()}`, { replace: true });
   };
-
-  const filteredProducts = cat
-    ? enriched.filter((p) =>
-        p.category.toLowerCase().includes(cat.toLowerCase()),
-      )
-    : enriched;
-  const displayProducts =
-    filteredProducts.length > 0 ? filteredProducts : enriched;
 
   if (import.meta.env?.DEV) {
     console.debug('[ProductPage] products:', products, 'count:', products.length);
@@ -111,43 +101,8 @@ export function ProductPage() {
   return (
     <div className="app w-full min-h-screen bg-[#F5F5F5]">
       <div className="w-full max-w-[1440px] mx-auto px-6 pt-6">
-        <div className="flex flex-col lg:flex-row gap-4 items-end mb-6">
-          <div className="relative w-full lg:w-[400px]">
-            <input
-              type="search"
-              placeholder="Buscar productos…"
-              value={search}
-              onChange={handleSearchChange}
-              className="w-full px-4 py-3 pl-10 pr-4 rounded-full bg-white border border-[#E5E7EB] text-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F] focus:border-transparent outline-none transition-all"
-            />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280] text-sm">
-              🔍
-            </span>
-          </div>
-          <div className="flex gap-2">
-            {['ropa', 'accesorios', 'hogar', 'ofertas'].map((c) => (
-              <button
-                key={c}
-                onClick={() => {
-                  setPage(1);
-                  const params = new URLSearchParams(searchParams);
-                  params.set('cat', c);
-                  navigate(`?${params.toString()}`);
-                }}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
-                  cat === c
-                    ? 'bg-[#0F1F1A] text-white'
-                    : 'bg-white text-[#0F1F1A] border border-[#E5E7EB] hover:bg-[#F5F5F5]'
-                }`}
-              >
-                {c.charAt(0).toUpperCase() + c.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <ProductGrid
-          products={displayProducts.map((product) => ({
+          products={enriched.map((product) => ({
             id: product.id,
             name: product.name,
             description: product.description,
