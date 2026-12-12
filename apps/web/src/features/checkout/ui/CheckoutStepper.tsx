@@ -1,46 +1,45 @@
 /**
  * CheckoutStepper - sticky 5-step progress indicator.
- * Props: currentStep (1-5), onStepChange callback for completed steps.
+ * Active state derived from location.pathname (not a prop).
  * Steps: Productos > Carrito > Entrega > Pago > Resumen.
  * Sticky below header (top-[112px]). Desktop row with circles + connectors;
  * mobile progress bar + "Paso X de 5 - <label>". No slide, only fade/opacity.
  */
 
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils';
 
 const STEPS = [
-  { label: 'Productos', route: '/' },
-  { label: 'Carrito', route: '/cart' },
-  { label: 'Entrega', route: '/delivery' },
-  { label: 'Pago', route: '/payment' },
-  { label: 'Resumen', route: '/summary' },
+  { label: 'Productos', path: '/' },
+  { label: 'Carrito', path: '/cart' },
+  { label: 'Entrega', path: '/delivery' },
+  { label: 'Pago', path: '/payment' },
+  { label: 'Resumen', path: '/summary' },
 ] as const;
 
 interface CheckoutStepperProps {
-  currentStep: number;
   onStepChange?: (step: number) => void;
 }
 
 const STEP_COUNT = STEPS.length;
 
-export function CheckoutStepper({
-  currentStep,
-  onStepChange,
-}: CheckoutStepperProps) {
+export function CheckoutStepper({ onStepChange }: CheckoutStepperProps = {}) {
+  const location = useLocation();
   const navigate = useNavigate();
-  const activeIndex = Math.min(Math.max(currentStep, 1), STEP_COUNT) - 1;
+
+  const activeIndex =
+    STEPS.findIndex((step) => location.pathname === step.path) ?? 0;
+  const resolvedIndex = activeIndex === -1 ? 0 : activeIndex;
 
   const handleStepClick = (index: number) => {
-    if (index < activeIndex) {
-      const route = STEPS[index].route;
-      navigate(route);
+    if (index < resolvedIndex) {
+      navigate(STEPS[index].path);
       onStepChange?.(index + 1);
     }
   };
 
-  const isCompleted = (index: number) => index < activeIndex;
-  const isActive = (index: number) => index === activeIndex;
+  const isCompleted = (index: number) => index < resolvedIndex;
+  const isActive = (index: number) => index === resolvedIndex;
 
   return (
     <div
@@ -72,10 +71,12 @@ export function CheckoutStepper({
                 />
               )}
               <div className="flex flex-col items-center">
-                <button
-                  type="button"
-                  onClick={() => handleStepClick(index)}
-                  disabled={index > activeIndex}
+                <Link
+                  to={step.path}
+                  onClick={(e) => {
+                    if (index < resolvedIndex) e.preventDefault();
+                    handleStepClick(index);
+                  }}
                   className={cn(
                     'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors',
                     completed
@@ -93,7 +94,7 @@ export function CheckoutStepper({
                   ) : (
                     String(index + 1)
                   )}
-                </button>
+                </Link>
                 <span
                   className={cn(
                     'mt-1 text-xs text-center leading-tight',
@@ -115,11 +116,11 @@ export function CheckoutStepper({
         <div className="w-full h-[4px] bg-[#E5E7EB] rounded-full overflow-hidden">
           <div
             className="h-full bg-[#0F1F1A] transition-all duration-300"
-            style={{ width: `${((activeIndex) / (STEP_COUNT - 1)) * 100}%` }}
+            style={{ width: `${((resolvedIndex) / (STEP_COUNT - 1)) * 100}%` }}
           />
         </div>
         <p className="text-sm font-medium text-[#0F1F1A]">
-          Paso {activeIndex + 1} de {STEP_COUNT} - {STEPS[activeIndex].label}
+          Paso {resolvedIndex + 1} de {STEP_COUNT} - {STEPS[resolvedIndex].label}
         </p>
       </div>
     </div>

@@ -21,10 +21,10 @@ import { setTransaction } from '@/slices/transactionSlice';
 import { createTransaction, payTransaction } from '@/features/checkout/infra/transaction.api';
 import type { RootState } from '@/store';
 
-function CheckoutPage({ currentStep, children }: { currentStep: number; children: React.ReactNode }) {
+function CheckoutPage({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <CheckoutStepper currentStep={currentStep} />
+      <CheckoutStepper />
       <main className="flex-1">{children}</main>
     </>
   );
@@ -53,7 +53,7 @@ export function AppRouter() {
           <Route
             path="/cart"
             element={
-              <CheckoutPage currentStep={2}>
+              <CheckoutPage>
                 <CartPage />
               </CheckoutPage>
             }
@@ -61,7 +61,7 @@ export function AppRouter() {
           <Route
             path="/delivery"
             element={
-              <CheckoutPage currentStep={3}>
+              <CheckoutPage>
                 <DeliveryForm onComplete={() => dispatch(setStep(4))} />
               </CheckoutPage>
             }
@@ -69,7 +69,7 @@ export function AppRouter() {
           <Route
             path="/payment"
             element={
-              <CheckoutPage currentStep={4}>
+              <CheckoutPage>
                 <CardForm
                   isLoading={false}
                   onSubmit={async () => {
@@ -112,7 +112,7 @@ export function AppRouter() {
           <Route
             path="/summary"
             element={
-              <CheckoutPage currentStep={5}>
+              <CheckoutPage>
                 <OrderSummary onContinue={handleProceedFromSummary} />
               </CheckoutPage>
             }
