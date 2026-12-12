@@ -1,4 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { AxiosResponse } from 'axios';
@@ -16,15 +19,20 @@ export interface WompiError {
   status?: number;
 }
 
+const MOCK_ACCEPTANCE_TOKEN = 'acceptance_token_mock_dev';
+const MOCK_PERMALINK = 'https://checkout.wompi.dev/p/mock-dev';
+
 @Injectable()
 export class WompiMerchantsService {
   private readonly baseUrl: string;
+  private readonly env: string;
+  private readonly logger = new Logger(WompiMerchantsService.name);
 
   constructor(
     private readonly configService: ConfigService,
     private readonly httpService: HttpService,
   ) {
-    const env = this.configService.get('WOMPI_ENV', 'sandbox');
+    this.env = this.configService.get('WOMPI_ENV', 'sandbox');
     const configured = this.configService.get('WOMPI_BASE_URL');
     // Use WOMPI_BASE_URL env var as primary; fall back to the real UAT sandbox URL
     // from PDF Test tools page 5: https://api-sandbox.co.uat.wompi.dev/v1
@@ -56,6 +64,21 @@ export class WompiMerchantsService {
         presigned_acceptance: data.presigned_acceptance,
       });
     } catch (error: unknown) {
+      // Real Wompi failed. In dev environments, fall back to mock token so
+      // checkout flow is unblocked while still trying real Wompi first.
+      const isDev =
+        this.env === 'sandbox' || this.env === 'test' || this.env === 'stagtest';
+      if (isDev) {
+        const msg =
+          error instanceof Error ? error.message : String(error ?? 'unknown');
+        this.logger.warn(
+          `Wompi acceptance-token failed, falling back to mock token: ${msg}`,
+        );
+        return ok({
+          acceptance_token: MOCK_ACCEPTANCE_TOKEN,
+          presigned_acceptance: MOCK_PERMALINK,
+        });
+      }
       return this.handleError(error);
     }
   }
