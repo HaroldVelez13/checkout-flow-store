@@ -4,7 +4,7 @@
  * Cada página de checkout va envuelta en Layout con el CheckoutStepper.
  */
 
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { Routes, Route, useNavigate, Navigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { ProductPage } from '@/features/product/ui/ProductPage';
 import { CartPage } from '@/features/cart/ui/CartPage';
@@ -50,6 +50,10 @@ export function AppRouter() {
       {screen === 'products' || screen === null ? (
         <Routes>
           <Route path="/" element={<ProductPage />} />
+          <Route
+            path="/ofertas"
+            element={<Navigate to="/?cat=ofertas" replace />}
+          />
           <Route
             path="/cart"
             element={

@@ -6,10 +6,10 @@
  * No slide animation, only opacity transitions.
  */
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/shared/lib/utils';
-import { selectCartCount } from '@/features/cart/cartSlice';
+import { selectCartCount, addItem } from '@/features/cart/cartSlice';
 import { useProductList } from '@/features/product/hooks/useProductList';
 import { formatPrice } from '@/shared/lib/format-price';
 
@@ -32,8 +32,10 @@ const magnifierSvg = (
 export function Header() {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const cartCount = useSelector(selectCartCount);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { data: products = [], isLoading } = useProductList();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,6 +58,14 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-[#E5E7EB]">
+      {toastMessage && (
+        <div
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-[#0F1F1A] text-white px-4 py-2 rounded-full text-sm shadow-lg animate-in fade-in slide-in-from-top-2 duration-200"
+          role="alert"
+        >
+          {toastMessage}
+        </div>
+      )}
       {/* Row main */}
       <div className="max-w-[1200px] mx-auto px-6 h-[64px] flex items-center justify-between gap-4">
         {/* Left: logo + WARA wordmark */}
@@ -96,7 +106,26 @@ export function Header() {
                   {filtered.slice(0, 6).map((p) => (
                     <li
                       key={p.id}
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-[#F5F5F5] cursor-pointer"
+                      onClick={() => {
+                        const priceCents =
+                          typeof p.price === 'string' ? parseInt(p.price, 10) : p.price;
+                        dispatch(
+                          addItem({
+                            productId: p.id,
+                            name: p.name,
+                            priceCents,
+                            currency: p.currency,
+                            imageUrl: p.imageUrl,
+                            stock: p.stock,
+                            quantity: 1,
+                          }),
+                        );
+                        setToastMessage(`Agregado: ${p.name}`);
+                        setQuery('');
+                        setIsOpen(false);
+                        setTimeout(() => setToastMessage(null), 2000);
+                      }}
+                      className="flex items-center gap-3 p-2 hover:bg-[#F5F5F5] cursor-pointer"
                     >
                       <img
                         src={p.imageUrl}

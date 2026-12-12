@@ -14,6 +14,7 @@ interface ProductGridProps {
     currency: string;
     stock: number;
     imageUrl: string;
+    category: string;
   }>;
   onAddToCart: (
     productId: string,

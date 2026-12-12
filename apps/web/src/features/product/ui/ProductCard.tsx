@@ -70,7 +70,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
           {product.stock > 0 ? 'EN STOCK' : 'AGOTADO'}
         </span>
       </div>
-      <div className="p-4 flex flex-col gap-2 flex-1 pb-6">
+      <div className="p-4 flex flex-col gap-2 flex-1 pb-8">
         <h3 className="text-sm font-medium text-[#0F1F1A] line-clamp-2" title={product.name}>
           {product.name}
         </h3>
@@ -81,7 +81,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
         <button
           type="button"
           onClick={handleAddToCart}
-          className="mt-4 mb-4 w-full h-12 rounded-full bg-[#0F1F1A] text-white font-semibold text-base hover:bg-black transition-colors"
+          className="mt-6 mb-6 w-full h-12 rounded-full bg-[#0F1F1A] text-white font-semibold text-base hover:bg-black transition-colors"
         >
           Agregar al carrito
         </button>

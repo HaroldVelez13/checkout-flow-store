@@ -6,7 +6,7 @@
  */
 import { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { addItem } from '@/features/cart/cartSlice';
 import { useProductList } from '@/features/product/hooks/useProductList';
 import { enrichProduct } from '@/features/product/domain/product';
@@ -27,6 +27,12 @@ export function ProductPage() {
     () => new Map(enriched.map((p) => [p.id, p])),
     [enriched],
   );
+
+  const [searchParams] = useSearchParams();
+  const cat = searchParams.get('cat');
+  const filteredProducts = cat
+    ? enriched.filter((p) => p.category === cat)
+    : enriched;
 
   if (import.meta.env?.DEV) {
     console.debug('[ProductPage] productsRaw:', productsRaw, 'count:', products.length);
@@ -79,7 +85,7 @@ export function ProductPage() {
           Nuevos en WARA
         </h1>
         <ProductGrid
-          products={enriched.map((product) => ({
+          products={filteredProducts.map((product) => ({
             id: product.id,
             name: product.name,
             description: product.description,
@@ -87,6 +93,7 @@ export function ProductPage() {
             currency: product.currency,
             stock: product.stock,
             imageUrl: product.imageUrl,
+            category: product.category,
           }))}
           onAddToCart={(productId, quantity) => {
             const product = productsById.get(productId);
