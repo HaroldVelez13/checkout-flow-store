@@ -5,19 +5,19 @@
  */
 
 import { useState, useCallback } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { setTransaction, clearTransaction } from '@/slices/transactionSlice';
-import { setStep } from '@/slices/checkoutSlice';
+import { setStep, setDeliveryData } from '@/slices/checkoutSlice';
 import { PaymentForm } from '@/features/checkout/components/PaymentForm';
 import { createTransaction, payTransaction } from '@/features/checkout/infra/transaction.api';
 import type { RootState } from '@/store';
-import { useSelector } from 'react-redux';
 
 export function PaymentPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cartItems = useSelector((state: RootState) => state.cart.items);
+  const deliveryData = useSelector((state: RootState) => state.checkout.deliveryData);
 
   const [cardNumber, setCardNumber] = useState('');
   const [cardHolder, setCardHolder] = useState('');
@@ -62,6 +62,23 @@ export function PaymentPage() {
     setCardHolder(e.target.value.toUpperCase());
     if (errors.cardHolder) setErrors((prev) => { const { cardHolder: _, ...rest } = prev; return rest; });
   }, []);
+
+  // Easter egg fill: populate test card data + delivery data if empty (DEV/localhost only)
+  const handleEasterEggFill = useCallback(() => {
+    if (!deliveryData) {
+      dispatch(
+        setDeliveryData({
+          customerName: 'Juan Pérez',
+          email: 'juan@prueba.co',
+          phoneNumber: '3001234567',
+          addressLine1: 'Calle 85 #12-34 Apto 201',
+          city: 'Bogotá',
+          department: 'Cundinamarca',
+          notes: '',
+        }),
+      );
+    }
+  }, [deliveryData, dispatch]);
 
   const handleSubmit = useCallback(async () => {
     if (!isFormValid) {
@@ -144,6 +161,7 @@ export function PaymentPage() {
       isLoading={isLoading}
       onSubmit={handleSubmit}
       isFormValid={isFormValid}
+      onEasterEggFill={handleEasterEggFill}
     />
   );
 }

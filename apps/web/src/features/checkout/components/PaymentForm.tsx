@@ -23,6 +23,7 @@ interface PaymentFormProps {
   isLoading: boolean;
   onSubmit: () => void;
   isFormValid: boolean;
+  onEasterEggFill?: () => void;
 }
 
 export function PaymentForm({
@@ -39,6 +40,7 @@ export function PaymentForm({
   isLoading,
   onSubmit,
   isFormValid,
+  onEasterEggFill,
 }: PaymentFormProps) {
   const cartItems = useSelector(selectCartItems);
 
@@ -50,7 +52,13 @@ export function PaymentForm({
   const computedTotal = subtotalCents + feeCents;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10">
+    <form
+      autoComplete="off"
+      noValidate
+      data-lpignore="true"
+      data-form-type="other"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10"
+    >
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8">
         {/* Left: CardForm */}
         <div className="order-1 lg:order-1">
@@ -68,6 +76,7 @@ export function PaymentForm({
             isLoading={isLoading}
             onSubmit={onSubmit}
             isFormValid={isFormValid}
+            onEasterEggFill={onEasterEggFill}
           />
         </div>
 
@@ -81,7 +90,7 @@ export function PaymentForm({
           />
         </div>
       </div>
-    </div>
+    </form>
   );
 }
 

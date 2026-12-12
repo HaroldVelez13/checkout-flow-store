@@ -17,7 +17,8 @@ import { CardPreview } from '@/features/checkout/components/CardPreview';
 
 const TEST_CARD = {
   cardNumber: '4242 4242 4242 4242',
-  expiry: '12/30',
+  expiryMonth: '12',
+  expiryYear: '30',
   cvv: '123',
   holder: 'JUAN PEREZ',
 } as const;
@@ -36,6 +37,7 @@ interface CardFormProps {
   isLoading?: boolean;
   onSubmit: () => void;
   isFormValid: boolean;
+  onEasterEggFill?: () => void;
 }
 
 export function CardForm({
@@ -52,6 +54,7 @@ export function CardForm({
   isLoading = false,
   onSubmit,
   isFormValid,
+  onEasterEggFill,
 }: CardFormProps) {
   const brand = detectCardBrand(cardNumber);
   const digits = onlyDigits(cardNumber);
@@ -70,7 +73,7 @@ export function CardForm({
     mastercard: 'bg-gradient-to-r from-[#EB001B] via-[#F79E1B] to-[#EB001B]',
   };
 
-  // Easter egg: 4 rapid clicks on info icon (< 2s)
+  // Easter egg: 4 rapid clicks on info icon (< 2s), DEV/localhost only
   const clickRef = useRef({ count: 0, timer: null as ReturnType<typeof setTimeout> | null });
   const isTestMode =
     import.meta.env.DEV ||
@@ -87,12 +90,34 @@ export function CardForm({
     if (clickRef.current.count >= 4) {
       clickRef.current.count = 0;
       if (clickRef.current.timer) clearTimeout(clickRef.current.timer);
-      // Fill test card data via events so parent hook picks it up
+
+      // Fill all card fields via DOM so React controlled inputs pick up values
       const cardInput = document.querySelector('input[name="cardNumber"]') as HTMLInputElement | null;
       if (cardInput) {
         cardInput.value = TEST_CARD.cardNumber;
         cardInput.dispatchEvent(new Event('input', { bubbles: true }));
       }
+
+      const expiryInput = document.querySelector('input[placeholder="MM"]') as HTMLInputElement | null;
+      if (expiryInput) {
+        expiryInput.value = TEST_CARD.expiryMonth;
+        expiryInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      const cvcInput = document.querySelector('input[placeholder="123"]') as HTMLInputElement | null;
+      if (cvcInput) {
+        cvcInput.value = TEST_CARD.cvv;
+        cvcInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      const holderInput = document.querySelector('input[placeholder="JUAN PEREZ"]') as HTMLInputElement | null;
+      if (holderInput) {
+        holderInput.value = TEST_CARD.holder;
+        holderInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      // Notify parent to fill delivery data if empty
+      onEasterEggFill?.();
     }
   };
 
@@ -134,7 +159,8 @@ export function CardForm({
               name="cardNumber"
               type="text"
               inputMode="numeric"
-              autoComplete="cc-number"
+              autoComplete="off"
+              data-form-type="other"
               value={cardNumber}
               onChange={onCardNumberChange}
               placeholder="4242 4242 4242 4242"
@@ -179,7 +205,8 @@ export function CardForm({
               <input
                 type="text"
                 inputMode="numeric"
-                autoComplete="cc-exp"
+                autoComplete="off"
+                data-form-type="other"
                 value={expMonth}
                 onChange={onExpiryChange}
                 placeholder="MM"
@@ -201,10 +228,10 @@ export function CardForm({
             <input
               type="text"
               inputMode="numeric"
-              autoComplete="cc-exp"
+              autoComplete="off"
+              data-form-type="other"
               value={expYear}
               onChange={(e) => {
-                // expYear handled via combined onExpiryChange in parent
                 onExpiryChange(e);
               }}
               placeholder="YY"
@@ -216,16 +243,13 @@ export function CardForm({
           <div className="space-y-2">
             <label className="text-xs font-semibold tracking-wide text-[#0F1F1A] block flex items-center gap-1">
               CVV
-              <Info
-                className="w-3 h-3 text-[#9CA3AF] cursor-help"
-                onClick={handleEasterEggClick}
-              />
             </label>
             <div className="relative group">
               <input
                 type="text"
                 inputMode="numeric"
-                autoComplete="cc-csc"
+                autoComplete="off"
+                data-form-type="other"
                 value={cvc}
                 onChange={onCvcChange}
                 placeholder="123"
@@ -255,7 +279,8 @@ export function CardForm({
           <div className="relative group">
             <input
               type="text"
-              autoComplete="cc-name"
+              autoComplete="off"
+              data-form-type="other"
               value={cardHolder}
               onChange={onHolderChange}
               placeholder="JUAN PEREZ"
@@ -305,6 +330,14 @@ export function CardForm({
           <Lock className="w-3 h-3 shrink-0" />
           <span>Pago seguro encriptado • 30 días devoluciones • Soporte WARA</span>
         </div>
+        <button
+          type="button"
+          onClick={handleEasterEggClick}
+          className="p-1 text-[#9CA3AF] hover:text-[#0F1F1A] transition-colors"
+          aria-label="Info de pago"
+        >
+          <Info className="w-3 h-3" />
+        </button>
         <div className="flex items-center gap-2">
           <span className="h-6 px-3 rounded-full bg-white border border-[#E5E7EB] shadow-sm text-[10px] font-semibold">
             VISA
