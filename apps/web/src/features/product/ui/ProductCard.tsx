@@ -11,7 +11,6 @@
  */
 
 import { formatPrice } from '@/shared/lib/format-price';
-import { cn } from '@/shared/lib/utils';
 
 interface ProductMediaProps {
   imageUrl: string;
