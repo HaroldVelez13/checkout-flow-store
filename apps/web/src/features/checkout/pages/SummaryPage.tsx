@@ -3,20 +3,41 @@
  * Lee los ítems del carrito y calcula subtotal + tarifa Wompi 1.5% + total.
  * La referencia se deriva del transactionId si no hay reference en Redux.
  * Icono moderno WARA limpio sin artefactos.
+ * Limpia el carrito y el estado de checkout tras la compra confirmada.
  */
 
-import { useSelector } from 'react-redux';
+import { useEffect, useRef } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Check, Lock } from 'lucide-react';
 import { formatPrice } from '@/shared/lib/format-price';
 import { selectCartItems } from '@/features/cart/cartSlice';
+import { clearCart } from '@/features/cart/cartSlice';
+import { resetCheckout } from '@/slices/checkoutSlice';
 import { Button } from '@/shared/ui/Button';
 import type { RootState } from '@/store';
 
 export function SummaryPage() {
   const navigate = useNavigate();
-  const items = useSelector(selectCartItems);
+  const dispatch = useDispatch();
+  const itemsFromStore = useSelector(selectCartItems);
   const transaction = useSelector((state: RootState) => state.transaction);
+
+  // Capture items before effect clears the cart so they still render.
+  const itemsRef = useRef(itemsFromStore);
+  useEffect(() => {
+    if (itemsFromStore.length > 0) {
+      itemsRef.current = itemsFromStore;
+    }
+  }, [itemsFromStore]);
+
+  // Clear cart and checkout state after purchase confirmation.
+  useEffect(() => {
+    dispatch(clearCart());
+    dispatch(resetCheckout());
+  }, [dispatch]);
+
+  const items = itemsRef.current;
 
   const subtotalCents = items.reduce(
     (sum, item) => sum + (item.priceCents || 0) * item.quantity,
@@ -30,6 +51,8 @@ export function SummaryPage() {
     `WARA-#${transaction.id?.slice(0, 8).toUpperCase() ?? ''}`;
 
   const handleContinue = () => {
+    dispatch(clearCart());
+    dispatch(resetCheckout());
     navigate('/');
   };
 

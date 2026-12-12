@@ -73,7 +73,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
               : 'absolute top-3 left-3 bg-[#F87171]/90 backdrop-blur-md text-white text-xs font-medium tracking-wide px-2.5 py-1 rounded-full'
           }
         >
-          {product.stock > 0 ? 'EN STOCK' : 'AGOTADO'}
+          {product.stock > 0 ? `EN STOCK ${product.stock}` : 'AGOTADO'}
         </span>
       </div>
       <div className="p-5 flex flex-col flex-1 gap-2">
@@ -95,10 +95,11 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="w-full h-11 rounded-full bg-[#0F1F1A] text-white text-sm font-medium flex items-center justify-center gap-2 px-4 hover:bg-black transition-colors"
+            disabled={product.stock <= 0}
+            className="w-full h-11 rounded-full bg-[#0F1F1A] text-white text-sm font-medium flex items-center justify-center gap-2 px-4 hover:bg-black transition-colors disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:cursor-not-allowed"
           >
             <ShoppingBag className="w-4 h-4" />
-            Agregar al carrito
+            {product.stock <= 0 ? 'Sin stock' : 'Agregar al carrito'}
           </button>
         </div>
       </div>
