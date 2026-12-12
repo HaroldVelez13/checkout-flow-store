@@ -104,11 +104,11 @@ export function Footer({ className }: FooterProps = {}) {
             <span>·</span>
             <span>Pagos seguros con Wompi</span>
           </div>
-          <div className="flex items-center gap-3">
-            <span title="VISA">【entity-VISA¦canonical_name=VISA】</span>
-            <span title="MasterCard">【entity-MasterCard¦canonical_name=MasterCard】</span>
-            <span title="PSE">PSE</span>
-            <span title="Nequi">【entity-Nequi¦canonical_name=Nequi】</span>
+          <div className="flex items-center gap-2">
+            <span title="VISA" className="px-2 py-1 rounded bg-white/10 border border-[#1F2F2A] text-xs text-[#E5E7EB]">VISA</span>
+            <span title="MasterCard" className="px-2 py-1 rounded bg-white/10 border border-[#1F2F2A] text-xs text-[#E5E7EB]">MASTERCARD</span>
+            <span title="PSE" className="px-2 py-1 rounded bg-white/10 border border-[#1F2F2A] text-xs text-[#E5E7EB]">PSE</span>
+            <span title="Nequi" className="px-2 py-1 rounded bg-white/10 border border-[#1F2F2A] text-xs text-[#E5E7EB]">NEQUI</span>
           </div>
         </div>
       </div>
