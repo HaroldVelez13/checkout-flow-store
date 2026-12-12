@@ -8,9 +8,12 @@ import {
   NotFoundException,
   Headers,
   Req,
+  Logger,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import type { Request } from 'express';
+
+const payLogger = new Logger('TransactionsController');
 import { CreateTransactionUseCase } from '../../application/create-transaction.use-case.js';
 import { ProcessWompiPaymentUseCase } from '../../application/process-payment.use-case.js';
 import { TRANSACTION_REPOSITORY, TransactionRepository } from '../../domain/ports.js';
@@ -40,6 +43,19 @@ export class TransactionsController {
     @Headers('idempotency-key') idempotencyKey?: string,
     @Req() req?: Request,
   ) {
+    const payload = JSON.stringify({
+      productId: dto.productId,
+      quantity: dto.quantity,
+      customerEmail: dto.customerEmail,
+      customerName: dto.customerName,
+      acceptanceToken: dto.acceptanceToken?.slice(0, 20),
+      cardToken: dto.cardToken ? dto.cardToken.slice(-4) : undefined,
+      idempotencyKey,
+      ip: req?.ip,
+    });
+    payLogger.log(
+      `POST /transactions payload (${payload.length} chars): ${payload.slice(0, 800)}`,
+    );
     const result = await this.createTransactionUseCase.execute({
       productId: dto.productId,
       quantity: dto.quantity,
@@ -77,10 +93,15 @@ export class TransactionsController {
   @ApiResponse({ status: 404, description: 'Transaction not found' })
   async processPayment(
     @Param('id') id: string,
+    @Body() dto: ProcessPaymentDto,
     @Headers('idempotency-key') idempotencyKey?: string,
   ) {
+    payLogger.log(
+      `POST /transactions/${id}/pay payload: cardToken=${dto.cardToken ? dto.cardToken.slice(-4) : 'none'}, installments=${dto.installments}`,
+    );
     const result = await this.processWompiPaymentUseCase.execute({
       transactionId: id,
+      cardToken: dto.cardToken,
       idempotencyKey: idempotencyKey ?? undefined,
     });
     if (result.isErr()) {

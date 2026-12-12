@@ -25,6 +25,7 @@ class DomainError extends Error {
 
 export interface ProcessPaymentInput {
   transactionId: string;
+  cardToken?: string;
   idempotencyKey?: string;
 }
 
@@ -41,15 +42,24 @@ export class ProcessWompiPaymentUseCase {
 
   async execute(input: ProcessPaymentInput): Promise<Result<Transaction, Error>> {
     const key = input.idempotencyKey ?? `idem-${crypto.randomUUID()}`;
-    return this.idempotency.withIdempotency(key, () => this.doProcess(input.transactionId));
+    return this.idempotency.withIdempotency(key, () =>
+      this.doProcess(input.transactionId, input.cardToken),
+    );
   }
 
-  private async doProcess(transactionId: string): Promise<Result<Transaction, Error>> {
+  private async doProcess(
+    transactionId: string,
+    cardToken?: string,
+  ): Promise<Result<Transaction, Error>> {
     const transaction = await this.loadAndValidateTransaction(transactionId);
     if (transaction.isErr()) return transaction as unknown as Result<Transaction, Error>;
     const customer = await this.resolveCustomer(transaction.value);
     if (customer.isErr()) return customer as unknown as Result<Transaction, Error>;
-    const chargeResult = await this.callWompiGateway(transaction.value, customer.value);
+    const chargeResult = await this.callWompiGateway(
+      transaction.value,
+      customer.value,
+      cardToken,
+    );
     if (chargeResult.isErr()) return chargeResult as unknown as Result<Transaction, Error>;
     return this.handleWompiResult(transaction.value, customer.value, chargeResult.value);
   }
@@ -75,11 +85,12 @@ export class ProcessWompiPaymentUseCase {
   private async callWompiGateway(
     transaction: Transaction,
     customer: { email: string; address: string },
+    cardToken?: string,
   ): Promise<Result<{ status: 'APPROVED' | 'DECLINED' | 'FAILED' }, Error>> {
     const chargeResult = await this.wompiGateway.charge({
       amountInCents: transaction.amountInCents,
       reference: transaction.reference,
-      cardToken: '',
+      cardToken: cardToken ?? '',
       acceptanceToken: transaction.acceptanceToken ?? '',
       customerEmail: customer.email,
     });
