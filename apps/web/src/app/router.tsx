@@ -14,7 +14,6 @@ import { OrderSummary } from '@/features/checkout/ui/OrderSummary';
 import { CardDeliveryModal } from '@/features/checkout/ui/CardDeliveryModal';
 import { BackdropSummary } from '@/features/checkout/ui/BackdropSummary';
 import { StatusPage } from '@/features/checkout/ui/StatusPage';
-import { Layout } from './Layout';
 import { CheckoutStepper } from '@/features/checkout/ui/CheckoutStepper';
 import { useCheckoutFlow } from '@/features/checkout/hooks/useCheckoutFlow';
 import { setStep, selectDeliveryData } from '@/slices/checkoutSlice';
@@ -24,10 +23,10 @@ import type { RootState } from '@/store';
 
 function CheckoutPage({ currentStep, children }: { currentStep: number; children: React.ReactNode }) {
   return (
-    <Layout>
+    <>
       <CheckoutStepper currentStep={currentStep} />
       <main className="flex-1">{children}</main>
-    </Layout>
+    </>
   );
 }
 
