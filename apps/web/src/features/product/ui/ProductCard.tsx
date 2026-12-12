@@ -27,6 +27,7 @@ interface ProductCardProps {
     currency: string;
     stock: number;
     imageUrl: string;
+    image?: string;
   };
   onAddToCart: (
     productId: string,
@@ -51,7 +52,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
     <article className={CARD}>
       <div className="relative w-full h-[264px] bg-[#F8F9F8] overflow-hidden rounded-t-xl">
         <img
-          src={product.imageUrl || '/logo-w-bag-512.png'}
+          src={product.imageUrl || product.image || '/logo-w-bag-512.png'}
           alt={product.name}
           title={product.name}
           loading="lazy"
