@@ -164,7 +164,7 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-12">
       {/* Izquierda: formulario */}
-      <div className="order-2 lg:order-1 bg-[#FAFAFA] rounded-2xl border border-[#E5E7EB] p-6 sm:p-8">
+      <div className="order-2 lg:order-1 bg-[#FAFAFA] rounded-2xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
         <h2 className="text-lg font-semibold text-[#0F1F1A] flex items-center gap-2 mb-3">
           <Lock className="w-4 h-4" />
           Información de pago
@@ -205,11 +205,16 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
                 )}
               />
               {cardType !== 'unknown' && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#F5F5F5] border border-[#E5E7EB]">
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#E5E7EB]">
                   <span className="text-[10px] font-medium text-[#0F1F1A] uppercase">
                     {brandLabel}
                   </span>
                 </div>
+              )}
+              {isCardValid && cardType !== 'unknown' && (
+                <span className="absolute right-12 top-1/2 -translate-y-1/2 text-[10px] text-green-600">
+                  ✓
+                </span>
               )}
               {errors.cardNumber && (
                 <p className="absolute right-3 bottom-1 text-[10px] text-red-500">
