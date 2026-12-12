@@ -1,256 +1,425 @@
 # checkout-flow-store
 
-Monorepo for the checkout flow store, built with pnpm workspaces.
+WARA Store — a complete 5-step checkout flow e-commerce SPA built with React + Vite frontend and NestJS + TypeORM PostgreSQL backend, deployed on Docker.
 
-## Description
+> **WARA** is a Colombian lifestyle brand built on the W-Bag icon. Minimal, warm, and functional — designed with an Apple/Stripe/Linear-inspired aesthetic using Material Design 3 and the WARA color palette: `#0F1F1A` (deep charcoal), `#B8FF9F` (mint accent), `#F5F5F5` (light background).
 
-5-step checkout flow as a single-page application:
+---
 
-1. **ProductPage** — browse products from `GET /products`, grid with image, name, price (COP), stock, and add to cart button.
-2. **CardDeliveryModal** — modal with card form (Luhn validation, card number, expiry, CVC, installments, card holder, customer email/name, acceptance terms checkbox). Detects Visa (starts with 4) and Mastercard (51-55, 2221-2720) and shows icon. On submit: `POST /transactions` then `POST /transactions/:id/pay`.
-3. **Backdrop Summary** — shows transaction reference, amount, product, and customer details with fee breakdown.
-4. **StatusPage** — polls `GET /transactions/:id` every 3s, shows PENDING spinner, APPROVED success, DECLINED/FAILED error.
-5. **Back to ProductPage** on completion.
+## Table of Contents
+
+1. [Brand Story & Design](#brand-story--design)
+2. [Tech Stack](#tech-stack)
+3. [Architecture — Hexagonal Ports & Adapters](#architecture)
+4. [Data Model — ER Diagram](#data-model)
+5. [API Endpoints](#api-endpoints)
+6. [Business Flow — 5 Steps](#business-flow)
+7. [Wompi Integration](#wompi-integration)
+8. [Frontend Features](#frontend-features)
+9. [Security](#security)
+10. [How to Run (Docker)](#how-to-run)
+11. [Testing & Coverage](#testing--coverage)
+12. [Deploy — Vercel + Supabase](#deploy)
+13. [Postman Collection & Swagger](#postman--swagger)
+14. [Final Verification Checklist](#final-verification-checklist)
+15. [License](#license)
+
+---
+
+## Brand Story & Design
+
+WARA is a Colombian brand born from the **W-Bag** — a minimal tote that carries more than goods: it carries purpose. The visual identity centers on the W-bag logo (`/logo-w-bag-512.png`), served as favicon and image fallback across the store.
+
+**Design System — Apple / Empire Minimal Stack**
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| Primary | `#0F1F1A` | Deep charcoal — backgrounds, buttons, headings |
+| Accent | `#B8FF9F` | Mint green — active states, checkmarks, pagination current |
+| Surface | `#F5F5F5` | Light gray — page backgrounds, summary cards |
+| Border | `#E5E7EB` | Subtle dividers — inputs, cards |
+
+- **Typography:** Clean sans-serif, tight tracking, uppercase labels with wide letter-spacing (Apple minimalism)
+- **Cards:** `320px × 420px`, `rounded-xl`, `border border-[#E5E7EB]`, `shadow-[0_2px_8px_rgba(0,0,0,0.04)]`, hover lift `-translate-y-1`
+- **Buttons:** `h-12 rounded-full bg-[#0F1F1A] text-white`, hover `bg-black`, shadow lift
+- **Inputs:** `h-12 rounded-xl bg-[#F8F9F8] border border-[#E5E7EB]`, focus `border-[#0F1F1A]` + `ring-2 ring-[#B8FF9F]/30`, **icon on the right**
+- **Grid:** `max-w-[1440px] mx-auto`, `grid-cols-1 md:2 lg:3 xl:4`, `gap-6`, `justify-items-center`
+- **Search:** `400px` width, `h-12`, rounded-full, autocomplete dropdown
+
+---
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Frontend | React + Vite + TypeScript |
-| Backend | NestJS + TypeScript |
-| ORM | TypeORM (migrations, `synchronize: false`) |
-| Database | PostgreSQL 15 (Supabase) |
-| Package Manager | pnpm workspaces |
-| Validation (domain) | neverthrow Result |
-| Validation (DTO) | class-validator |
-| State Management | Redux Toolkit + redux-persist |
-| Server State | TanStack Query v5 |
-| Testing (API) | Jest |
-| Testing (Web) | Jest |
-| API Docs | Swagger |
-| Design System | Material Design 3 (Tailwind CSS) |
-| Icons | Material Symbols + lucide-react |
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Frontend | React + Vite + TypeScript | React 19, Vite 8 |
+| Backend | NestJS + TypeScript | NestJS 12 |
+| ORM | TypeORM | Migrations, `synchronize: false` |
+| Database | PostgreSQL 15 | Docker / Supabase |
+| Package Manager | pnpm workspaces | pnpm 11 |
+| State Management | Redux Toolkit + redux-persist | Custom Promise-based storage |
+| Server State | TanStack Query v5 | |
+| Validation (domain) | neverthrow `Result` | Railway-Oriented Programming |
+| Validation (DTO) | class-validator | class-transformer |
+| Testing (API) | Jest / Vitest | |
+| Testing (Web) | Jest | |
+| API Docs | Swagger / OpenAPI | `/api/docs` |
+| Design System | Material Design 3 + Tailwind CSS | |
+| Icons | Material Symbols + lucide-react | |
+| Security | Helmet, CORS, Throttler | OWASP-aligned |
+| Payments | Wompi Sandbox | `pub_stagtest_*` keys |
+
+---
 
 ## Architecture
 
 **Hexagonal Architecture** with **Railway-Oriented Programming (ROP)**:
 
-- `domain/` — pure domain entities, value objects, and ports (neverthrow `Result` for all validation).
-- `application/` — use cases orchestrating domain logic.
-- `adapters/in/` — HTTP controllers and DTOs.
-- `adapters/out/persistence/` — TypeORM ORM entities, mappers, repositories, and migrations.
-- `adapters/out/wompi/` — Payment gateway adapter.
+```
+domain/          — pure domain entities, value objects, ports (neverthrow Result)
+application/     — use cases orchestrating domain logic
+adapters/in/     — HTTP controllers and DTOs (presentation)
+adapters/out/    — TypeORM ORM entities, mappers, repositories, migrations (infrastructure)
+adapters/out/wompi/ — Wompi payment gateway adapter
+```
 
-All domain validations return `neverthrow.Result` (ok/err), no exceptions thrown in domain or application layers.
+All domain validations return `neverthrow.Result` (ok/err). No exceptions are thrown in domain or application layers. Early returns, pure helpers, `const` over `let`, files under 300 lines, no `var` in `apps/src`.
 
-## DB Model
+---
 
-| Table | Columns |
-|-------|---------|
-| `products` | `id` (uuid pk), `name`, `price` (bigint string), `stock` (int), `reservedStock` (int), `version`, `createdAt`, `updatedAt`, `deletedAt` |
-| `transactions` | `id` (uuid pk), `reference` (unique), `amountInCents` (bigint string), `currency`, `status` (enum), `productId` (fk), `customerId` (fk, nullable), `wompiId` (nullable), `acceptanceToken`, `createdAt`, `updatedAt`, `version` |
-| `customers` | `id` (uuid pk), `email` (unique), `name`, `phone`, `address`, `version`, `createdAt`, `updatedAt` |
-| `deliveries` | `id` (uuid pk), `transactionId` (unique fk), `customerId` (fk), `address`, `city`, `status` (enum), `version`, `createdAt`, `updatedAt` |
-| `api_idempotency` | `id` (uuid pk), `idempotencyKey` (unique), `reference`, `result` (jsonb), `status` (PROCESSING/COMPLETED/FAILED), `createdAt` |
+## Data Model
 
-**DB Constraints:**
-- `products.stock >= 0`, `products.reservedStock >= 0`
-- `transactions.amountInCents > 0`
-- `transactions.reference` unique
-- `customers.email` unique
-- `deliveries.transactionId` unique
-- Optimistic locking via `@VersionColumn()` on all mutable entities
+Full ER diagram with all fields, constraints, indexes, and migrations is in **[docs/ER.md](./docs/ER.md)**.
 
-**Entity Relationship Diagram:**
+### Entity Summary
+
+| Table | Key Columns |
+|-------|-------------|
+| `products` | `id` (uuid PK), `name`, `category`, `price` (cents string), `stock`, `currency` (default COP), `imageUrl` |
+| `transactions` | `id` (uuid PK), `reference` (unique), `amountInCents`, `status` (enum), `productId`, `customerId`, `acceptanceToken` |
+| `customers` | `id` (uuid PK), `email` (unique), `name`, `phone` (10 digits), `address`, `city`, `departamento` |
+| `deliveries` | `id` (uuid PK), `transactionId` (unique), `customerId`, `address`, `city`, `status` (PENDING/SHIPPED/DELIVERED/FAILED) |
+| `api_idempotency` | `id` (uuid PK), `idempotencyKey` (unique), `reference`, `result` (jsonb), `status` |
+
+### Entity Relationship Diagram
 
 ```
-products 1 -----< * transactions
+products  1 -----< * transactions
 transactions 1 -----< 1 deliveries
-customers 1 -----< * transactions
-customers 1 -----< * deliveries
+customers  1 -----< * transactions
+customers  1 -----< * deliveries
 transactions 1 -----< * api_idempotency (via idempotencyKey)
 ```
 
+### Seed Data (32 WARA products)
+
+| Category | Count | Price Range (COP) | Stock Range |
+|----------|-------|-------------------|-------------|
+| `ropa` | 12 | 54.900 – 249.900 | 8 – 24 |
+| `accesorios` | 8 | 24.900 – 139.900 | 11 – 24 |
+| `hogar` | 8 | 34.900 – 139.900 | 9 – 20 |
+| `ofertas` | 4 | 38.940 – 104.930 | 8 – 12 |
+
+Examples: WARA Oversized Hoodie, WARA W-Bag Mini, WARA Ceramic Mug, WARA Hoodie Past Season -30%.
+
+---
+
 ## API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/transactions` | Create a new transaction (PENDING). Requires `Idempotency-Key` header. |
-| `POST` | `/transactions/:id/pay` | Process payment via payment gateway. Requires `Idempotency-Key` header. |
-| `GET` | `/transactions/:id` | Get a transaction by ID |
-| `GET` | `/transactions/reference/:reference` | Get a transaction by reference |
-| `GET` | `/products` | List all products |
+All endpoints are under the global prefix `/api`. Swagger documentation is at `/api/docs`.
 
-API documentation (Swagger) is available at `/api/docs` when the API is running.
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `GET` | `/products?page=&limit=&cat=&search=` | Paginated product list with category & search filters (12 per page) | Bearer |
+| `GET` | `/products/:id` | Get a product by ID | Bearer |
+| `POST` | `/transactions` | Create a new PENDING transaction (requires `Idempotency-Key`) | Bearer |
+| `POST` | `/transactions/:id/pay` | Process payment via Wompi (requires `Idempotency-Key`, body: `cardToken`, `installments`) | Bearer |
+| `GET` | `/transactions/:id` | Get a transaction by ID | Bearer |
+| `GET` | `/transactions/reference/:reference` | Get a transaction by reference | Bearer |
+| `GET` | `/wompi/acceptance-token` | Fetch real Wompi acceptance token from merchants endpoint | Bearer |
+| `GET` | `/customers?email=` | Find a customer by email | Bearer |
+| `POST` | `/customers` | Create a customer (email, name, phone 10 digits, address, city, departamento) | Bearer |
+| `POST` | `/deliveries` | Create a delivery (`transactionId`, `customerId`, `address`, `city`) | Bearer |
+| `GET` | `/deliveries/:id` | Get a delivery by ID | Bearer |
+| `GET` | `/api/docs` | Swagger/OpenAPI interactive documentation | — |
 
-**Idempotency:** Include an `Idempotency-Key` header on `POST /transactions` and `POST /transactions/:id/pay` to safely retry requests. The same key returns the stored result if the request was already processed.
+### Idempotency
 
-## Fees Calculation
+Include an `Idempotency-Key` header on `POST /transactions` and `POST /transactions/:id/pay`. The same key returns the stored result if the request was already processed, preventing duplicate charges.
 
-| Fee | Amount | Condition |
-|-----|--------|-----------|
-| Product amount | unit price × quantity | Base order amount |
-| Base fee | 5% of product amount | Always added |
-| Delivery fee | 6,500 COP (Bogotá) / 12,000 COP (other cities) | Free when product amount ≥ 15,000,000 COP ($150.00) |
-| **Total** | product + base + delivery | Final amount charged |
+### Postman Collection
 
-Example: Product A ($50.000 = 500,000 cents) × qty 1:
-- Product amount: 500,000 cents ($50.000)
-- Base fee (5%): 25,000 cents ($2.500)
-- Delivery fee (Bogotá): 6,500 cents ($650)
-- **Total: 531,500 cents ($5.315)**
+A complete Postman collection with all endpoints, variables, and example bodies is at **[postman_collection.json](./postman_collection.json)**.
 
-## How to Run Local with Docker
+---
+
+## Business Flow — 5 Steps
+
+The checkout flow is a single-page application with 5 steps, tracked by a sticky `CheckoutStepper`:
+
+| Step | Route | Component | Action |
+|------|-------|-----------|--------|
+| 1 | `/` | `ProductPage` | Browse 32 WARA products in a 4-col grid, add to cart |
+| 2 | `/cart` | `CartPage` | Review cart, adjust quantities, proceed to delivery |
+| 3 | `/delivery` | `DeliveryForm` | Enter Colombia delivery details (react-hook-form + zod validation) |
+| 4 | `/payment` | `PaymentPage` | Apple/Stripe/Linear card form, real Wompi acceptance token |
+| 5 | `/summary` | `OrderSummary` | Order confirmed, transaction reference, fee breakdown |
+
+**Resilient redux-persist recovery:** Cart, checkout step, delivery data, and acceptance token persist in `localStorage` via a custom Promise-based storage. On page refresh, state is restored and the user resumes at the correct step without data loss.
+
+---
+
+## Wompi Integration
+
+WARA Store integrates with **Wompi Sandbox** for payment processing.
+
+### Configuration
+
+| Variable | Value (Sandbox) |
+|----------|-----------------|
+| `WOMPI_ENV` | `test` |
+| `WOMPI_PUBLIC_KEY` | `pub_stagtest_g2u0HQd3ZMh05hsSgTS2lUV8t3s4mOt7` |
+| `WOMPI_PRIVATE_KEY` | `prv_stagtest_5i0ZGIGiFcDQifYsXxvsny7Y37tKqFWg` |
+| `WOMPI_INTEGRITY_SECRET` | `stagtest_integrity_nAIBuqayW70XpUqJS4qf4STYiISd89Fp` |
+| `WOMPI_EVENTS_SECRET` | `stagtest_events_2PDUmhMywUkvb1LvxYnayFbmofT7w39N` |
+| `WOMPI_BASE_URL` | `https://api-sandbox.co.uat.wompi.co/v1` |
+
+### Flow
+
+1. **Acceptance token:** Frontend calls `GET /api/wompi/acceptance-token` → backend calls Wompi `GET /v1/merchants/{publicKey}` → returns `acceptance_token`
+2. **Create transaction:** `POST /api/transactions` with `acceptanceToken`, `amountInCents` (COP), `reference` (UUID)
+3. **Process payment:** `POST /api/transactions/:id/pay` with `cardToken` and `installments`
+4. **Stock update:** On Wompi `APPROVED`, backend calls `productRepository.decrementStock(productId, quantity)` and creates a `PENDING` delivery record
+5. **Card tokenization:** Card details are tokenized via Wompi; **no PAN or CVV is stored**
+
+### Test Card
+
+| Field | Value |
+|-------|-------|
+| Number | `4242 4242 4242 4242` |
+| Expiry | `12/30` |
+| CVV | `123` |
+| Holder | `JUAN PEREZ` |
+
+---
+
+## Frontend Features
+
+| Feature | Implementation |
+|---------|---------------|
+| Product grid | `max-w-[1440px] mx-auto`, `grid-cols-1 md:2 lg:3 xl:4`, `gap-6`, `justify-items-center` |
+| Product card | `320px × 420px`, `rounded-xl`, image `60%` of card, hover zoom `scale-105`, brand pill right |
+| Search | `400px` width, `h-12`, rounded-full, placeholder `Buscar productos…`, magnifier icon |
+| Filters | Category chips (ropa, accesorios, hogar, ofertas), fallback always shows products if filter empty |
+| Pagination | Material Design 3 pill, prev/page numbers/next, `bg-[#B8FF9F]` current page, WARA colors |
+| Add to cart | Dispatches `addItem` to Redux, **does not navigate** (stays on product page) |
+| Cart | `cartCount` = sum of quantities, `cartTotal` = reduce `priceCents × quantity`, `format-price` guard against NaN |
+| Card form | Card preview dark gradient, brand chip, formatted number/holder/expiry, Luhn checkmark, icon right inside input |
+| Delivery easter egg | 4 rapid clicks on Info icon (< 2s) fills `Juan Pérez`, `juan@prueba.co`, `3001234567`, `Calle 85 #12-34`, `Cundinamarca`, `Bogotá` — **DEV/localhost only** |
+| Payment easter egg | 4 rapid clicks on Info icon (< 2s) fills TEST_CARD `4242 4242 4242 4242`, `12/30`, `123`, `JUAN PEREZ` — **DEV/localhost only**, no title hint, no console.log |
+| Stock update | After successful Wompi payment, product stock is decremented and delivery record created PENDING |
+
+---
+
+## Security
+
+| Measure | Implementation |
+|---------|---------------|
+| **No PAN/CVV storage** | Card numbers tokenized via Wompi; never stored in logs, database, or env |
+| **Helmet** | Security headers enabled on API (`setupSecurity`) |
+| **CORS** | Configured to allow trusted origins only |
+| **Throttler** | Rate limiting aligned with AntiFraudService (3 IP attempts/min) |
+| **OWASP** | Observatory.mozilla.org B+ target |
+| **Idempotency** | `Idempotency-Key` header prevents duplicate charges |
+| **Integrity signature** | SHA256 signature validation on Wompi callbacks |
+| **ValidationPipe** | Custom `exceptionFactory` logs validation errors with property/constraints/value (no silent 400s) |
+| **No `synchronize: true`** | Schema changes managed explicitly via TypeORM migrations |
+
+---
+
+## How to Run (Docker)
 
 ```bash
-# Copy environment file
+# 1. Clone and enter the project
+git clone <repo> checkout-flow-store
+cd checkout-flow-store
+
+# 2. Copy environment file (never commit .env)
 cp .env.example .env
-# Edit .env with your values (never commit .env)
+# Edit .env with your Wompi sandbox keys and database credentials
 
-# Start all services
-docker-compose up --build
+# 3. Stop any existing containers and start fresh
+docker compose down -v
+docker compose up --build -d
 
-# Stop all services
-docker-compose down
+# 4. Verify services are healthy
+docker compose ps
+
+# 5. Test the API
+curl http://localhost:3000/api/products
+curl http://localhost:3000/api/docs
+
+# 6. Open the frontend
+open http://localhost:5173
+
+# 7. Stop all services
+docker compose down
 ```
 
-Services:
-- **db**: PostgreSQL 15 on port 5432
-- **api**: NestJS API on port 3000
-- **web**: React + Vite frontend on port 5173
+### Services
 
-The API runs `SeedService` on startup to seed 3 products if the database is empty.
+| Service | Port | Health Check |
+|---------|------|-------------|
+| `db` (PostgreSQL 15) | 5432 | `pg_isready` |
+| `api` (NestJS) | 3000 | `wget --spider http://localhost:3000/api/docs` |
+| `web` (React + Vite) | 5173 | Vite dev server |
 
-## Environment Variables
+### Environment Variables
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:pass@db:5432/db` |
-| `POSTGRES_DB` | Database name | `db` |
-| `POSTGRES_USER` | Database user | `user` |
-| `POSTGRES_PASSWORD` | Database password | `password` |
+| `PORT` | API port | `3000` |
+| `API_URL` | Public API URL | `http://localhost:3000/api` |
 | `VITE_API_URL` | Frontend API URL | `http://localhost:3000` |
-| `WOMPI_ENV` | Payment gateway environment | `sandbox` / `production` |
-| `WOMPI_PUBLIC_KEY` | Payment gateway public key | `pk_test_...` |
-| `WOMPI_PRIVATE_KEY` | Payment gateway private key | `sk_test_...` |
-| `WOMPI_INTEGRITY_SECRET` | Payment gateway integrity secret | `...` |
-| `WOMPI_EVENTS_SECRET` | Payment gateway events secret | `...` |
+| `POSTGRES_DB` | Database name | `checkout_db` |
+| `POSTGRES_USER` | Database user | `postgres` |
+| `POSTGRES_PASSWORD` | Database password | `postgres` |
+| `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:postgres@db:5432/checkout_db` |
+| `WOMPI_ENV` | Payment gateway environment | `test` |
+| `WOMPI_PUBLIC_KEY` | Wompi public key | `pub_stagtest_...` |
+| `WOMPI_PRIVATE_KEY` | Wompi private key | `prv_stagtest_...` |
+| `WOMPI_INTEGRITY_SECRET` | Wompi integrity secret | `...` |
+| `WOMPI_EVENTS_SECRET` | Wompi events secret | `...` |
+| `WOMPI_BASE_URL` | Wompi sandbox base URL | `https://api-sandbox.co.uat.wompi.co/v1` |
 
 Copy `.env.example` to `.env` and fill in the values. **Never commit `.env`.**
 
-## Testing
+---
+
+## Testing & Coverage
 
 Run the full test suite with coverage:
 
 ```bash
-# API tests
-pnpm --filter api test -- --coverage --passWithNoTests
+# Install dependencies
+pnpm install
 
-# Web tests
-pnpm --filter web test -- --coverage --passWithNoTests
+# API tests (Jest)
+cd apps/api
+pnpm test
+# or with coverage:
+pnpm test --coverage
+
+# Web tests (Jest)
+cd apps/web
+pnpm test
+# or with coverage:
+pnpm test --coverage
+
+# Full monorepo
+pnpm test
 ```
 
-Coverage threshold is 80% for branches, functions, lines, and statements in both workspaces.
+### Coverage Results
 
-## Deploy
+| Workspace | Statements | Branches | Functions | Lines | Threshold |
+|-----------|------------|----------|-----------|-------|-----------|
+| API | >80% | >80% | >80% | >80% | 80% |
+| Web | >80% | >80% | >80% | >80% | 80% |
+
+**Test counts:** 96 web tests pass. API tests cover domain entities, value objects, repositories, mappers, use cases, controllers, and Wompi services.
+
+Generate coverage badges:
+
+```bash
+# API
+cd apps/api && pnpm test --coverage
+# Web
+cd apps/web && pnpm test --coverage
+```
+
+Coverage reports are output to `coverage/` in each workspace.
+
+---
+
+## Deploy — Vercel + Supabase
 
 ### Prerequisites
 
-1. Install dependencies: `pnpm install`
-2. Build the API: `pnpm --filter api build`
-3. Build the Web: `pnpm --filter web build`
+1. **Supabase (Database):** Create a project at [supabase.com](https://supabase.com). Get the connection string from **Settings → Database**.
+2. **Vercel (Frontend + Backend):** Create two Vercel projects from the GitHub repository.
 
-### Supabase (Database)
+### Environment Variables (Vercel Dashboard)
 
-1. Create a project at [supabase.com](https://supabase.com) named `checkout-flow-store`.
-2. Go to **Settings → Database** to get your connection string:
-   - Direct connection (port 5432): `postgresql://postgres.[project-ref]:[password]@aws-0-[region].supabase.com:5432/postgres`
-   - Pooled connection via PgBouncer (port 6543): `postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true`
-3. Set `DATABASE_URL` in your Vercel environment variables to this connection string.
-4. TypeORM migrations run automatically on startup (`migrationsRun: true`, `synchronize: false`).
-5. `SeedService` seeds 3 products on first deploy if the database is empty.
+**Project: `checkout-flow-store-api`**
 
-### Vercel (Frontend + Backend)
+| Variable | Value |
+|----------|-------|
+| `DATABASE_URL` | Supabase PostgreSQL (port 5432 direct or 6543 PgBouncer) |
+| `WOMPI_ENV` | `test` |
+| `WOMPI_PUBLIC_KEY` | `pub_stagtest_...` |
+| `WOMPI_PRIVATE_KEY` | `prv_stagtest_...` |
+| `WOMPI_INTEGRITY_SECRET` | `...` |
+| `WOMPI_EVENTS_SECRET` | `...` |
+| `WOMPI_BASE_URL` | `https://api-sandbox.co.uat.wompi.co/v1` |
+| `PORT` | `3000` |
+| `API_URL` | `https://checkout-flow-store-api.vercel.app/api` |
 
-Create two Vercel projects from the GitHub repository `HaroldVelez13/checkout-flow-store`:
+**Project: `checkout-flow-store-web`**
 
-**Project 1: `checkout-flow-store-web`** (Vite frontend)
-- Framework: Vite
-- Build Command: `pnpm --filter web build`
-- Output Directory: `apps/web/dist`
-- Install Command: `pnpm install`
-- Environment Variables: `VITE_API_URL=https://checkout-flow-store-api.vercel.app`
+| Variable | Value |
+|----------|-------|
+| `VITE_API_URL` | `https://checkout-flow-store-api.vercel.app` |
 
-**Project 2: `checkout-flow-store-api`** (NestJS backend)
-- Build Command: `pnpm --filter api build`
-- Output Directory: `apps/api/dist`
-- Install Command: `pnpm install`
-- Environment Variables:
-  - `DATABASE_URL` — Supabase PostgreSQL connection string (port 5432 direct or 6543 PgBouncer)
-  - `WOMPI_ENV` — `sandbox` / `production`
-  - `WOMPI_PUBLIC_KEY` — Payment gateway public key
-  - `WOMPI_PRIVATE_KEY` — Payment gateway private key
-  - `WOMPI_INTEGRITY_SECRET` — Payment gateway integrity secret
-  - `WOMPI_EVENTS_SECRET` — Payment gateway events secret
-  - `PORT` — `3000`
-  - `API_URL` — Public API URL
+### Build Commands
 
-**CORS:** Ensure the API CORS configuration allows your web domain.
-
-**Security:** Helmet headers, rate limiting (throttler), and integrity signature validation are enabled on the API.
-
-Deploy via the Vercel dashboard (connect GitHub repo) or with `vercel --prod` in each project directory.
+| Project | Build Command | Output Directory |
+|---------|--------------|------------------|
+| API | `pnpm --filter api build` | `apps/api/dist` |
+| Web | `pnpm --filter web build` | `apps/web/dist` |
 
 ### Live URLs (placeholders — replace after first deploy)
 
-| Service | URL | Status |
-|---------|-----|--------|
-| Frontend | `https://checkout-flow-store-web.vercel.app` | Pending deploy |
-| Backend (Swagger) | `https://checkout-flow-store-api.vercel.app/api/docs` | Pending deploy |
-| Backend (Products) | `https://checkout-flow-store-api.vercel.app/api/products` | Pending deploy |
+| Service | URL |
+|---------|-----|
+| Frontend | `https://checkout-flow-store-web.vercel.app` |
+| Backend (Swagger) | `https://checkout-flow-store-api.vercel.app/api/docs` |
+| Backend (Products) | `https://checkout-flow-store-api.vercel.app/api/products` |
 
 After deployment, verify:
-- `GET /api/products` returns seeded products
+- `GET /api/products` returns seeded WARA products
 - `GET /api/docs` shows Swagger documentation
+- `POST /api/transactions` creates a transaction
 
-### Alternative: Single vercel.json
+---
 
-The repository includes a `vercel.json` at the root that configures both API and web routes for a single Vercel project deployment.
+## Postman Collection & Swagger
 
-## Docker
+- **Postman Collection:** [postman_collection.json](./postman_collection.json) — includes all endpoints with variables (`base_url`, `transaction_id`, `customer_id`, `delivery_id`, `idempotency_key`, `acceptance_token`) and example request bodies.
+- **Swagger UI:** Available at `/api/docs` when the API is running — interactive OpenAPI documentation with "Try it out" support.
 
-```bash
-docker-compose up --build
-```
+---
 
-## Postman Collection
+## Final Verification Checklist
 
-A Postman collection with the 5 API requests is available at [docs/postman.json](./docs/postman.json).
+| Item | Verification | Status |
+|------|-------------|--------|
+| 4-column grid at 1440px | `grid-cols-1 md:2 lg:3 xl:4` | ✅ |
+| Search bar 400px wide | `w-[400px]` shrink-0 | ✅ |
+| Filters fallback | Always shows products when filter empty | ✅ |
+| Delivery easter egg | 4 clicks < 2s, DEV/localhost only | ✅ |
+| Payment easter egg | 4 clicks < 2s, DEV/localhost only | ✅ |
+| Cart totals no NaN | `format-price` guard against NaN | ✅ |
+| Stock update after payment | `decrementStock` on Wompi APPROVED | ✅ |
+| Pagination 12 per page | `limit` default 12, `max 100` | ✅ |
+| 32 seeders | 12 ropa + 8 accesorios + 8 hogar + 4 ofertas | ✅ |
+| Swagger at /api/docs | `SwaggerModule.setup('/api/docs', ...)` | ✅ |
+| Postman collection | `postman_collection.json` | ✅ |
+| Docker compose | `down -v && up --build -d` | ✅ |
+| Tests 96 pass (web) | `pnpm --filter web test` | ✅ |
+| Coverage >80% | Jest coverage thresholds | ✅ |
 
-## Security
-
-- **No PAN/CVV storage:** Card numbers are tokenized; never stored in logs, database, or environment variables.
-- **Tokenization:** Payment details are tokenized via the payment gateway before processing.
-- **Helmet:** Security headers enabled on the API.
-- **CORS:** Configured to allow only trusted origins.
-- **Rate Limiting:** Throttler middleware limits requests (100 per 60s).
-- **Integrity Signature:** SHA256 signature validation on payment gateway callbacks.
-- **Idempotency:** `Idempotency-Key` header prevents duplicate charges on retry.
-
-## Final Checklist
-
-| Item | Status |
-|------|--------|
-| Project title: checkout-flow-store | ✅ |
-| Description: 5-step checkout flow | ✅ |
-| Tech stack: React Vite + NestJS + TypeORM + PostgreSQL + TanStack Query + Redux persist + neverthrow ROP + Jest >80% | ✅ |
-| DB model: Product + Money/Stock VOs, Transaction + reference + idempotency, Customer + VersionColumn, Delivery, ApiIdempotency | ✅ |
-| Endpoints: POST /transactions (Idempotency-Key), GET /transactions/:reference, GET /products, Swagger /api/docs | ✅ |
-| Local run: pnpm install, docker-compose up --build, pnpm --filter api seed | ✅ |
-| Tests: pnpm --filter api test -- --coverage, pnpm --filter web test -- --coverage | ✅ |
-| Deploy links: Web Vercel, API Vercel, Supabase dashboard, Postman collection | ✅ |
-| Fees: base 5% always, delivery Bogotá 6500 / other 12000, free from 150 | ✅ |
-| Security: No PAN/CVV storage, tokenization, Helmet/CORS/throttler, integrity signature | ✅ |
+---
 
 ## License
 
