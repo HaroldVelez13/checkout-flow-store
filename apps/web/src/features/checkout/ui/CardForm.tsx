@@ -1,8 +1,9 @@
 /**
- * CardForm - formulario de tarjeta profesional (Stripe / Apple style).
+ * CardForm - formulario de tarjeta profesional (Stripe / Apple / Linear style).
  * Número con detección de marca, exp MM/YY, CVV 3 dígitos, titular.
  * Validación Luhn + regex. Loading: botón deshabilitado + spinner.
  * Layout: tarjeta izquierda, resumen derecha sticky (misma estructura que DeliveryForm).
+ * Easter egg: 4 clics rápidos en el icono Info (solo DEV/localhost) llena tarjeta de prueba.
  */
 
 import { useState, useRef } from 'react';
@@ -13,7 +14,7 @@ import {
   formatCardInput,
 } from '@/shared/constants/card';
 import { luhnValidate } from '@/features/checkout/domain/Luhn';
-import { Lock, Info, Calendar } from 'lucide-react';
+import { Lock, Info, Calendar, User } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { selectCartItems } from '@/features/cart/cartSlice';
 import { formatPrice } from '@/shared/lib/format-price';
@@ -268,10 +269,8 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
 
             {/* CVV */}
             <div className="space-y-2">
-              <div className="flex items-center gap-1">
-                <label className="text-xs font-semibold text-[#0F1F1A] tracking-wide">
-                  CVV
-                </label>
+              <label className="flex items-center gap-1 text-xs font-semibold text-[#0F1F1A] tracking-wide">
+                CVV
                 <div className="group relative">
                   <Info
                     className="w-3 h-3 cursor-help text-[#6B7280]"
@@ -282,25 +281,30 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
                     3 dígitos al reverso de tu tarjeta
                   </span>
                 </div>
-              </div>
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="cc-csc"
-                value={cvc}
-                onChange={(e) => handleCvcChange(e.target.value)}
-                placeholder="123"
-                maxLength={3}
-                className={cn(
-                  'h-12 w-full px-4 bg-[#F8F9F8] border border-transparent rounded-xl text-xs placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all',
-                  errors.cvc && 'border-red-500',
+              </label>
+              <div className="relative mt-1.5">
+                <Lock
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]"
+                />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="cc-csc"
+                  value={cvc}
+                  onChange={(e) => handleCvcChange(e.target.value)}
+                  placeholder="123"
+                  maxLength={3}
+                  className={cn(
+                    'h-12 w-full pl-10 bg-[#F8F9F8] border border-transparent rounded-xl text-xs placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all',
+                    errors.cvc && 'border-red-500',
+                  )}
+                />
+                {errors.cvc && (
+                  <p className="text-xs text-red-500 mt-1">
+                    {errors.cvc}
+                  </p>
                 )}
-              />
-              {errors.cvc && (
-                <p className="text-xs text-red-500 mt-1">
-                  {errors.cvc}
-                </p>
-              )}
+              </div>
             </div>
           </div>
 
@@ -310,6 +314,9 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
               Titular de la tarjeta
             </label>
             <div className="relative mt-1.5">
+              <User
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF]"
+              />
               <input
                 type="text"
                 autoComplete="cc-name"
@@ -317,7 +324,7 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
                 onChange={(e) => handleHolderChange(e.target.value)}
                 placeholder="JUAN PÉREZ"
                 className={cn(
-                  'h-12 w-full px-4 bg-[#F8F9F8] border border-transparent rounded-xl text-xs placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all uppercase',
+                  'h-12 w-full pl-10 bg-[#F8F9F8] border border-transparent rounded-xl text-xs placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-1 focus:ring-[#0F1F1A] outline-none transition-all uppercase',
                   errors.cardHolder && 'border-red-500',
                 )}
               />
@@ -332,7 +339,7 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
           {/* Botón CTA */}
           <button
             type="submit"
-            className="mt-6 w-full h-12 rounded-full bg-[#0F1F1A] text-white text-xs font-medium flex items-center justify-center gap-2 shadow-sm hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="mt-8 w-full h-12 rounded-full bg-[#0F1F1A] text-white text-xs font-medium flex items-center justify-center gap-2 shadow-[0_4px_12px_rgba(15,31,26,0.2)] hover:bg-black hover:shadow-[0_6px_16px_rgba(15,31,26,0.25)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={!isFormValid || isLoading || processing}
           >
             {processing ? (
@@ -348,20 +355,26 @@ export function CardForm({ onSubmit, isLoading = false }: CardFormProps) {
             )}
           </button>
 
-          {/* Trust badges */}
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-[10px] font-medium text-[#0F1F1A]">
-              VISA
-            </span>
-            <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-[10px] font-medium text-[#0F1F1A]">
-              MASTERCARD
-            </span>
-            <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-[10px] font-medium text-[#0F1F1A]">
-              PSE
-            </span>
-            <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-[10px] font-medium text-[#0F1F1A]">
-              NEQUI
-            </span>
+          {/* Trust section */}
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <div className="flex items-center gap-1 text-[10px] text-[#6B7280]">
+              <Lock className="w-3 h-3 shrink-0" />
+              <span>Pago seguro encriptado • 30 días devoluciones</span>
+            </div>
+            <div className="flex gap-2">
+              <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-[10px] font-medium text-[#0F1F1A]">
+                VISA
+              </span>
+              <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-[10px] font-medium text-[#0F1F1A]">
+                MASTERCARD
+              </span>
+              <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-[10px] font-medium text-[#0F1F1A]">
+                PSE
+              </span>
+              <span className="px-3 py-1 bg-white border border-[#E5E7EB] rounded-full text-[10px] font-medium text-[#0F1F1A]">
+                NEQUI
+              </span>
+            </div>
           </div>
         </form>
       </div>
