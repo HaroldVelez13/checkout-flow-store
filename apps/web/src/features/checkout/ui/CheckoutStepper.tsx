@@ -2,7 +2,8 @@
  * CheckoutStepper - sticky 5-step progress indicator.
  * Active state derived from location.pathname.
  * Steps: Productos > Carrito > Entrega > Pago > Resumen.
- * Sticky below header (top-[112px] z-30 bg-white border-b).
+ * Sticky below header (top-[112px] z-30 bg-white border-b py-2.5).
+ * Uniform pills h-7 px-3.5 text-xs font-medium rounded-full.
  * No slide, only fade/opacity.
  */
 
@@ -29,7 +30,7 @@ export function CheckoutStepper() {
   })();
 
   return (
-    <div className="sticky top-[112px] z-30 bg-white border-b border-[#E5E7EB]">
+    <div className="sticky top-[112px] z-30 bg-white border-b border-[#E5E7EB] py-2.5">
       <div className="max-w-7xl mx-auto px-6 py-2.5 flex items-center gap-2">
         {STEPS.map((step, i) => (
           <Link
@@ -37,8 +38,8 @@ export function CheckoutStepper() {
             to={step.path}
             className={cn(
               i <= activeIndex
-                ? 'bg-[#0F1F1A] text-white h-7 px-3 text-xs font-medium rounded-full'
-                : 'bg-white border border-[#E5E7EB] text-[#6B7280] h-7 px-3 text-xs rounded-full',
+                ? 'bg-[#0F1F1A] text-white border border-[#0F1F1A] h-7 px-3.5 text-xs font-medium rounded-full'
+                : 'bg-white text-[#6B7280] border border-[#E5E7EB] h-7 px-3.5 text-xs rounded-full hover:border-[#0F1F1A]/20',
             )}
           >
             {step.label}
