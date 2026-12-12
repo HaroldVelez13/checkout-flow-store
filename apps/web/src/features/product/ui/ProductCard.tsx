@@ -3,23 +3,16 @@
  * Pure presentational: no data fetching.
  *
  * Root: w-full max-w-[360px] h-[420px] flex flex-col rounded-xl bg-white
- * border border-[#E5E7EB] shadow-sm hover:shadow-md transition-shadow overflow-hidden.
- * Media: aspect-square 1/1 imageUrl (~60% of card height) object-cover, hover zoom 1.1.
- * Badge: EN STOCK / AGOTADO pill top-right.
- * Info: title, description, price (COP) + "Agregar al carrito" button (h-12).
+ * border border-[#E5E7EB] shadow-sm hover:shadow-md NO overflow-hidden.
+ * Media: relative overflow-hidden w-full h-[252px] bg-[#F5F5F5] rounded-t-xl,
+ * image object-cover group-hover:scale-110 duration-500.
+ * Badge: EN STOCK pill top-right bg-[#B8FF9F] text-[#0F1F1A].
+ * Content: p-4 flex flex-col gap-2 flex-1, title line-clamp-2, desc line-clamp-1,
+ * price + button h-12 w-full rounded-full INSIDE p-4.
  * No var/let, only const.
  */
 
 import { formatPrice } from '@/shared/lib/format-price';
-
-interface ProductMediaProps {
-  imageUrl: string;
-  name: string;
-}
-
-interface ProductBadgeProps {
-  stock: number;
-}
 
 interface ProductCardProps {
   product: {
@@ -39,37 +32,8 @@ interface ProductCardProps {
   ) => void;
 }
 
-const CARD = 'w-full max-w-[360px] h-[420px] flex flex-col rounded-xl bg-white border border-[#E5E7EB] shadow-sm hover:shadow-md transition-shadow duration-200';
-const MEDIA = 'relative overflow-hidden w-full h-[252px] bg-[#F5F5F5] rounded-t-xl';
-
-function ProductMedia({ imageUrl, name }: ProductMediaProps) {
-  return (
-    <div className={MEDIA}>
-      {imageUrl ? (
-        <img
-          src={imageUrl}
-          alt={name}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover object-center transform transition-transform duration-500 ease-in-out hover:scale-110"
-        />
-      ) : (
-        <div className="w-full h-full flex items-center justify-center bg-[#F5F5F5] text-[#9CA3AF] text-2xl font-bold">
-          {name.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2)}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ProductBadge({ stock }: ProductBadgeProps) {
-  const label = stock > 0 ? 'EN STOCK' : 'AGOTADO';
-  return (
-    <span className="absolute top-2 right-2 px-2.5 py-1 text-xs font-semibold rounded-full bg-white text-[#0F1F1A] border border-[#E5E7EB] shadow-sm">
-      {label}
-    </span>
-  );
-}
+const CARD =
+  'w-full max-w-[360px] h-[420px] flex flex-col rounded-xl bg-white border border-[#E5E7EB] shadow-sm hover:shadow-md';
 
 export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   const priceCents =
@@ -82,17 +46,36 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   return (
     <div className={CARD}>
       <div className="relative">
-        <ProductMedia imageUrl={product.imageUrl} name={product.name} />
-        <ProductBadge stock={product.stock} />
+        <div
+          className="relative overflow-hidden w-full h-[252px] bg-[#F5F5F5] rounded-t-xl"
+        >
+          <img
+            src={product.imageUrl || '/logo-w-bag-512.png'}
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover object-center transform transition-transform duration-500 ease-in-out hover:scale-110"
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = '/logo-w-bag-512.png';
+            }}
+          />
+        </div>
+        <span
+          className={
+            product.stock > 0
+              ? 'absolute top-2 right-2 bg-[#B8FF9F] text-[#0F1F1A] text-xs px-2 py-1 rounded-full'
+              : 'absolute top-2 right-2 bg-[#F87171] text-white text-xs px-2 py-1 rounded-full'
+          }
+        >
+          {product.stock > 0 ? 'EN STOCK' : 'AGOTADO'}
+        </span>
       </div>
       <div className="p-4 flex flex-col gap-2 flex-1">
-        <h3 className="text-base font-medium text-[#0F1F1A] line-clamp-2 leading-6" title={product.name}>
+        <h3 className="text-sm font-medium text-[#0F1F1A] line-clamp-2" title={product.name}>
           {product.name}
         </h3>
-        <p className="text-sm text-[#6B7280] line-clamp-1 leading-relaxed">
-          {product.description}
-        </p>
-        <span className="mt-2 text-lg font-bold text-[#0F1F1A]">
+        <p className="text-xs text-[#6B7280] line-clamp-1">{product.description}</p>
+        <span className="text-sm font-bold text-[#0F1F1A]">
           {formatPrice(priceCents || 0)}
         </span>
         <button
