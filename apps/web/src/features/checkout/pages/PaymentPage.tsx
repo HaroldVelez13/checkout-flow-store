@@ -7,7 +7,7 @@
 import { useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { setTransaction, clearTransaction } from '@/slices/transactionSlice';
+import { setTransaction } from '@/slices/transactionSlice';
 import { setStep, setDeliveryData } from '@/slices/checkoutSlice';
 import { PaymentForm } from '@/features/checkout/components/PaymentForm';
 import { createTransaction, payTransaction, getAcceptanceToken } from '@/features/checkout/infra/transaction.api';
@@ -145,7 +145,6 @@ export function PaymentPage() {
           customerId: txn.customerId,
         }),
       );
-      dispatch(clearTransaction());
       dispatch(setStep(5));
       navigate('/summary');
     } catch {

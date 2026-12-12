@@ -10,7 +10,7 @@ import { ProductPage } from '@/features/product/ui/ProductPage';
 import { CartPage } from '@/features/cart/ui/CartPage';
 import { DeliveryForm } from '@/features/checkout/ui/DeliveryForm';
 import { PaymentPage } from '@/features/checkout/pages/PaymentPage';
-import { OrderSummary } from '@/features/checkout/ui/OrderSummary';
+import { SummaryPage } from '@/features/checkout/pages/SummaryPage';
 import { CardDeliveryModal } from '@/features/checkout/ui/CardDeliveryModal';
 import { BackdropSummary } from '@/features/checkout/ui/BackdropSummary';
 import { StatusPage } from '@/features/checkout/ui/StatusPage';
@@ -75,7 +75,7 @@ export function AppRouter() {
             path="/summary"
             element={
               <CheckoutPage>
-                <OrderSummary onContinue={handleProceedFromSummary} />
+                <SummaryPage />
               </CheckoutPage>
             }
           />
