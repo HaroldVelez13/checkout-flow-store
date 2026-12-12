@@ -1,18 +1,20 @@
 /**
  * DeliveryForm - formulario de entrega Colombia.
- * react-hook-form + zod (validación manual, sin resolvers extra).
- * Guarda en checkoutSlice deliveryData.
+ * react-hook-form + zodResolver + zod schema.
+ * Guarda en checkoutSlice deliveryData y navega a /payment.
  * Validación: email, celular 10 dígitos, dirección mínima 10 chars.
  * Early returns para errores. Sin slide, solo fade.
  */
 
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { setDeliveryData, nextStep } from '@/slices/checkoutSlice';
 import { Button } from '@/shared/ui/Button';
 import { cn } from '@/shared/lib/utils';
+import type { RootState } from '@/store';
 
 const deliverySchema = z.object({
   customerName: z
@@ -40,38 +42,27 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const saved = useSelector((state: RootState) => state.checkout.deliveryData);
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    setError,
   } = useForm<DeliveryFormData>({
+    resolver: zodResolver(deliverySchema),
     defaultValues: {
-      customerName: '',
-      email: '',
-      phoneNumber: '',
-      addressLine1: '',
-      city: 'Bogotá',
-      department: 'Cundinamarca',
-      notes: '',
+      customerName: saved?.customerName ?? '',
+      email: saved?.email ?? '',
+      phoneNumber: saved?.phoneNumber ?? '',
+      addressLine1: saved?.addressLine1 ?? '',
+      city: saved?.city ?? 'Bogotá',
+      department: saved?.department ?? 'Cundinamarca',
+      notes: saved?.notes ?? '',
     },
   });
 
   const onSubmit = (data: DeliveryFormData) => {
-    // Early return si la validación de zod falla
-    const parsed = deliverySchema.safeParse(data);
-    if (!parsed.success) {
-      Object.entries(parsed.error.flatten().fieldErrors).forEach(
-        ([field, messages]) => {
-          setError(field as keyof DeliveryFormData, {
-            type: 'manual',
-            message: messages?.[0],
-          });
-        },
-      );
-      return;
-    }
-    dispatch(setDeliveryData({ ...parsed.data, notes: parsed.data.notes ?? '' }));
+    dispatch(setDeliveryData({ ...data, notes: data.notes ?? '' }));
     dispatch(nextStep());
     navigate('/payment');
     onComplete?.();
@@ -89,7 +80,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
           autoComplete="name"
           placeholder="Juan Pérez"
           className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
             errors.customerName && 'border-red-500 focus:ring-red-500',
           )}
         />
@@ -106,7 +97,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
           autoComplete="email"
           placeholder="juan@correo.com"
           className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
             errors.email && 'border-red-500 focus:ring-red-500',
           )}
         />
@@ -126,7 +117,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
           autoComplete="tel"
           placeholder="3001234567"
           className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
             errors.phoneNumber && 'border-red-500 focus:ring-red-500',
           )}
         />
@@ -147,7 +138,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
           autoComplete="address-line1"
           placeholder="Calle 85 #12-34"
           className={cn(
-            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+            'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
             errors.addressLine1 && 'border-red-500 focus:ring-red-500',
           )}
         />
@@ -167,7 +158,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
             autoComplete="address-level2"
             placeholder="Bogotá"
             className={cn(
-              'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+              'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
               errors.city && 'border-red-500 focus:ring-red-500',
             )}
           />
@@ -186,7 +177,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
             autoComplete="address-level1"
             placeholder="Cundinamarca"
             className={cn(
-              'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
+              'h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]',
               errors.department && 'border-red-500 focus:ring-red-500',
             )}
           />
@@ -205,7 +196,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
           type="text"
           autoComplete="off"
           placeholder="Ej. dejar en conserjería"
-          className="h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]"
+          className="h-12 w-full rounded border border-[#E5E7EB] px-3 text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F1F1A]"
         />
       </div>
 
