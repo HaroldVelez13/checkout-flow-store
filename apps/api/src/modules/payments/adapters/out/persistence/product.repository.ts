@@ -63,9 +63,37 @@ export class TypeOrmProductRepository implements ProductRepository {
     }
   }
 
-  async findAll(): Promise<Result<Product[], Error>> {
+  async findAll(params?: {
+    page?: number;
+    limit?: number;
+    cat?: string;
+    search?: string;
+  }): Promise<Result<{ data: Product[]; meta: { total: number; page: number; limit: number; pages: number; hasNext: boolean; hasPrev: boolean } }, Error>> {
     try {
-      const orms = await this.repository.find();
+      const page = Math.max(params?.page ?? 1, 1);
+      const limit = Math.min(Math.max(params?.limit ?? 12, 1), 100);
+      const skip = (page - 1) * limit;
+
+      const queryBuilder = this.repository.createQueryBuilder('product');
+
+      if (params?.cat) {
+        queryBuilder.andWhere('LOWER(product.category) = LOWER(:cat)', {
+          cat: params.cat,
+        });
+      }
+
+      if (params?.search) {
+        queryBuilder.andWhere(
+          '(LOWER(product.name) LIKE LOWER(:search) OR LOWER(product.description) LIKE LOWER(:search))',
+          { search: `%${params.search}%` },
+        );
+      }
+
+      const [orms, total] = await queryBuilder
+        .skip(skip)
+        .take(limit)
+        .getManyAndCount();
+
       const products: Product[] = [];
       for (const orm of orms) {
         const result = ProductMapper.toDomain(orm);
@@ -74,7 +102,19 @@ export class TypeOrmProductRepository implements ProductRepository {
         }
         products.push(result.value);
       }
-      return ok(products);
+
+      const pages = Math.ceil(total / limit);
+      return ok({
+        data: products,
+        meta: {
+          total,
+          page,
+          limit,
+          pages,
+          hasNext: page < pages,
+          hasPrev: page > 1,
+        },
+      });
     } catch (error) {
       if (error instanceof QueryFailedError) {
         return err(

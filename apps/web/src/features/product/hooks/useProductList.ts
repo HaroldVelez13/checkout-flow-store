@@ -6,7 +6,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { getProducts } from '@/features/product/infra/product.api';
-import { queryKeys } from '@/shared/lib/keys';
 
 export interface Product {
   id: string;
@@ -20,13 +19,32 @@ export interface Product {
   version: number;
 }
 
-export function useProductList() {
+export interface ProductListResult {
+  products: Product[];
+  meta?: {
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+}
+
+export interface UseProductListParams {
+  page?: number;
+  limit?: number;
+  cat?: string;
+  search?: string;
+}
+
+export function useProductList(params?: UseProductListParams) {
   return useQuery({
-    queryKey: queryKeys.products.all,
+    queryKey: ['products', params?.page, params?.limit, params?.cat, params?.search],
     queryFn: async () => {
-      const result = await getProducts();
+      const result = await getProducts(params);
       if (result.isErr()) throw result.error;
-      return result.value as Product[];
+      return result.value as ProductListResult;
     },
     retry: false,
     staleTime: 5 * 60 * 1000,

@@ -24,10 +24,24 @@ export abstract class WompiGateway {
   }): Promise<Result<WompiResult, WompiError>>;
 }
 
+export interface ProductPaginationMeta {
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
 export abstract class ProductRepository {
   abstract save(product: Product): Promise<Result<void, Error>>;
   abstract findById(id: string): Promise<Result<Product | null, Error>>;
-  abstract findAll(): Promise<Result<Product[], Error>>;
+  abstract findAll(params?: {
+    page?: number;
+    limit?: number;
+    cat?: string;
+    search?: string;
+  }): Promise<Result<{ data: Product[]; meta: ProductPaginationMeta }, Error>>;
   abstract count(): Promise<Result<number, Error>>;
 }
 

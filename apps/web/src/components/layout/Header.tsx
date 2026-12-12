@@ -36,7 +36,8 @@ export function Header() {
   const cartCount = useSelector(selectCartCount);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { data: products = [], isLoading } = useProductList();
+  const { data: productsResult = { products: [] }, isLoading } = useProductList();
+  const products: any[] = productsResult.products;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;

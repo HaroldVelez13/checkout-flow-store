@@ -91,11 +91,11 @@ describe('Money value object', () => {
     expect(m.isPositive()).toBe(true);
   });
 
-  it('should default currency to USD when not specified', () => {
+  it('should default currency to COP when not specified', () => {
     const result = Money.create('1000');
     expect(result.isOk()).toBe(true);
     if (result.isOk()) {
-      expect(result.value.currency).toBe('USD');
+      expect(result.value.currency).toBe('COP');
     }
   });
 
