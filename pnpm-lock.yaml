@@ -199,7 +199,7 @@ importers:
         specifier: ^3.4.19
         version: 3.4.19
       zod:
-        specifier: ^3.25.76
+        specifier: ^3.24.0
         version: 3.25.76
     devDependencies:
       '@babel/core':
