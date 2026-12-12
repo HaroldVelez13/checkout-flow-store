@@ -57,7 +57,7 @@ export function SummaryPage() {
   };
 
   return (
-    <div className="max-w-[600px] mx-auto px-6 py-8 text-center">
+    <div className="max-w-[600px] mx-auto px-6 pt-8 pb-12 text-center scroll-mt-[112px]">
       {/* Modern WARA confirmation icon — clean, no artifact dots */}
       <div className="w-16 h-16 rounded-full bg-[#0F1F1A] flex items-center justify-center shadow-[0_8px_24px_rgba(15,31,26,0.15)] border border-white/10 mx-auto mb-4">
         <Check className="w-7 h-7 text-[#B8FF9F] stroke-2" />

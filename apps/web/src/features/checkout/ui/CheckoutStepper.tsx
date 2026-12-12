@@ -30,15 +30,15 @@ export function CheckoutStepper() {
 
   return (
     <div className="sticky top-[112px] z-40 bg-white border-b border-[#E5E7EB]">
-      <div className="max-w-7xl mx-auto px-6 py-3 flex items-center gap-2">
+      <div className="max-w-7xl mx-auto px-6 py-2 flex items-center gap-2">
         {STEPS.map((step, i) => (
           <Link
             key={step.path}
             to={step.path}
             className={cn(
               i <= activeIndex
-                ? 'bg-[#0F1F1A] text-white rounded-full px-4 py-1 text-sm'
-                : 'text-gray-400 text-sm',
+                ? 'bg-[#0F1F1A] text-white h-7 px-3 text-xs font-medium rounded-full'
+                : 'text-gray-400 text-xs',
             )}
           >
             {step.label}

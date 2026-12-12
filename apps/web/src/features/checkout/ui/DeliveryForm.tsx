@@ -160,7 +160,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-12">
+      <div className="max-w-7xl mx-auto px-6 pt-6 pb-12 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 lg:gap-12">
         {/* Izquierda: formulario */}
         <div className="bg-white rounded-xl border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_2px_8px_rgba(0,0,0,0.04)] order-2 lg:order-1">
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
