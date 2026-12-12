@@ -166,7 +166,7 @@ export function CardForm({
               placeholder="4242 4242 4242 4242"
               maxLength={19}
               className={cn(
-                'h-12 w-full pr-32 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                'h-12 w-full pl-4 pr-32 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                 errors.cardNumber && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
               )}
             />
@@ -212,7 +212,7 @@ export function CardForm({
                 placeholder="MM"
                 maxLength={2}
                 className={cn(
-                  'h-12 w-full bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                  'h-12 w-full pl-4 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                   errors.expMonth && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
                 )}
               />
@@ -255,7 +255,7 @@ export function CardForm({
                 placeholder="123"
                 maxLength={4}
                 className={cn(
-                  'h-12 w-full bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                  'h-12 w-full pl-4 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                   errors.cvc && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
                 )}
               />
@@ -285,7 +285,7 @@ export function CardForm({
               onChange={onHolderChange}
               placeholder="JUAN PEREZ"
               className={cn(
-                'h-12 w-full bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium uppercase tracking-wide placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                'h-12 w-full pl-4 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium uppercase tracking-wide placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                 errors.cardHolder && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
               )}
             />
@@ -326,18 +326,18 @@ export function CardForm({
 
       {/* Trust section */}
       <div className="mt-6 flex flex-col items-center gap-3">
-        <div className="flex items-center gap-1 text-[10px] text-[#6B7280]">
+        <div className="flex items-center justify-center gap-1.5 text-xs text-[#6B7280]">
           <Lock className="w-3 h-3 shrink-0" />
           <span>Pago seguro encriptado • 30 días devoluciones • Soporte WARA</span>
+          <button
+            type="button"
+            onClick={handleEasterEggClick}
+            className="p-1 text-[#9CA3AF] hover:text-[#0F1F1A] transition-colors"
+            aria-label="Info de pago"
+          >
+            <Info className="w-4 h-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleEasterEggClick}
-          className="p-1 text-[#9CA3AF] hover:text-[#0F1F1A] transition-colors"
-          aria-label="Info de pago"
-        >
-          <Info className="w-3 h-3" />
-        </button>
         <div className="flex items-center gap-2">
           <span className="h-6 px-3 rounded-full bg-white border border-[#E5E7EB] shadow-sm text-[10px] font-semibold">
             VISA
