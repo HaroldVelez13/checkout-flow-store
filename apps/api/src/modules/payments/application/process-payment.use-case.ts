@@ -5,16 +5,15 @@ import {
   PRODUCT_REPOSITORY,
   DELIVERY_REPOSITORY,
   CUSTOMER_REPOSITORY,
-  WOMPI_GATEWAY,
   TransactionRepository,
   ProductRepository,
   DeliveryRepository,
   CustomerRepository,
-  WompiGateway,
 } from '../domain/ports.js';
 import { Transaction } from '../domain/transaction.js';
 import { Delivery } from '../domain/delivery.js';
 import { IdempotencyService } from '../application/services/idempotency.service.js';
+import { WompiService } from '../../adapters/out/wompi/wompi.service.js';
 
 class DomainError extends Error {
   constructor(public readonly kind: string, message: string) {
@@ -36,7 +35,7 @@ export class ProcessWompiPaymentUseCase {
     @Inject(PRODUCT_REPOSITORY) private readonly productRepository: ProductRepository,
     @Inject(DELIVERY_REPOSITORY) private readonly deliveryRepository: DeliveryRepository,
     @Inject(CUSTOMER_REPOSITORY) private readonly customerRepository: CustomerRepository,
-    @Inject(WOMPI_GATEWAY) private readonly wompiGateway: WompiGateway,
+    private readonly wompiService: WompiService,
     private readonly idempotency: IdempotencyService,
   ) {}
 
@@ -55,7 +54,7 @@ export class ProcessWompiPaymentUseCase {
     if (transaction.isErr()) return transaction as unknown as Result<Transaction, Error>;
     const customer = await this.resolveCustomer(transaction.value);
     if (customer.isErr()) return customer as unknown as Result<Transaction, Error>;
-    const chargeResult = await this.callWompiGateway(
+    const chargeResult = await this.callWompiService(
       transaction.value,
       customer.value,
       cardToken,
@@ -82,12 +81,12 @@ export class ProcessWompiPaymentUseCase {
     return ok({ email: customer.email, address: customer.address ?? '' });
   }
 
-  private async callWompiGateway(
+  private async callWompiService(
     transaction: Transaction,
     customer: { email: string; address: string },
     cardToken?: string,
   ): Promise<Result<{ status: 'APPROVED' | 'DECLINED' | 'FAILED' }, Error>> {
-    const chargeResult = await this.wompiGateway.charge({
+    const chargeResult = await this.wompiService.chargeTransaction({
       amountInCents: transaction.amountInCents,
       reference: transaction.reference,
       cardToken: cardToken ?? '',
