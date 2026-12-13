@@ -180,7 +180,7 @@ export class CreateTransactionUseCase {
     version: number,
   ): Promise<Result<void, Error>> {
     const updateResult = await qr.query(
-      'UPDATE products SET stock = stock - $1, reserved_stock = reserved_stock + $1, version = version + 1 WHERE id = $2 AND stock >= $3 AND version = $4 RETURNING *',
+      'UPDATE products SET stock = stock - $1, "reservedStock" = "reservedStock" + $1, version = version + 1 WHERE id = $2 AND stock >= $3 AND version = $4 RETURNING *',
       [quantity, productId, quantity, version],
     );
     const affectedRows = (updateResult as any)?.affectedRows ?? (updateResult as any)?.rowCount ?? 0;

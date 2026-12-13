@@ -188,7 +188,7 @@ export class TypeOrmProductRepository implements ProductRepository {
       // (create-transaction.use-case.ts:183) so concurrent releases cannot
       // overshoot or lose updates. Also decrements reserved_stock back to 0.
       const updateResult = await this.repository.query(
-        'UPDATE products SET stock = stock + $1, reserved_stock = GREATEST(reserved_stock - $1, 0), version = version + 1 WHERE id = $2 AND version = $3 RETURNING *',
+        'UPDATE products SET stock = stock + $1, "reservedStock" = GREATEST("reservedStock" - $1, 0), version = version + 1 WHERE id = $2 AND version = $3 RETURNING *',
         [quantity, productId, product.version],
       );
       const affectedRows = (updateResult as any)?.length ?? (updateResult as any)?.rowCount ?? 0;
@@ -229,7 +229,7 @@ export class TypeOrmProductRepository implements ProductRepository {
       // On APPROVED we confirm by zeroing reserved_stock without touching
       // stock again — avoiding a double decrement. Stock stays at 8 (13 - 5).
       const updateResult = await this.repository.query(
-        'UPDATE products SET reserved_stock = GREATEST(reserved_stock - $1, 0), version = version + 1 WHERE id = $2 AND version = $3 RETURNING *',
+        'UPDATE products SET "reservedStock" = GREATEST("reservedStock" - $1, 0), version = version + 1 WHERE id = $2 AND version = $3 RETURNING *',
         [quantity, productId, product.version],
       );
       const affectedRows = (updateResult as any)?.length ?? (updateResult as any)?.rowCount ?? 0;
