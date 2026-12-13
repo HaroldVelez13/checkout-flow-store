@@ -24,6 +24,7 @@ interface PaymentFormProps {
   onSubmit: () => void;
   isFormValid: boolean;
   onEasterEggFill?: () => void;
+  rateLimitSeconds?: number;
 }
 
 export function PaymentForm({
@@ -41,6 +42,7 @@ export function PaymentForm({
   onSubmit,
   isFormValid,
   onEasterEggFill,
+  rateLimitSeconds,
 }: PaymentFormProps) {
   const cartItems = useSelector(selectCartItems);
 
@@ -77,6 +79,7 @@ export function PaymentForm({
             onSubmit={onSubmit}
             isFormValid={isFormValid}
             onEasterEggFill={onEasterEggFill}
+            rateLimitSeconds={rateLimitSeconds}
           />
         </div>
 

@@ -16,7 +16,10 @@
  */
 
 import { formatPrice } from '@/shared/lib/format-price';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, Check } from 'lucide-react';
+import { useState } from 'react';
+import { cn } from '@/shared/lib/utils';
+import { useToast } from '@/components/ui/Toast';
 
 interface ProductCardProps {
   product: {
@@ -41,15 +44,36 @@ const CARD =
   'group relative flex flex-col w-full max-w-[320px] h-[440px] rounded-xl bg-white border border-[#E5E7EB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 overflow-hidden';
 
 export function ProductCard({ product, onAddToCart }: ProductCardProps) {
+  const { toast } = useToast();
   const priceCents =
     typeof product.price === 'string' ? parseInt(product.price, 10) : product.price;
+  const [added, setAdded] = useState(false);
 
   const handleAddToCart = () => {
+    if (product.stock <= 0) {
+      toast({
+        type: 'error',
+        title: 'Sin stock',
+        description: `${product.name} no está disponible`,
+      });
+      return;
+    }
+    setAdded(true);
     onAddToCart(product.id, 1, priceCents, product.currency);
+    toast({
+      type: 'success',
+      title: '✓ Añadido al carrito',
+      description: product.name,
+      duration: 2500,
+    });
+    setTimeout(() => setAdded(false), 600);
   };
 
   return (
-    <article className={CARD}>
+    <article
+      className={cn(CARD, added && 'scale-95')}
+      style={added ? { transform: 'scale(0.98)' } : undefined}
+    >
       <div className="relative w-full h-[264px] bg-[#F8F9F8] overflow-hidden rounded-t-xl">
         <img
           src={product.imageUrl || '/logo-w-bag-512.png'}
@@ -98,8 +122,12 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
             disabled={product.stock <= 0}
             className="w-full h-11 rounded-full bg-[#0F1F1A] text-white text-sm font-medium flex items-center justify-center gap-2 px-4 hover:bg-black transition-colors disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:cursor-not-allowed"
           >
-            <ShoppingBag className="w-4 h-4" />
-            {product.stock <= 0 ? 'Sin stock' : 'Agregar al carrito'}
+            {added ? (
+              <Check className="w-4 h-4" />
+            ) : (
+              <ShoppingBag className="w-4 h-4" />
+            )}
+            {product.stock <= 0 ? 'Sin stock' : added ? 'Añadido ✓' : 'Agregar al carrito'}
           </button>
         </div>
       </div>

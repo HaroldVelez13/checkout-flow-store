@@ -7,7 +7,7 @@
  */
 
 import { useRef } from 'react';
-import { Lock, Info, Calendar, User } from 'lucide-react';
+import { Lock, Info, Calendar, User, Clock } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import {
   detectCardBrand,
@@ -30,6 +30,7 @@ interface CardFormProps {
   onSubmit: () => void;
   isFormValid: boolean;
   onEasterEggFill?: () => void;
+  rateLimitSeconds?: number;
 }
 
 export function CardForm({
@@ -47,6 +48,7 @@ export function CardForm({
   onSubmit,
   isFormValid,
   onEasterEggFill,
+  rateLimitSeconds,
 }: CardFormProps) {
   const brand = detectCardBrand(cardNumber);
   const digits = onlyDigits(cardNumber);
@@ -112,6 +114,15 @@ export function CardForm({
         expMonth={expMonth}
         expYear={expYear}
       />
+
+      {rateLimitSeconds && rateLimitSeconds > 0 && (
+        <div className="mb-4 p-3 bg-[#F5F5F5] border border-[#E5E7EB] rounded-xl text-[#0F1F1A] flex items-center gap-2">
+          <Clock className="w-4 h-4 shrink-0" />
+          <span className="text-sm font-medium">
+            Demasiados intentos por IP. Reintentando en {rateLimitSeconds}s…
+          </span>
+        </div>
+      )}
 
       {/* Form fields */}
       <div className="space-y-5">

@@ -4,6 +4,7 @@ import { useAppBootstrap } from './hooks/useAppBootstrap';
 import { AppLoader } from './shell/AppLoader';
 import { Layout } from './Layout';
 import ScrollToTop from '@/components/ScrollToTop';
+import { ToastProvider } from '@/components/ui/Toast';
 
 export default function App() {
   const { isReady, error } = useAppBootstrap();
@@ -11,11 +12,13 @@ export default function App() {
     return <AppLoader error={error} />;
   }
   return (
-    <Providers>
-      <ScrollToTop />
-      <Layout>
-        <AppRouter />
-      </Layout>
-    </Providers>
+    <ToastProvider>
+      <Providers>
+        <ScrollToTop />
+        <Layout>
+          <AppRouter />
+        </Layout>
+      </Providers>
+    </ToastProvider>
   );
 }

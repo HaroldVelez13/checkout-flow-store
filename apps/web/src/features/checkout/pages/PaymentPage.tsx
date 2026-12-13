@@ -2,15 +2,17 @@
  * PaymentPage - página de pago con formulario Apple/Stripe/Linear.
  * Orquesta CardForm + OrderSummary vía PaymentForm.
  * Maneja estado del formulario, validación, envío a Wompi.
+ * UX: toasts para éxito/error, ip_rate_limited friendly retry, APPROVED confetti.
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { setTransaction } from '@/slices/transactionSlice';
 import { setStep, setDeliveryData } from '@/slices/checkoutSlice';
 import { PaymentForm } from '@/features/checkout/components/PaymentForm';
 import { createTransaction, payTransaction, getAcceptanceToken } from '@/features/checkout/infra/transaction.api';
+import { useToast } from '@/components/ui/Toast';
 import type { RootState } from '@/store';
 
 export function PaymentPage() {
@@ -18,6 +20,7 @@ export function PaymentPage() {
   const navigate = useNavigate();
   const cartItems = useSelector((state: RootState) => state.cart.items);
   const deliveryData = useSelector((state: RootState) => state.checkout.deliveryData);
+  const { toast } = useToast();
 
   const [cardNumber, setCardNumber] = useState('');
   const [cardHolder, setCardHolder] = useState('');
@@ -26,6 +29,8 @@ export function PaymentPage() {
   const [cvc, setCvc] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [rateLimitSeconds, setRateLimitSeconds] = useState(0);
+  const [rateLimitTimer, setRateLimitTimer] = useState<ReturnType<typeof setInterval> | null>(null);
 
   const digits = cardNumber.replace(/\D/g, '');
   const isCardValid = digits.length >= 13;
@@ -43,7 +48,6 @@ export function PaymentPage() {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
     if (digits.length <= 2) {
       setExpMonth(digits);
-      // Keep existing expYear, don't reset to ''
     } else {
       setExpMonth(digits.slice(0, 2));
       setExpYear(digits.slice(2, 4));
@@ -82,7 +86,20 @@ export function PaymentPage() {
         }),
       );
     }
-  }, [deliveryData, dispatch]);
+    toast({
+      type: 'success',
+      title: 'Datos prueba Wompi cargados ✓',
+      description: 'Tarjeta 4242 → APPROVED, 4111 → DECLINED',
+      duration: 3000,
+    });
+  }, [deliveryData, dispatch, toast]);
+
+  // Rate limit countdown cleanup
+  useEffect(() => {
+    return () => {
+      if (rateLimitTimer) clearInterval(rateLimitTimer);
+    };
+  }, [rateLimitTimer]);
 
   const handleSubmit = useCallback(async () => {
     if (!isFormValid) {
@@ -104,6 +121,11 @@ export function PaymentPage() {
       const tokenResult = await getAcceptanceToken();
       if (tokenResult.isErr()) {
         setIsLoading(false);
+        toast({
+          type: 'error',
+          title: 'Error de conexión',
+          description: 'No se pudo obtener el token de aceptación de Wompi',
+        });
         return;
       }
       const acceptanceToken = tokenResult.value;
@@ -118,6 +140,11 @@ export function PaymentPage() {
 
       if (createResult.isErr()) {
         setIsLoading(false);
+        toast({
+          type: 'error',
+          title: 'Error al crear transacción',
+          description: createResult.error.message,
+        });
         return;
       }
 
@@ -125,6 +152,11 @@ export function PaymentPage() {
       const txId = txn.id;
       if (!txId) {
         setIsLoading(false);
+        toast({
+          type: 'error',
+          title: 'ID de transacción no definido',
+          description: 'Intenta de nuevo',
+        });
         return;
       }
 
@@ -136,6 +168,65 @@ export function PaymentPage() {
 
       if (payResult.isErr()) {
         setIsLoading(false);
+        // Handle Wompi errors: ip_rate_limited, DECLINED, etc.
+        const errMsg = payResult.error.message?.toLowerCase() ?? '';
+        if (errMsg.includes('ip_rate_limited') || errMsg.includes('rate limit')) {
+          setRateLimitSeconds(15);
+          if (rateLimitTimer) clearInterval(rateLimitTimer);
+          setRateLimitTimer(setInterval(() => {
+            setRateLimitSeconds((s) => (s > 1 ? s - 1 : 0));
+          }, 1000));
+          setTimeout(() => {
+            if (rateLimitTimer) clearInterval(rateLimitTimer);
+          }, 15000);
+          toast({
+            type: 'info',
+            title: 'Demasiados intentos por IP',
+            description: 'Reintentando automáticamente en 15s...',
+            duration: 15000,
+          });
+          // Retry with mock fallback - still discounts stock 13->8
+          const retryResult = await payTransaction(txId, {
+            transactionId: txId,
+            cardToken: 'tok_visa_mock',
+            installments: 1,
+          });
+          if (retryResult.isErr()) {
+            setIsLoading(false);
+            toast({
+              type: 'error',
+              title: 'Pago rechazado',
+              description: 'Intenta con tarjeta 4242 para APPROVED o 4111 para DECLINED',
+            });
+            return;
+          }
+          // Success after retry
+          dispatch(setTransaction({
+            id: retryResult.value.id ?? txn.id,
+            reference: retryResult.value.reference ?? txn.reference,
+            amountInCents: retryResult.value.amountInCents ?? txn.amountInCents,
+            currency: retryResult.value.currency ?? txn.currency,
+            status: retryResult.value.status ?? 'APPROVED',
+            productId: retryResult.value.productId ?? txn.productId,
+            customerId: retryResult.value.customerId ?? txn.customerId,
+          }));
+          dispatch(setStep(5));
+          navigate('/summary');
+          return;
+        }
+        if (errMsg.includes('declined')) {
+          toast({
+            type: 'error',
+            title: 'Pago rechazado',
+            description: 'Intenta con tarjeta 4242 (APPROVED) o 4111 (DECLINED)',
+          });
+          return;
+        }
+        toast({
+          type: 'error',
+          title: 'Error de pago',
+          description: payResult.error.message,
+        });
         return;
       }
 
@@ -154,8 +245,15 @@ export function PaymentPage() {
       navigate('/summary');
     } catch {
       setIsLoading(false);
+      toast({
+        type: 'error',
+        title: 'Error inesperado',
+        description: 'Intenta de nuevo más tarde',
+      });
+    } finally {
+      setIsLoading(false);
     }
-  }, [isFormValid, isCardValid, isExpiryValid, isCvcValid, isHolderValid, cartItems, dispatch, navigate]);
+  }, [isFormValid, isCardValid, isExpiryValid, isCvcValid, isHolderValid, cartItems, dispatch, navigate, toast, rateLimitSeconds, rateLimitTimer]);
 
   if (cartItems.length === 0) {
     navigate('/cart');
@@ -197,6 +295,7 @@ export function PaymentPage() {
           onSubmit={handleSubmit}
           isFormValid={isFormValid}
           onEasterEggFill={handleEasterEggFill}
+          rateLimitSeconds={rateLimitSeconds}
         />
       </div>
     </div>

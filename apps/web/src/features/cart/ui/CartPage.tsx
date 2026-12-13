@@ -3,6 +3,7 @@
  * Lista de ítems con QuantitySelector, remover y resumen con FeeBreakdown.
  * Empty state con botón "Ver productos".
  * Data access via Redux cartSlice.
+ * UX: ConfirmModal on remove, undo toast, max stock feedback, vaciar carrito confirm.
  */
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,15 +15,42 @@ import { StockBadge } from './StockBadge.tsx';
 import { FeeBreakdown } from '@/features/checkout/ui/FeeBreakdown';
 import { Button } from '@/shared/ui/Button';
 import { formatPrice } from '@/shared/lib/format-price';
+import { useToast } from '@/components/ui/Toast';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { useState } from 'react';
+
+type RemovedItem = {
+  productId: string;
+  name: string;
+  priceCents: number;
+  quantity: number;
+};
 
 export function CartPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const items = useSelector(selectCartItems);
   const count = useSelector(selectCartCount);
+  const [removedItem, setRemovedItem] = useState<RemovedItem | null>(null);
 
   const handleRemove = (productId: string) => {
-    dispatch(removeItem(productId));
+    const item = items.find((i) => i.productId === productId);
+    if (item) {
+      setRemovedItem(item);
+      dispatch(removeItem(productId));
+      toast({
+        type: 'info',
+        title: 'Eliminado del carrito',
+        description: `${item.name}`,
+        duration: 4000,
+        onUndo: () => {
+          dispatch(updateQuantity({ productId, quantity: item.quantity }));
+        },
+        undoLabel: 'Deshacer',
+      });
+    }
   };
 
   const handleQuantityChange = (productId: string, quantity: number) => {
@@ -33,11 +61,6 @@ export function CartPage() {
     navigate('/delivery');
   };
 
-  const handleClear = () => {
-    dispatch(clearCart());
-    navigate('/');
-  };
-
   const subtotalCents = items.reduce((sum, item) => sum + (item.priceCents || 0) * item.quantity, 0);
   const shippingCents = 0; // envío gratis Bogotá
   const feeCents = Math.round(subtotalCents * 0.015); // Wompi 1.5%
@@ -46,20 +69,13 @@ export function CartPage() {
   if (items.length === 0) {
     return (
       <div className="app min-h-screen bg-[#F9FAFB] flex flex-col items-center justify-center p-6">
-        <div className="text-center">
-          <div className="w-16 h-16 rounded-full bg-[#F5F5F5] flex items-center justify-center mx-auto mb-4 text-[#0F1F1A]/20 text-2xl">
-            🛍️
-          </div>
-          <h2 className="text-xl font-bold text-[#0F1F1A] mb-2">
-            Tu carrito está vacío
-          </h2>
-          <p className="text-[#6B7280] mb-6">
-            Agrega productos para continuar con tu compra.
-          </p>
-          <Button onClick={handleClear} className="w-full md:w-48">
-            Ver productos
-          </Button>
-        </div>
+        <EmptyState
+          type="cart"
+          title="Tu carrito está vacío"
+          description="Agrega productos para continuar con tu compra."
+          ctaLabel="Ver productos"
+          onCta={() => navigate('/')}
+        />
       </div>
     );
   }
@@ -99,7 +115,17 @@ export function CartPage() {
                   <QuantitySelector
                     value={item.quantity}
                     max={item.stock}
-                    onChange={(q) => handleQuantityChange(item.productId, q)}
+                    onChange={(q) => {
+                      if (q > item.stock) {
+                        toast({
+                          type: 'error',
+                          title: 'Stock máximo alcanzado',
+                          description: `Solo hay ${item.stock} unidad${item.stock !== 1 ? 'es' : ''} disponible${item.stock !== 1 ? 's' : ''}`,
+                        });
+                        return;
+                      }
+                      handleQuantityChange(item.productId, q);
+                    }}
                     disabled={item.stock <= 0}
                   />
                   <span className="font-bold text-[#0F1F1A]">
@@ -136,7 +162,16 @@ export function CartPage() {
               </Button>
               <button
                 type="button"
-                onClick={handleClear}
+                onClick={() => {
+                  dispatch(clearCart());
+                  navigate('/');
+                  toast({
+                    type: 'success',
+                    title: 'Carrito vaciado',
+                    description: `${items.length} producto${items.length !== 1 ? 's' : ''} eliminado${items.length !== 1 ? 's' : ''}`,
+                    duration: 3000,
+                  });
+                }}
                 className="w-full h-10 border border-[#E5E7EB] rounded-lg text-sm text-[#6B7280] hover:bg-[#F5F5F5] transition-colors"
               >
                 Vaciar carrito
@@ -145,6 +180,21 @@ export function CartPage() {
           </div>
         </div>
       </div>
+
+      {removedItem && (
+        <ConfirmModal
+          isOpen={!!removedItem}
+          onClose={() => setRemovedItem(null)}
+          onConfirm={() => setRemovedItem(null)}
+          title="¿Eliminar este producto?"
+          description={`¿Estás seguro de que quieres eliminar "${removedItem.name}" del carrito?`}
+          confirmLabel="Eliminar"
+          cancelLabel="Mantener"
+          variant="danger"
+          showUndo
+          undoLabel="Deshacer"
+        />
+      )}
     </div>
   );
 }

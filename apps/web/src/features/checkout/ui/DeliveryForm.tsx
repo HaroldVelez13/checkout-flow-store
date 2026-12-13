@@ -19,6 +19,7 @@ import { setDeliveryData, nextStep } from '@/slices/checkoutSlice';
 import { selectCartItems, selectCartTotal } from '@/features/cart/cartSlice';
 import { formatPrice } from '@/shared/lib/format-price';
 import { cn } from '@/shared/lib/utils';
+import { useToast } from '@/components/ui/Toast';
 import type { RootState } from '@/store';
 
 const COLOMBIA_DEPARTAMENTOS = [
@@ -92,6 +93,7 @@ interface DeliveryFormProps {
 export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   const saved = useSelector((state: RootState) => state.checkout.deliveryData);
   const cartItems = useSelector(selectCartItems);
@@ -150,12 +152,20 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
     dispatch(nextStep());
     navigate('/payment');
     onComplete?.();
+    toast({
+      type: 'success',
+      title: 'Dirección guardada ✓',
+      description: 'Tu entrega está lista para continuar al pago.',
+      duration: 3000,
+    });
   };
 
   const inputClass = (field: keyof DeliveryFormData) =>
     cn(
       'w-full h-12 rounded-xl border border-[#E5E7EB] bg-white px-4 text-sm outline-none focus:ring-2 focus:ring-[#0F1F1A] focus:border-transparent placeholder:text-[#9CA3AF]',
-      errors[field] && 'border-red-500 focus:ring-red-500',
+      errors[field]
+        ? 'border-red-500 focus:ring-red-500 animate-shake'
+        : 'transition-all duration-200',
     );
 
   return (
