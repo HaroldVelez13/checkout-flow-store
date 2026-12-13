@@ -3,7 +3,8 @@ import { err, ok, Result } from 'neverthrow';
 import { WompiMerchantsService } from './wompi-merchants.service.js';
 import { WompiTokenizationService } from './wompi-tokenization.service.js';
 import { WompiTransactionsService } from './wompi-transactions.service.js';
-import { WompiResult, WompiError } from '../../../domain/ports.js';
+import { WompiResult } from '../../../domain/ports.js';
+import type { WompiMerchantResponse, WompiError } from './wompi-merchants.service.js';
 
 export interface TokenizeCardInput {
   cardNumber: string;
@@ -44,10 +45,7 @@ export class WompiService {
   ) {}
 
   async getAcceptanceToken(): Promise<
-    Result<
-      { acceptance_token: string; presigned_acceptance: string },
-      Error
-    >
+    Result<WompiMerchantResponse, WompiError>
   > {
     return this.merchants.getAcceptanceToken();
   }

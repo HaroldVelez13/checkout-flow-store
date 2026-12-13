@@ -13,7 +13,7 @@ import {
 import { Transaction } from '../domain/transaction.js';
 import { Delivery } from '../domain/delivery.js';
 import { IdempotencyService } from '../application/services/idempotency.service.js';
-import { WompiService } from '../../adapters/out/wompi/wompi.service.js';
+import { WompiService } from '../adapters/out/wompi/wompi.service.js';
 
 class DomainError extends Error {
   constructor(public readonly kind: string, message: string) {
