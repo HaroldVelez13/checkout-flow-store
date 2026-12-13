@@ -143,7 +143,7 @@ export function CardForm({
               placeholder="4242 4242 4242 4242"
               maxLength={19}
               className={cn(
-                'h-12 w-full pl-4 pr-32 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                'min-h-[44px] h-12 w-full pl-4 pr-32 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                 errors.cardNumber && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
               )}
             />
@@ -173,7 +173,7 @@ export function CardForm({
         </div>
 
         {/* Expiry and CVV grid */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <label className="text-xs font-semibold tracking-wide text-[#0F1F1A] block">
               Expiración
@@ -190,7 +190,7 @@ export function CardForm({
                 placeholder="MM/YY"
                 maxLength={5}
                 className={cn(
-                  'h-12 w-full pl-4 pr-10 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                  'min-h-[44px] h-12 w-full pl-4 pr-10 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                   errors.expMonth && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
                 )}
               />
@@ -220,7 +220,7 @@ export function CardForm({
                 placeholder="123"
                 maxLength={4}
                 className={cn(
-                  'h-12 w-full pl-4 pr-10 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
+                  'min-h-[44px] h-12 w-full pl-4 pr-10 py-3 bg-[#F8F9F8] border border-[#E5E7EB] rounded-xl text-xs font-medium placeholder:text-[#9CA3AF] focus:bg-white focus:border-[#0F1F1A] focus:ring-2 focus:ring-[#B8FF9F]/30 outline-none transition-all shadow-sm hover:shadow-md',
                   errors.cvc && 'border-red-500 focus:border-red-500 focus:ring-red-500/30',
                 )}
               />

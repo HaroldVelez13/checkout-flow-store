@@ -13,6 +13,7 @@ import { setStep, setDeliveryData } from '@/slices/checkoutSlice';
 import { PaymentForm } from '@/features/checkout/components/PaymentForm';
 import { createTransaction, payTransaction, getAcceptanceToken } from '@/features/checkout/infra/transaction.api';
 import { useToast } from '@/components/ui/Toast';
+import { cn } from '@/shared/lib/utils';
 import type { RootState } from '@/store';
 
 export function PaymentPage() {
@@ -301,16 +302,22 @@ export function PaymentPage() {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-      <div className="relative max-w-7xl w-full max-h-[90vh] overflow-auto rounded-2xl bg-white shadow-2xl p-6 z-10">
+    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end justify-center sm:items-center p-4 sm:p-0 lg:p-8">
+      <div
+        className={cn(
+          'relative w-full bg-white z-[110] overflow-y-auto max-h-[90dvh]',
+          'rounded-t-2xl sm:rounded-2xl',
+          'sm:max-w-7xl sm:mx-auto sm:max-h-[90vh] lg:max-h-auto',
+        )}
+      >
         <button
           type="button"
           onClick={() => navigate('/delivery')}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] hover:text-[#0F1F1A] transition-colors z-20"
+          className="absolute top-4 right-4 w-11 h-11 rounded-full border border-[#E5E7EB] flex items-center justify-center text-[#374151] hover:bg-[#F5F5F5] hover:text-[#0F1F1A] transition-colors z-20"
           aria-label="Cerrar pago"
         >
           <svg
-            className="w-4 h-4"
+            className="w-5 h-5"
             fill="none"
             stroke="#374151"
             strokeWidth="2"

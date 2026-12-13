@@ -59,9 +59,9 @@ export function PaymentForm({
       noValidate
       data-lpignore="true"
       data-form-type="other"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10"
+      className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-[1fr_380px] lg:gap-8">
         {/* Left: CardForm */}
         <div className="order-1 lg:order-1">
           <CardForm
@@ -84,7 +84,7 @@ export function PaymentForm({
         </div>
 
         {/* Right: Sticky OrderSummary */}
-        <div className="order-2 lg:order-2 lg:sticky lg:top-24 h-fit">
+        <div className="order-2 lg:order-2 lg:sticky lg:top-4 h-fit">
           <OrderSummary
             items={cartItems}
             subtotalCents={subtotalCents}
