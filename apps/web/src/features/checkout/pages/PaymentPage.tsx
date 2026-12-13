@@ -67,31 +67,71 @@ export function PaymentPage() {
   }, []);
 
   // Easter egg fill: populate test card data directly via state setters (DEV/localhost only)
+  // Toggles between DECLINED 4111 first then APPROVED 4242 for testing both Wompi flows.
   const handleEasterEggFill = useCallback(() => {
-    setCardNumber('4242424242424242');
-    setExpMonth('12');
-    setExpYear('30');
-    setCvc('123');
-    setCardHolder('JUAN PEREZ');
-    if (!deliveryData) {
-      dispatch(
-        setDeliveryData({
-          customerName: 'Juan Pérez',
-          email: 'juan@prueba.co',
-          phoneNumber: '3001234567',
-          addressLine1: 'Calle 85 #12-34 Apto 201',
-          city: 'Bogotá',
-          department: 'Cundinamarca',
-          notes: '',
-        }),
-      );
+    const isTestMode =
+      import.meta.env.DEV ||
+      (typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1'));
+    if (!isTestMode) return;
+
+    const isDeclinedNext =
+      localStorage.getItem('wara_easter_toggle') !== 'approved';
+
+    if (isDeclinedNext) {
+      setCardNumber('4111 1111 1111 1111');
+      setExpMonth('12');
+      setExpYear('30');
+      setCvc('123');
+      setCardHolder('JUAN PEREZ');
+      if (!deliveryData) {
+        dispatch(
+          setDeliveryData({
+            customerName: 'Juan Pérez',
+            email: 'juan@prueba.co',
+            phoneNumber: '3001234567',
+            addressLine1: 'Calle 85 #12-34 Apto 201',
+            city: 'Bogotá',
+            department: 'Cundinamarca',
+            notes: '',
+          }),
+        );
+      }
+      toast({
+        type: 'info',
+        title: '🧪 Datos DECLINED 4111 cargados',
+        description: 'Prueba rechazo → stock queda 13',
+        duration: 4000,
+      });
+      localStorage.setItem('wara_easter_toggle', 'approved');
+    } else {
+      setCardNumber('4242424242424242');
+      setExpMonth('12');
+      setExpYear('30');
+      setCvc('123');
+      setCardHolder('JUAN PEREZ');
+      if (!deliveryData) {
+        dispatch(
+          setDeliveryData({
+            customerName: 'Juan Pérez',
+            email: 'juan@prueba.co',
+            phoneNumber: '3001234567',
+            addressLine1: 'Calle 85 #12-34 Apto 201',
+            city: 'Bogotá',
+            department: 'Cundinamarca',
+            notes: '',
+          }),
+        );
+      }
+      toast({
+        type: 'success',
+        title: '🧪 Datos APPROVED 4242 cargados',
+        description: 'Prueba aprobación → stock baja a 8',
+        duration: 4000,
+      });
+      localStorage.setItem('wara_easter_toggle', 'declined');
     }
-    toast({
-      type: 'success',
-      title: 'Datos prueba Wompi cargados ✓',
-      description: 'Tarjeta 4242 → APPROVED, 4111 → DECLINED',
-      duration: 3000,
-    });
   }, [deliveryData, dispatch, toast]);
 
   // Rate limit countdown cleanup
