@@ -122,9 +122,14 @@ export function PaymentPage() {
       }
 
       const txn = createResult.value;
+      const txId = txn.id;
+      if (!txId) {
+        setIsLoading(false);
+        return;
+      }
 
-      const payResult = await payTransaction(txn.id, {
-        transactionId: txn.id,
+      const payResult = await payTransaction(txId, {
+        transactionId: txId,
         cardToken: 'tok_visa',
         installments: 1,
       });

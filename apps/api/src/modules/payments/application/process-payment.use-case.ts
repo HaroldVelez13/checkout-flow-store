@@ -116,9 +116,11 @@ export class ProcessWompiPaymentUseCase {
     const approveResult = transaction.approve();
     if (approveResult.isErr()) return err(approveResult.error);
 
-    // Stock was already reserved at PENDING creation
-    // (create-transaction.use-case.ts reserveStock). No further stock
-    // mutation is needed on APPROVED to avoid double decrement.
+    // Stock was already decremented at PENDING creation (reserveStock sets
+    // stock = stock - qty, reserved_stock = reserved_stock + qty). On APPROVED
+    // we confirm the sale by zeroing reserved_stock without touching stock
+    // again — this avoids a double decrement. Stock stays at 8 (13 - 5).
+    await this.confirmReservedStock(transaction);
 
     const deliveryResult = Delivery.create({
       transactionId: transaction.id,
@@ -135,6 +137,19 @@ export class ProcessWompiPaymentUseCase {
     if (saveTransactionResult.isErr()) return err(saveTransactionResult.error);
 
     return ok(transaction);
+  }
+
+  private async confirmReservedStock(transaction: Transaction): Promise<void> {
+    const productResult = await this.productRepository.findById(transaction.productId);
+    if (productResult.isErr()) return;
+    const product = productResult.value;
+    if (!product) return;
+    const pricePerUnit = parseInt(product.price.amount, 10);
+    const quantity = pricePerUnit > 0 ? Math.round(transaction.amountInCents / pricePerUnit) : 0;
+    if (quantity > 0) {
+      // Zero reserved_stock without touching stock (already decremented at PENDING).
+      await this.productRepository.confirmStock(transaction.productId, quantity);
+    }
   }
 
   private async handleDeclined(transaction: Transaction): Promise<Result<Transaction, Error>> {

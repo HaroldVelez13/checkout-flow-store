@@ -1,4 +1,5 @@
 import { apiClient, request, ApiError } from '@/shared/api/client';
+import { err, ok } from 'neverthrow';
 import type { Result } from 'neverthrow';
 import type {
   Transaction,
@@ -16,7 +17,15 @@ export async function createTransaction(
   const result = await request<Transaction>(() =>
     apiClient.post('/transactions', input),
   );
-  return result;
+  if (result.isErr()) return result;
+  // Backend returns { success: true, data: { id, ... } }; ensure id is
+  // extracted from the envelope so callers always get a defined transaction id.
+  const raw = result.value as unknown as { data?: Transaction };
+  const txn = raw?.data ?? (result.value as Transaction);
+  if (!txn || !txn.id) {
+    return err(new ApiError('validation_error', 'Transaction id is undefined'));
+  }
+  return ok(txn);
 }
 
 /**

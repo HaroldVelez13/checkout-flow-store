@@ -101,6 +101,18 @@ class MockProductRepository implements ProductRepository {
   async count(): Promise<Result<number, Error>> {
     return ok(this.product ? 1 : 0);
   }
+
+  async decrementStock(): Promise<Result<void, Error>> {
+    return ok(undefined);
+  }
+
+  async incrementStock(): Promise<Result<void, Error>> {
+    return ok(undefined);
+  }
+
+  async confirmStock(): Promise<Result<void, Error>> {
+    return ok(undefined);
+  }
 }
 
 class MockDeliveryRepository implements DeliveryRepository {

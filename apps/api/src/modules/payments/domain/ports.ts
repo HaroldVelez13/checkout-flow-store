@@ -45,6 +45,7 @@ export abstract class ProductRepository {
   abstract count(): Promise<Result<number, Error>>;
   abstract decrementStock(productId: string, quantity: number): Promise<Result<void, Error>>;
   abstract incrementStock(productId: string, quantity: number): Promise<Result<void, Error>>;
+  abstract confirmStock(productId: string, quantity: number): Promise<Result<void, Error>>;
 }
 
 export abstract class PaymentRepository {

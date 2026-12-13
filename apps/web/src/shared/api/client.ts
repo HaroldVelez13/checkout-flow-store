@@ -105,7 +105,10 @@ export async function request<T>(
 ): Promise<Result<T, ApiError>> {
   try {
     const response = await fn();
-    return ok((response as { data: T }).data);
+    // Backend wraps responses as { success: true, data: {...} }; unwrap to
+    // the inner payload so callers receive { id, reference, ... } directly.
+    const body = response as { data?: T; success?: boolean } | T;
+    return ok((body as { data?: T }).data ?? (body as T));
   } catch (error) {
     if (error instanceof ApiError) {
       return err(error);
