@@ -115,7 +115,7 @@ export function CardForm({
         expYear={expYear}
       />
 
-      {rateLimitSeconds && rateLimitSeconds > 0 && (
+      {(rateLimitSeconds ?? 0) > 0 && (
         <div className="mb-4 p-3 bg-[#F5F5F5] border border-[#E5E7EB] rounded-xl text-[#0F1F1A] flex items-center gap-2">
           <Clock className="w-4 h-4 shrink-0" />
           <span className="text-sm font-medium">
