@@ -126,13 +126,13 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   const watchedDept = watch('department') || 'Cundinamarca';
 
   // Easter egg: 4 clicks < 2s on the ⓘ icon left of "Información de contacto"
-  // fills the delivery form. DEV-only (localhost / 127.0.0.1).
+  // fills the delivery form. Enabled via VITE_ENABLE_EASTER env var or DEV.
   const clickRef = useRef({ count: 0, lastTime: 0 });
 
   const handleEasterIconClick = async () => {
     if (
-      !import.meta.env.DEV ||
-      !['localhost', '127.0.0.1'].includes(window.location.hostname)
+      import.meta.env.VITE_ENABLE_EASTER !== 'true' &&
+      !import.meta.env.DEV
     ) {
       return;
     }

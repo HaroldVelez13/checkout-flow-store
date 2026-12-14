@@ -67,14 +67,13 @@ export function PaymentPage() {
     if (errors.cardHolder) setErrors((prev) => { const { cardHolder: _, ...rest } = prev; return rest; });
   }, []);
 
-  // Easter egg fill: populate test card data directly via state setters (DEV/localhost only)
+  // Easter egg fill: populate test card data directly via state setters
   // Toggles between DECLINED 4111 first then APPROVED 4242 for testing both Wompi flows.
+  // Enabled via VITE_ENABLE_EASTER env var or DEV.
   const handleEasterEggFill = useCallback(() => {
     const isTestMode =
-      import.meta.env.DEV ||
-      (typeof window !== 'undefined' &&
-        (window.location.hostname === 'localhost' ||
-          window.location.hostname === '127.0.0.1'));
+      import.meta.env.VITE_ENABLE_EASTER === 'true' ||
+      import.meta.env.DEV;
     if (!isTestMode) return;
 
     const prev = localStorage.getItem('wara_easter_toggle');
