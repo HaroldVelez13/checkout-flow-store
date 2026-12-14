@@ -6,8 +6,15 @@
 
 import { useSelector } from 'react-redux';
 import { selectCartItems } from '@/features/cart/cartSlice';
+import { selectDeliveryData } from '@/slices/checkoutSlice';
 import { CardForm } from '@/features/checkout/components/CardForm';
 import { OrderSummary } from '@/features/checkout/components/OrderSummary';
+import {
+  calculateBaseFee,
+  calculateDeliveryFee,
+  calculateTotal,
+  calculateWompiFee,
+} from '@/features/checkout/domain/fees';
 
 interface PaymentFormProps {
   cardNumber: string;
@@ -45,13 +52,24 @@ export function PaymentForm({
   rateLimitSeconds,
 }: PaymentFormProps) {
   const cartItems = useSelector(selectCartItems);
+  const deliveryData = useSelector(selectDeliveryData);
 
   const subtotalCents = cartItems.reduce(
     (sum, item) => sum + (item.priceCents || 0) * item.quantity,
     0,
   );
-  const feeCents = Math.round(subtotalCents * 0.015);
-  const computedTotal = subtotalCents + feeCents;
+  const baseFeeCents = calculateBaseFee(subtotalCents);
+  const wompiFeeCents = calculateWompiFee(subtotalCents);
+  const deliveryFeeCents = calculateDeliveryFee(
+    subtotalCents,
+    deliveryData?.city ?? 'Bogotá',
+  );
+  const computedTotal = calculateTotal(
+    subtotalCents,
+    baseFeeCents,
+    wompiFeeCents,
+    deliveryFeeCents,
+  );
 
   return (
     <form
@@ -88,7 +106,9 @@ export function PaymentForm({
           <OrderSummary
             items={cartItems}
             subtotalCents={subtotalCents}
-            feeCents={feeCents}
+            baseFeeCents={baseFeeCents}
+            wompiFeeCents={wompiFeeCents}
+            deliveryFeeCents={deliveryFeeCents}
             totalCents={computedTotal}
           />
         </div>

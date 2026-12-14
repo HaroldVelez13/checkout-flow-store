@@ -18,14 +18,18 @@ interface OrderSummaryItem {
 interface OrderSummaryProps {
   items: OrderSummaryItem[];
   subtotalCents: number;
-  feeCents: number;
+  baseFeeCents: number;
+  wompiFeeCents: number;
+  deliveryFeeCents: number;
   totalCents: number;
 }
 
 export function OrderSummary({
   items,
   subtotalCents,
-  feeCents,
+  baseFeeCents,
+  wompiFeeCents,
+  deliveryFeeCents,
   totalCents,
 }: OrderSummaryProps) {
   return (
@@ -83,9 +87,21 @@ export function OrderSummary({
           </span>
         </div>
         <div className="flex justify-between items-center gap-1 text-[11px]">
+          <span className="text-[#6B7280]">Base 5%</span>
+          <span className="font-medium text-[#0F1F1A]">
+            {formatPrice(baseFeeCents)}
+          </span>
+        </div>
+        <div className="flex justify-between items-center gap-1 text-[11px]">
           <span className="text-[#6B7280]">Tarifa Wompi (1.5%)</span>
           <span className="font-medium text-[#0F1F1A]">
-            {formatPrice(feeCents)}
+            {formatPrice(wompiFeeCents)}
+          </span>
+        </div>
+        <div className="flex justify-between items-center gap-1 text-[11px]">
+          <span className="text-[#6B7280]">Envío Bogotá</span>
+          <span className="font-medium text-[#0F1F1A]">
+            {formatPrice(deliveryFeeCents)}
           </span>
         </div>
         <div className="flex justify-between items-baseline gap-1 mt-2 border-t-2 border-[#0F1F1A] pt-2">

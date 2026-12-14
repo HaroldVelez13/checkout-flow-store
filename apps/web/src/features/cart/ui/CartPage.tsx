@@ -13,6 +13,7 @@ import { selectCartItems, selectCartCount } from '@/features/cart/cartSlice';
 import { QuantitySelector } from './QuantitySelector';
 import { StockBadge } from './StockBadge.tsx';
 import { FeeBreakdown } from '@/features/checkout/ui/FeeBreakdown';
+import { calculateBaseFee, calculateDeliveryFee, calculateWompiFee, calculateTotal } from '@/features/checkout/domain/fees';
 import { Button } from '@/shared/ui/Button';
 import { formatPrice } from '@/shared/lib/format-price';
 import { useToast } from '@/components/ui/Toast';
@@ -62,9 +63,15 @@ export function CartPage() {
   };
 
   const subtotalCents = items.reduce((sum, item) => sum + (item.priceCents || 0) * item.quantity, 0);
-  const shippingCents = 0; // envío gratis Bogotá
-  const feeCents = Math.round(subtotalCents * 0.015); // Wompi 1.5%
-  const totalCents = subtotalCents + shippingCents + feeCents;
+  const baseFeeCents = calculateBaseFee(subtotalCents);
+  const wompiFeeCents = calculateWompiFee(subtotalCents);
+  const deliveryFeeCents = calculateDeliveryFee(subtotalCents, 'Bogotá');
+  const totalCents = calculateTotal(
+    subtotalCents,
+    baseFeeCents,
+    wompiFeeCents,
+    deliveryFeeCents,
+  );
 
   if (items.length === 0) {
     return (
@@ -149,8 +156,9 @@ export function CartPage() {
               <h3 className="text-lg font-bold text-[#0F1F1A]">Resumen del pedido</h3>
               <FeeBreakdown
                 subtotalCents={subtotalCents}
-                shippingCents={shippingCents}
-                feeCents={feeCents}
+                baseFeeCents={baseFeeCents}
+                wompiFeeCents={wompiFeeCents}
+                deliveryFeeCents={deliveryFeeCents}
                 totalCents={totalCents}
               />
               <Button

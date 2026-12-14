@@ -44,8 +44,20 @@ export interface Transaction {
 export interface CreateTransactionInput {
   productId: string;
   quantity: number;
-  customerEmail: string;
-  customerName: string;
+  customer: {
+    name: string;
+    email: string;
+    phone: string;
+    address: string;
+    city: string;
+    departamento: string;
+  };
+  delivery: {
+    address: string;
+    city: string;
+    departamento: string;
+    quantity: number;
+  };
   acceptanceToken: string;
 }
 

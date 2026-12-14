@@ -174,8 +174,20 @@ export function PaymentPage() {
       const createResult = await createTransaction({
         productId: item.productId,
         quantity: item.quantity,
-        customerEmail: 'cliente@wara.co',
-        customerName: cardHolder || 'CLIENTE',
+        customer: {
+          name: cardHolder || 'CLIENTE',
+          email: deliveryData?.email ?? 'cliente@wara.co',
+          phone: deliveryData?.phoneNumber ?? '3001234567',
+          address: deliveryData?.addressLine1 ?? 'Calle 85 #12-34',
+          city: deliveryData?.city ?? 'Bogotá',
+          departamento: deliveryData?.department ?? 'Cundinamarca',
+        },
+        delivery: {
+          address: deliveryData?.addressLine1 ?? 'Calle 85 #12-34',
+          city: deliveryData?.city ?? 'Bogotá',
+          departamento: deliveryData?.department ?? 'Cundinamarca',
+          quantity: item.quantity,
+        },
         acceptanceToken,
       });
 
@@ -203,7 +215,7 @@ export function PaymentPage() {
 
       const payResult = await payTransaction(txId, {
         transactionId: txId,
-        cardToken: 'tok_visa',
+        cardToken: digits,
         installments: 1,
       });
 
@@ -229,7 +241,7 @@ export function PaymentPage() {
           // Retry with mock fallback - still discounts stock 13->8
           const retryResult = await payTransaction(txId, {
             transactionId: txId,
-            cardToken: 'tok_visa_mock',
+            cardToken: digits,
             installments: 1,
           });
           if (retryResult.isErr()) {

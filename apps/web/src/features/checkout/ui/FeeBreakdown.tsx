@@ -1,5 +1,5 @@
 /**
- * FeeBreakdown - desglose de cargos del pedido (Wompi 1.5%).
+ * FeeBreakdown - desglose de cargos del pedido (base 5% + Wompi 1.5% + envío).
  * Pure: same props => same output. All amounts in cents.
  */
 
@@ -7,15 +7,17 @@ import { formatPrice } from '@/shared/lib/format-price';
 
 interface FeeBreakdownProps {
   subtotalCents: number;
-  shippingCents: number;
-  feeCents: number;
+  baseFeeCents: number;
+  wompiFeeCents: number;
+  deliveryFeeCents: number;
   totalCents: number;
 }
 
 export function FeeBreakdown({
   subtotalCents,
-  shippingCents,
-  feeCents,
+  baseFeeCents,
+  wompiFeeCents,
+  deliveryFeeCents,
   totalCents,
 }: FeeBreakdownProps) {
   return (
@@ -25,14 +27,16 @@ export function FeeBreakdown({
         <span>{formatPrice(subtotalCents)}</span>
       </div>
       <div className="flex items-center justify-between text-sm text-[#6B7280]">
-        <span>Envío</span>
-        <span>
-          {shippingCents === 0 ? 'Gratis' : formatPrice(shippingCents)}
-        </span>
+        <span>Base 5%</span>
+        <span>{formatPrice(baseFeeCents)}</span>
       </div>
       <div className="flex items-center justify-between text-sm text-[#6B7280]">
         <span>Comisión Wompi 1.5%</span>
-        <span>{formatPrice(feeCents)}</span>
+        <span>{formatPrice(wompiFeeCents)}</span>
+      </div>
+      <div className="flex items-center justify-between text-sm text-[#6B7280]">
+        <span>Envío Bogotá</span>
+        <span>{formatPrice(deliveryFeeCents)}</span>
       </div>
       <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB]">
         <span className="font-bold text-[#0F1F1A]">Total</span>

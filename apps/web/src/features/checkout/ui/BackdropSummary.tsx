@@ -18,6 +18,7 @@ import {
   calculateBaseFee,
   calculateDeliveryFee,
   calculateTotal,
+  calculateWompiFee,
   formatMoneyCents,
 } from '@/features/checkout/domain/fees';
 import { FeeBreakdown } from '@/features/checkout/components/FeeBreakdown';
@@ -51,6 +52,7 @@ export function BackdropSummary({
 
   const productAmountCents = unitPriceCents * quantity;
   const baseFeeCents = calculateBaseFee(productAmountCents);
+  const wompiFeeCents = calculateWompiFee(productAmountCents);
   const deliveryFeeCents = calculateDeliveryFee(
     productAmountCents,
     paymentForm?.city ?? DELIVERY_CITY,
@@ -58,6 +60,7 @@ export function BackdropSummary({
   const totalCents = calculateTotal(
     productAmountCents,
     baseFeeCents,
+    wompiFeeCents,
     deliveryFeeCents,
   );
 
@@ -123,8 +126,9 @@ export function BackdropSummary({
 
             <FeeBreakdown
               subtotalCents={productAmountCents}
-              shippingCents={deliveryFeeCents}
-              feeCents={baseFeeCents}
+              baseFeeCents={baseFeeCents}
+              wompiFeeCents={wompiFeeCents}
+              deliveryFeeCents={deliveryFeeCents}
               totalCents={totalCents}
             />
           </CardContent>

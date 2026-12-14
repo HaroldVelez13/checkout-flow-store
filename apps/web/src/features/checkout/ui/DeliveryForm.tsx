@@ -20,6 +20,7 @@ import { selectCartItems, selectCartTotal } from '@/features/cart/cartSlice';
 import { formatPrice } from '@/shared/lib/format-price';
 import { cn } from '@/shared/lib/utils';
 import { useToast } from '@/components/ui/Toast';
+import { calculateBaseFee, calculateDeliveryFee, calculateWompiFee, calculateTotal } from '@/features/checkout/domain/fees';
 import type { RootState } from '@/store';
 
 const COLOMBIA_DEPARTAMENTOS = [
@@ -100,8 +101,16 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   const cartTotal = useSelector(selectCartTotal);
 
   const subtotalCents = cartTotal;
-  const feeCents = Math.round(subtotalCents * 0.015);
-  const totalCents = subtotalCents + feeCents;
+  const baseFeeCents = calculateBaseFee(subtotalCents);
+  const wompiFeeCents = calculateWompiFee(subtotalCents);
+  const watchedCity = saved?.city ?? 'Bogotá';
+  const deliveryFeeCents = calculateDeliveryFee(subtotalCents, watchedCity);
+  const totalCents = calculateTotal(
+    subtotalCents,
+    baseFeeCents,
+    wompiFeeCents,
+    deliveryFeeCents,
+  );
 
   const {
     register,
@@ -122,7 +131,6 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
     },
   });
 
-  const watchedCity = watch('city') || 'Bogotá';
   const watchedDept = watch('department') || 'Cundinamarca';
 
   const clickRef = useRef({ count: 0, timer: null as ReturnType<typeof setTimeout> | null });
@@ -465,6 +473,22 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
             </div>
             <div className="flex justify-between items-center gap-1 text-[11px]">
               <span className="text-[#6B7280] flex items-center gap-1">
+                Base 5%
+                <span className="group relative">
+                  <Info className="w-2.5 h-2.5 cursor-help text-[#6B7280]" />
+                  <span
+                    className="absolute right-0 top-6 w-48 p-2 bg-[#0F1F1A] text-white text-[10px] rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10"
+                  >
+                    Comisión base plataforma 5%
+                  </span>
+                </span>
+              </span>
+              <span className="font-medium text-[#0F1F1A]">
+                {formatPrice(baseFeeCents)}
+              </span>
+            </div>
+            <div className="flex justify-between items-center gap-1 text-[11px]">
+              <span className="text-[#6B7280] flex items-center gap-1">
                 Tarifa Wompi (1.5%)
                 <span className="group relative">
                   <Info className="w-2.5 h-2.5 cursor-help text-[#6B7280]" />
@@ -476,7 +500,13 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                 </span>
               </span>
               <span className="font-medium text-[#0F1F1A]">
-                {formatPrice(feeCents)}
+                {formatPrice(wompiFeeCents)}
+              </span>
+            </div>
+            <div className="flex justify-between items-center gap-1 text-[11px]">
+              <span className="text-[#6B7280]">Envío Bogotá</span>
+              <span className="font-medium text-[#0F1F1A]">
+                {formatPrice(deliveryFeeCents)}
               </span>
             </div>
             <div className="flex justify-between items-baseline gap-1 mt-2 border-t-2 border-[#0F1F1A] pt-2">

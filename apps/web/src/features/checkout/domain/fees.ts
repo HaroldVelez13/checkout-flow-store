@@ -12,10 +12,22 @@ import {
 } from '@/shared/constants/fees';
 
 /**
+ * Wompi processing fee percent (1.5%).
+ */
+export const WOMPI_FEE_PERCENT = 0.015;
+
+/**
  * Calculate base fee (BASE_FEE_PERCENT of product amount, always added).
  */
 export function calculateBaseFee(productAmountCents: number): number {
   return Math.round(productAmountCents * BASE_FEE_PERCENT);
+}
+
+/**
+ * Calculate Wompi processing fee (WOMPI_FEE_PERCENT of product amount).
+ */
+export function calculateWompiFee(productAmountCents: number): number {
+  return Math.round(productAmountCents * WOMPI_FEE_PERCENT);
 }
 
 /**
@@ -34,14 +46,16 @@ export function calculateDeliveryFee(
 }
 
 /**
- * Calculate total: product + base fee + delivery fee.
+ * Calculate total: product + base fee + Wompi fee + delivery fee.
+ * Matches backend create-transaction use-case amountInCents calculation.
  */
 export function calculateTotal(
   productAmountCents: number,
   baseFeeCents: number,
+  wompiFeeCents: number,
   deliveryFeeCents: number,
 ): number {
-  return productAmountCents + baseFeeCents + deliveryFeeCents;
+  return productAmountCents + baseFeeCents + wompiFeeCents + deliveryFeeCents;
 }
 
 /**

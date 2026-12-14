@@ -2,6 +2,7 @@ import {
   calculateBaseFee,
   calculateDeliveryFee,
   calculateTotal,
+  calculateWompiFee,
   formatMoneyCents,
 } from '@/features/checkout/domain/fees.js';
 
@@ -38,18 +39,20 @@ describe('Fee calculation business logic', () => {
   });
 
   describe('calculateTotal', () => {
-    it('should sum product + base fee + delivery fee', () => {
+    it('should sum product + base fee + Wompi fee + delivery fee', () => {
       const product = 500000;
       const base = calculateBaseFee(product); // 25000
+      const wompi = calculateWompiFee(product); // 7500
       const delivery = calculateDeliveryFee(product, 'bogota'); // 6500
-      expect(calculateTotal(product, base, delivery)).toBe(531500);
+      expect(calculateTotal(product, base, wompi, delivery)).toBe(539000);
     });
 
     it('should calculate total with free delivery', () => {
       const product = 15000000;
       const base = calculateBaseFee(product); // 750000
+      const wompi = calculateWompiFee(product); // 225000
       const delivery = 0;
-      expect(calculateTotal(product, base, delivery)).toBe(15750000);
+      expect(calculateTotal(product, base, wompi, delivery)).toBe(15975000);
     });
   });
 
