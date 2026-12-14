@@ -249,14 +249,14 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             {/* Sección Contacto */}
             <div className="space-y-5">
-              <div className="relative flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-[#0F1F1A]">
-                  Información de contacto
-                </h2>
+              <div className="flex items-center gap-2">
                 <Info
-                  className="absolute -left-8 top-1/2 -translate-y-1/2 w-5 h-5 text-[#0F1F1A]/40 hover:text-[#0F1F1A] cursor-pointer transition-colors"
+                  className="w-5 h-5 text-[#0F1F1A]/60 shrink-0 cursor-pointer transition-colors"
                   onClick={handleEasterIconClick}
                 />
+                <h2 className="text-base font-semibold text-[#0F1F1A]">
+                  Información de contacto
+                </h2>
               </div>
 
               <div className="space-y-5">
