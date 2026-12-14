@@ -26,9 +26,6 @@ interface CardFormProps {
   onExpiryChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onCvcChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onHolderChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  isLoading?: boolean;
-  onSubmit: () => void;
-  isFormValid: boolean;
   onEasterEggFill?: () => void;
   rateLimitSeconds?: number;
 }
@@ -44,9 +41,6 @@ export function CardForm({
   onExpiryChange,
   onCvcChange,
   onHolderChange,
-  isLoading = false,
-  onSubmit,
-  isFormValid,
   onEasterEggFill,
   rateLimitSeconds,
 }: CardFormProps) {
@@ -265,29 +259,6 @@ export function CardForm({
           </div>
         </div>
       </div>
-
-      {/* Pay button */}
-      <button
-        type="button"
-        onClick={onSubmit}
-        disabled={!isFormValid || isLoading}
-        className={cn(
-          'h-12 w-full rounded-full bg-[#0F1F1A] text-white text-xs font-semibold flex items-center justify-center gap-2.5 shadow-[0_8px_20px_rgba(15,31,26,0.25)] hover:bg-black hover:shadow-[0_12px_28px_rgba(15,31,26,0.3)] hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200',
-        )
-      }
-      >
-        {isLoading ? (
-          <>
-            <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            Procesando...
-          </>
-        ) : (
-          <>
-            <Lock className="w-4 h-4" />
-            Pagar con Wompi
-          </>
-        )}
-      </button>
 
       {/* Trust section */}
       <div className="mt-6 flex flex-col items-center gap-3">

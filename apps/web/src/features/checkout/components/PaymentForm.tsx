@@ -79,7 +79,7 @@ export function PaymentForm({
       data-form-type="other"
       className="w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-10"
     >
-      <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-[1fr_380px] lg:gap-8">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:gap-8">
         {/* Left: CardForm */}
         <div className="order-1 lg:order-1">
           <CardForm
@@ -93,16 +93,13 @@ export function PaymentForm({
             onExpiryChange={onExpiryChange}
             onCvcChange={onCvcChange}
             onHolderChange={onHolderChange}
-            isLoading={isLoading}
-            onSubmit={onSubmit}
-            isFormValid={isFormValid}
             onEasterEggFill={onEasterEggFill}
             rateLimitSeconds={rateLimitSeconds}
           />
         </div>
 
-        {/* Right: Sticky OrderSummary */}
-        <div className="order-2 lg:order-2 lg:sticky lg:top-4 h-fit">
+        {/* Right: Sticky OrderSummary with Pay button */}
+        <div className="order-2 lg:order-2 lg:sticky lg:top-0 h-fit">
           <OrderSummary
             items={cartItems}
             subtotalCents={subtotalCents}
@@ -110,6 +107,9 @@ export function PaymentForm({
             wompiFeeCents={wompiFeeCents}
             deliveryFeeCents={deliveryFeeCents}
             totalCents={computedTotal}
+            onSubmit={onSubmit}
+            isFormValid={isFormValid}
+            isLoading={isLoading}
           />
         </div>
       </div>

@@ -188,9 +188,6 @@ export function CardDeliveryModal({
               }}
               onCvcChange={(e) => setCardField('cvc', e.target.value.replace(/\D/g, '').slice(0, 4))}
               onHolderChange={(e) => setCardField('cardHolder', e.target.value.toUpperCase())}
-              isLoading={false}
-              onSubmit={() => handleSubmit({ preventDefault: () => {} } as React.FormEvent)}
-              isFormValid={isFormValid}
             />
             <DeliveryForm
               customerName={deliveryFormData.customerName}

@@ -5,6 +5,7 @@
  */
 
 import { formatPrice } from '@/shared/lib/format-price';
+import { cn } from '@/shared/lib/utils';
 import { Lock } from 'lucide-react';
 
 interface OrderSummaryItem {
@@ -22,6 +23,9 @@ interface OrderSummaryProps {
   wompiFeeCents: number;
   deliveryFeeCents: number;
   totalCents: number;
+  onSubmit?: () => void;
+  isFormValid?: boolean;
+  isLoading?: boolean;
 }
 
 export function OrderSummary({
@@ -31,6 +35,9 @@ export function OrderSummary({
   wompiFeeCents,
   deliveryFeeCents,
   totalCents,
+  onSubmit,
+  isFormValid,
+  isLoading = false,
 }: OrderSummaryProps) {
   return (
     <div className="bg-[#F8F9F8] rounded-2xl border border-[#E5E7EB] p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
@@ -116,6 +123,30 @@ export function OrderSummary({
         <Lock className="w-3 h-3 shrink-0" />
         <span>Pago seguro encriptado • 30 días devoluciones</span>
       </div>
+
+      {onSubmit && (
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={!isFormValid || isLoading}
+          className={cn(
+            'mt-6 w-full h-12 rounded-full bg-[#0F1F1A] text-white text-xs font-semibold flex items-center justify-center gap-2.5 shadow-[0_8px_20px_rgba(15,31,26,0.25)] hover:bg-black hover:shadow-[0_12px_28px_rgba(15,31,26,0.3)] hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200',
+          )
+        }
+        >
+          {isLoading ? (
+            <>
+              <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+              Procesando...
+            </>
+          ) : (
+            <>
+              <Lock className="w-4 h-4" />
+              Pagar con Wompi
+            </>
+          )}
+        </button>
+      )}
     </div>
   );
 }
