@@ -256,6 +256,37 @@ export class TypeOrmProductRepository implements ProductRepository {
       );
     }
   }
+
+  async atomicReserveStock(productId: string, quantity: number, version: number): Promise<Result<void, Error>> {
+    try {
+      const updateResult = await this.repository.query(
+        'UPDATE products SET stock = stock - $1, "reservedStock" = "reservedStock" + $1, version = version + 1 WHERE id = $2 AND stock >= $3 AND version = $4 RETURNING *',
+        [quantity, productId, quantity, version],
+      );
+      const affectedRows = (updateResult as any)?.length ?? (updateResult as any)?.rowCount ?? 0;
+      if (affectedRows === 0) {
+        return err(
+          new PersistenceError(
+            'insufficient_stock',
+            'Insufficient stock available or concurrent modification detected',
+          ),
+        );
+      }
+      return ok(undefined);
+    } catch (error) {
+      if (error instanceof QueryFailedError) {
+        return err(
+          new PersistenceError(
+            'query_failed',
+            `Failed to reserve stock: ${error.message}`,
+          ),
+        );
+      }
+      return err(
+        new PersistenceError('unknown', `Failed to reserve stock: ${error}`),
+      );
+    }
+  }
 }
 
 export { PRODUCT_REPOSITORY };

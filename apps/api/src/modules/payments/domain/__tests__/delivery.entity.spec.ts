@@ -27,7 +27,7 @@ describe('Delivery entity', () => {
     const result = Delivery.create({ ...validProps(), address: '   ' });
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect(result.error.kind).toBe('invalid_address');
+      expect((result.error as unknown as { kind: string }).kind).toBe('invalid_address');
     }
   });
 
@@ -55,7 +55,7 @@ describe('Delivery entity', () => {
     const result = createResult.value.deliver();
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect(result.error.kind).toBe('invalid_transition');
+      expect((result.error as unknown as { kind: string }).kind).toBe('invalid_transition');
     }
   });
 });

@@ -16,6 +16,7 @@ describe('TransactionMapper', () => {
       orm.customerId = 'cust-123';
       orm.wompiId = 'wompi-123';
       orm.acceptanceToken = 'token-123';
+      orm.quantity = 1;
       orm.version = 1;
       orm.createdAt = new Date('2024-01-01');
       orm.updatedAt = new Date('2024-01-02');
@@ -49,6 +50,7 @@ describe('TransactionMapper', () => {
       orm.customerId = null;
       orm.wompiId = null;
       orm.acceptanceToken = null;
+      orm.quantity = 1;
       orm.version = 1;
 
       const result = TransactionMapper.toDomain(orm);

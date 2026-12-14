@@ -26,7 +26,7 @@ describe('Customer entity', () => {
     const result = Customer.create({ ...validProps(), email: 'not-an-email' });
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect(result.error.kind).toBe('invalid_email');
+      expect((result.error as unknown as { kind: string }).kind).toBe('invalid_email');
     }
   });
 
@@ -34,7 +34,7 @@ describe('Customer entity', () => {
     const result = Customer.create({ ...validProps(), name: '   ' });
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect(result.error.kind).toBe('invalid_name');
+      expect((result.error as unknown as { kind: string }).kind).toBe('invalid_name');
     }
   });
 });

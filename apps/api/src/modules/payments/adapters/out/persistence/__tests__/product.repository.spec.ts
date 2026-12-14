@@ -56,7 +56,7 @@ describe('TypeOrmProductRepository', () => {
       expect(productResult.isOk()).toBe(true);
       if (!productResult.isOk()) throw new Error('Setup failed');
 
-      const queryError = new QueryFailedError('query', [], undefined as any);
+      const queryError = new QueryFailedError('query', [], new Error('db error'));
       mockRepo.save.mockRejectedValue(queryError);
 
       const result = await repository.save(productResult.value);
@@ -124,7 +124,7 @@ describe('TypeOrmProductRepository', () => {
     });
 
     it('should return QueryFailedError when findById fails', async () => {
-      const queryError = new QueryFailedError('query', [], undefined as any);
+      const queryError = new QueryFailedError('query', [], new Error('db error'));
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findById('prod-123');
@@ -193,7 +193,7 @@ describe('TypeOrmProductRepository', () => {
     });
 
     it('should return QueryFailedError when findAll fails', async () => {
-      const queryError = new QueryFailedError('query', [], undefined as any);
+      const queryError = new QueryFailedError('query', [], new Error('db error'));
       const qb = {
         andWhere: vi.fn().mockReturnThis(),
         skip: vi.fn().mockReturnThis(),

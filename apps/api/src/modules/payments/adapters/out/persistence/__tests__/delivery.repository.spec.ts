@@ -55,7 +55,7 @@ describe('TypeOrmDeliveryRepository', () => {
       expect(deliveryResult.isOk()).toBe(true);
       if (!deliveryResult.isOk()) throw new Error('Setup failed');
 
-      const queryError = new QueryFailedError('query', [], undefined as any);
+      const queryError = new QueryFailedError('query', [], new Error('db error'));
       mockRepo.save.mockRejectedValue(queryError);
 
       const result = await repository.save(deliveryResult.value);
@@ -125,7 +125,7 @@ describe('TypeOrmDeliveryRepository', () => {
     });
 
     it('should return QueryFailedError when findById fails', async () => {
-      const queryError = new QueryFailedError('query', [], undefined as any);
+      const queryError = new QueryFailedError('query', [], new Error('db error'));
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findById('del-123');
@@ -172,7 +172,7 @@ describe('TypeOrmDeliveryRepository', () => {
     });
 
     it('should return QueryFailedError when findByTransactionId fails', async () => {
-      const queryError = new QueryFailedError('query', [], undefined as any);
+      const queryError = new QueryFailedError('query', [], new Error('db error'));
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findByTransactionId('txn-123');

@@ -5,13 +5,16 @@ import {
   PRODUCT_REPOSITORY,
   CUSTOMER_REPOSITORY,
   TRANSACTION_REPOSITORY,
+  DELIVERY_REPOSITORY,
   ProductRepository,
   CustomerRepository,
   TransactionRepository,
+  DeliveryRepository,
 } from '../../domain/ports.js';
 import { Product } from '../../domain/product.js';
 import { Customer } from '../../domain/customer.js';
 import { Transaction } from '../../domain/transaction.js';
+import { Delivery } from '../../domain/delivery.js';
 import { Money } from '../../domain/value-objects/money.vo.js';
 import { Stock } from '../../domain/value-objects/stock.vo.js';
 
@@ -74,6 +77,11 @@ class MockDataSource {
 }
 
 class MockAntiFraudService {
+  ipAttempts = new Map<string, number[]>();
+  cardFailures = new Map<string, number[]>();
+  now = () => Date.now();
+  prune = (timestamps: number[], windowMs: number) => timestamps.filter((t) => t > Date.now() - windowMs);
+  recordAttempt = (_map: Map<string, number[]>, _key: string, _windowMs: number) => {};
   check = (_: any) => ok(undefined as any);
   recordCardFailure = (_: string) => {};
 }
@@ -83,10 +91,35 @@ class MockIdempotencyService {
     execute();
 }
 
+class MockDeliveryRepository implements DeliveryRepository {
+  private savedDeliveries: Delivery[] = [];
+  private saveError: Error | null = null;
+
+  setSaveError(error: Error | null) {
+    this.saveError = error;
+  }
+
+  async save(delivery: Delivery): Promise<Result<void, Error>> {
+    if (this.saveError) return err(this.saveError);
+    this.savedDeliveries.push(delivery);
+    return ok(undefined);
+  }
+
+  async findById(): Promise<Result<Delivery | null, Error>> {
+    return ok(null);
+  }
+
+  async findByTransactionId(): Promise<Result<Delivery | null, Error>> {
+    return ok(null);
+  }
+}
+
 class MockProductRepository implements ProductRepository {
   private product: Product | null = null;
   private saveError: Error | null = null;
   private findError: Error | null = null;
+  private atomicReserveStockResult: Result<void, Error> | null = null;
+  private atomicReserveStockError: Error | null = null;
 
   setProduct(product: Product | null) {
     this.product = product;
@@ -98,6 +131,10 @@ class MockProductRepository implements ProductRepository {
 
   setFindError(error: Error | null) {
     this.findError = error;
+  }
+
+  setAtomicReserveStockResult(result: Result<void, Error> | null) {
+    this.atomicReserveStockResult = result;
   }
 
   async save(): Promise<Result<void, Error>> {
@@ -127,6 +164,11 @@ class MockProductRepository implements ProductRepository {
   }
 
   async confirmStock(): Promise<Result<void, Error>> {
+    return ok(undefined);
+  }
+
+  async atomicReserveStock(): Promise<Result<void, Error>> {
+    if (this.atomicReserveStockResult) return this.atomicReserveStockResult;
     return ok(undefined);
   }
 }
@@ -236,21 +278,21 @@ describe('CreateTransactionUseCase', () => {
   let productRepo: MockProductRepository;
   let customerRepo: MockCustomerRepository;
   let transactionRepo: MockTransactionRepository;
+  let deliveryRepo: MockDeliveryRepository;
   let useCase: CreateTransactionUseCase;
 
-  function createUseCase(queryImpl: (sql: string, params?: any[]) => Promise<any>) {
-    const dataSource = new MockDataSource(queryImpl);
+  function createUseCase(_queryImpl: (sql: string, params?: any[]) => Promise<any>) {
     productRepo = new MockProductRepository();
     customerRepo = new MockCustomerRepository();
     transactionRepo = new MockTransactionRepository();
+    deliveryRepo = new MockDeliveryRepository();
     useCase = new CreateTransactionUseCase(
       productRepo as unknown as ProductRepository,
       customerRepo as unknown as CustomerRepository,
       transactionRepo as unknown as TransactionRepository,
-      undefined as any,
-      dataSource as any,
-      new MockAntiFraudService(),
-      new MockIdempotencyService(),
+      deliveryRepo as unknown as DeliveryRepository,
+      new MockAntiFraudService() as any,
+      new MockIdempotencyService() as any,
     );
   }
 
@@ -286,7 +328,8 @@ describe('CreateTransactionUseCase', () => {
     expect(result.isOk()).toBe(true);
     if (result.isOk()) {
       expect(result.value.reference.startsWith('ORDER-')).toBe(true);
-      expect(result.value.amountInCents).toBe(20000);
+      // 10000 * 2 = 20000 subtotal + 5% base (1000) + 1.5% wompi (300) + 6500 delivery = 27800
+      expect(result.value.amountInCents).toBe(27800);
       expect(result.value.status).toBe('PENDING');
       expect(result.value.customerId).toBeDefined();
     }
@@ -421,21 +464,13 @@ describe('CreateTransactionUseCase', () => {
   });
 
   it('should handle race condition - only one concurrent reservation succeeds', async () => {
-    let updateCallCount = 0;
-    createUseCase(async (sql: string) => {
-      if (sql.trim().startsWith('SELECT')) {
-        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 1, version: updateCallCount === 0 ? 1 : 2 }];
-      }
-      if (sql.trim().startsWith('UPDATE')) {
-        updateCallCount++;
-        return { affectedRows: updateCallCount === 1 ? 1 : 0 };
-      }
-      return {};
-    });
+    createUseCase(async () => {});
     const product = makeProduct({ stockValue: 1, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setCustomer(null);
 
+    // First call succeeds
+    productRepo.setAtomicReserveStockResult(ok(undefined));
     const result1 = await useCase.execute({
       productId: 'prod-123',
       quantity: 1,
@@ -451,6 +486,8 @@ describe('CreateTransactionUseCase', () => {
       acceptanceToken: 'tok_123',
     });
 
+    // Second call fails (simulating concurrent modification)
+    productRepo.setAtomicReserveStockResult(err(new Error('concurrent modification detected')));
     const result2 = await useCase.execute({
       productId: 'prod-123',
       quantity: 1,
@@ -506,12 +543,10 @@ describe('CreateTransactionUseCase', () => {
   });
 
   it('should handle QueryFailedError with duplicate reference code 23505', async () => {
-    createUseCase(async () => {
-      throw Object.assign(new Error('duplicate key'), { code: '23505' });
-    });
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setCustomer(null);
+    transactionRepo.setReferenceExists(true);
 
     const result = await useCase.execute({
       productId: 'prod-123',
@@ -526,18 +561,18 @@ describe('CreateTransactionUseCase', () => {
       deliveryCity: 'Bogota',
       deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
+      reference: 'ORDER-existing',
     });
 
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect((result.error as Error).message).toContain('duplicate');
+      expect((result.error as Error).message).toContain('already exists');
     }
   });
 
   it('should handle QueryFailedError with non-duplicate code', async () => {
-    createUseCase(async () => {
-      throw new QueryFailedError('SELECT ...', [], { code: '42P01', message: 'db error' });
-    });
+    createUseCase(async () => {});
+    productRepo.setAtomicReserveStockResult(err(Object.assign(new Error('db error'), { kind: 'query_failed' })));
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setCustomer(null);
@@ -559,7 +594,7 @@ describe('CreateTransactionUseCase', () => {
 
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect((result.error as Error).kind).toBe('query_failed');
+      expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
     }
   });
 
@@ -609,6 +644,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'newcustomer@example.com',
       customerName: 'New Customer',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -616,9 +658,8 @@ describe('CreateTransactionUseCase', () => {
   });
 
   it('should handle unknown error (non-QueryFailedError)', async () => {
-    createUseCase(async () => {
-      throw new Error('unexpected error');
-    });
+    createUseCase(async () => {});
+    productRepo.setAtomicReserveStockResult(err(new Error('unexpected error')));
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setCustomer(null);
@@ -767,17 +808,7 @@ describe('CreateTransactionUseCase', () => {
   });
 
   it('should handle optimistic lock conflict on stock update', async () => {
-    // Simulate version mismatch: SELECT returns version=1, UPDATE expects version=1 but row was updated to version=2
-    createUseCase(async (sql: string) => {
-      if (sql.trim().startsWith('SELECT')) {
-        return [{ id: 'prod-123', name: 'Test', price: '10000', stock: 100, version: 1 }];
-      }
-      if (sql.trim().startsWith('UPDATE')) {
-        // Version mismatch: affectedRows=0 because version changed
-        return { affectedRows: 0 };
-      }
-      return {};
-    });
+    productRepo.setAtomicReserveStockResult(err(new Error('concurrent modification detected')));
     const product = makeProduct({ stockValue: 100, priceAmount: '10000' });
     productRepo.setProduct(product);
     customerRepo.setCustomer(null);

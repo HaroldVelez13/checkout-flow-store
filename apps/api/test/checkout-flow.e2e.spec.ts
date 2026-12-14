@@ -84,7 +84,7 @@ describe('Checkout flow E2E - Wompi acceptance token (sandbox)', () => {
       status: 200,
       statusText: 'OK',
       headers: {},
-      config: {},
+      config: {} as any,
     };
     httpService.get = vi.fn().mockReturnValue(of(mockResponse));
 

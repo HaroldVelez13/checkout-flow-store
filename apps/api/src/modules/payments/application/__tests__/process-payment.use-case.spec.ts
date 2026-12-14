@@ -22,6 +22,7 @@ import { TransactionStatus } from '../../domain/transaction.js';
 import { DeliveryStatus } from '../../domain/delivery.js';
 import { Money } from '../../domain/value-objects/money.vo.js';
 import { Stock } from '../../domain/value-objects/stock.vo.js';
+import { WompiService } from '../../adapters/out/wompi/wompi.service.js';
 
 class MockIdempotencyService {
   withIdempotency = async (_key: string, execute: () => Promise<any>) =>
@@ -94,8 +95,8 @@ class MockProductRepository implements ProductRepository {
     return ok(this.product);
   }
 
-  async findByReference(): Promise<Result<Transaction | null, Error>> {
-    return ok(null);
+  async findAll(): Promise<Result<{ data: Product[]; meta: { total: number; page: number; limit: number; pages: number; hasNext: boolean; hasPrev: boolean } }, Error>> {
+    return ok({ data: this.product ? [this.product] : [], meta: { total: 0, page: 1, limit: 12, pages: 0, hasNext: false, hasPrev: false } });
   }
 
   async count(): Promise<Result<number, Error>> {
@@ -111,6 +112,10 @@ class MockProductRepository implements ProductRepository {
   }
 
   async confirmStock(): Promise<Result<void, Error>> {
+    return ok(undefined);
+  }
+
+  async atomicReserveStock(): Promise<Result<void, Error>> {
     return ok(undefined);
   }
 }
@@ -212,7 +217,7 @@ function makeProduct(props: {
   if (stockResult.isErr() || priceResult.isErr()) {
     throw new Error('Failed to create test product');
   }
-  return Product.create({
+  const productResult = Product.create({
     id: props.id ?? 'prod-123',
     name: 'Test Product',
     description: 'A test product',
@@ -220,7 +225,9 @@ function makeProduct(props: {
     price: priceResult.value,
     stock: stockResult.value,
     imageUrl: 'https://example.com/image.jpg',
-  }).value as Product;
+  });
+  if (productResult.isErr()) throw new Error('Failed to create test product');
+  return productResult.value as Product;
 }
 
 function makeTransaction(props: {
@@ -232,7 +239,7 @@ function makeTransaction(props: {
   id?: string;
 }): Transaction {
   const product = makeProduct({ stockValue: 100, priceAmount: '1000' });
-  return Transaction.create({
+  const txnResult = Transaction.create({
     id: props.id ?? 'txn-123',
     reference: props.reference ?? 'ORDER-test',
     amountInCents: props.amountInCents,
@@ -241,7 +248,9 @@ function makeTransaction(props: {
     productId: props.productId,
     customerId: props.customerId,
     quantity: 1,
-  }).value as Transaction;
+  });
+  if (txnResult.isErr()) throw new Error('Failed to create test transaction');
+  return txnResult.value as Transaction;
 }
 
 describe('ProcessWompiPaymentUseCase', () => {
@@ -263,8 +272,8 @@ describe('ProcessWompiPaymentUseCase', () => {
       productRepo as unknown as ProductRepository,
       deliveryRepo as unknown as DeliveryRepository,
       customerRepo as unknown as CustomerRepository,
-      wompiGateway as unknown as WompiGateway,
-      new MockIdempotencyService(),
+      wompiGateway as unknown as WompiService,
+      new MockIdempotencyService() as any,
     );
   });
 
@@ -272,7 +281,10 @@ describe('ProcessWompiPaymentUseCase', () => {
     const customerResult = Customer.create({
       email: 'test@example.com',
       name: 'John Doe',
+      phone: '3001234567',
       address: 'Calle 123 #45-67',
+      city: 'Bogota',
+      departamento: 'Cundinamarca',
     });
     expect(customerResult.isOk()).toBe(true);
     if (!customerResult.isOk()) {
@@ -292,7 +304,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isOk()).toBe(true);
@@ -303,12 +314,14 @@ describe('ProcessWompiPaymentUseCase', () => {
     const deliveries = deliveryRepo.getSavedDeliveries();
     expect(deliveries.length).toBeGreaterThan(0);
   });
-
   it('should decline a PENDING transaction on DECLINED status', async () => {
     const customerResult = Customer.create({
       email: 'test@example.com',
       name: 'John Doe',
+      phone: '3001234567',
       address: 'Calle 123 #45-67',
+      city: 'Bogota',
+      departamento: 'Cundinamarca',
     });
     expect(customerResult.isOk()).toBe(true);
     if (!customerResult.isOk()) {
@@ -328,7 +341,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isOk()).toBe(true);
@@ -341,7 +353,10 @@ describe('ProcessWompiPaymentUseCase', () => {
     const customerResult = Customer.create({
       email: 'test@example.com',
       name: 'John Doe',
+      phone: '3001234567',
       address: 'Calle 123 #45-67',
+      city: 'Bogota',
+      departamento: 'Cundinamarca',
     });
     expect(customerResult.isOk()).toBe(true);
     if (!customerResult.isOk()) {
@@ -361,7 +376,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isOk()).toBe(true);
@@ -376,7 +390,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: 'nonexistent',
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -391,6 +404,7 @@ describe('ProcessWompiPaymentUseCase', () => {
       status: TransactionStatus.APPROVED,
       productId: 'prod-123',
       customerId: 'cust-123',
+      quantity: 1,
     });
     expect(restoreResult.isOk()).toBe(true);
     if (!restoreResult.isOk()) {
@@ -402,12 +416,11 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
-      expect((result.error as Error).kind).toBe('invalid_status');
+      expect((result.error as unknown as { kind: string }).kind).toBe('invalid_status');
     }
   });
 
@@ -422,7 +435,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -433,7 +445,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: 'txn-123',
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -449,7 +460,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -469,7 +479,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -486,7 +495,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -504,18 +512,24 @@ describe('ProcessWompiPaymentUseCase', () => {
     transactionRepo.setTransaction(transaction);
     productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
     customerRepo.setCustomer(
-      Customer.create({
-        email: 'test@example.com',
-        name: 'John Doe',
-        address: 'Calle 123 #45-67',
-      }).value as Customer,
+      (() => {
+        const c = Customer.create({
+          email: 'test@example.com',
+          name: 'John Doe',
+          phone: '3001234567',
+          address: 'Calle 123 #45-67',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+        });
+        if (c.isErr()) throw new Error('Setup failed');
+        return c.value;
+      })() as Customer,
     );
     productRepo.setFindError(new Error('db connection error'));
     wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -530,17 +544,23 @@ describe('ProcessWompiPaymentUseCase', () => {
     transactionRepo.setTransaction(transaction);
     productRepo.setProduct(null);
     customerRepo.setCustomer(
-      Customer.create({
-        email: 'test@example.com',
-        name: 'John Doe',
-        address: 'Calle 123 #45-67',
-      }).value as Customer,
+      (() => {
+        const c = Customer.create({
+          email: 'test@example.com',
+          name: 'John Doe',
+          phone: '3001234567',
+          address: 'Calle 123 #45-67',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+        });
+        if (c.isErr()) throw new Error('Setup failed');
+        return c.value;
+      })() as Customer,
     );
     wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -559,17 +579,23 @@ describe('ProcessWompiPaymentUseCase', () => {
     productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
     productRepo.setSaveError(new Error('save failed'));
     customerRepo.setCustomer(
-      Customer.create({
-        email: 'test@example.com',
-        name: 'John Doe',
-        address: 'Calle 123 #45-67',
-      }).value as Customer,
+      (() => {
+        const c = Customer.create({
+          email: 'test@example.com',
+          name: 'John Doe',
+          phone: '3001234567',
+          address: 'Calle 123 #45-67',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+        });
+        if (c.isErr()) throw new Error('Setup failed');
+        return c.value;
+      })() as Customer,
     );
     wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     // Note: productRepository.save is not called during APPROVED flow
@@ -587,17 +613,23 @@ describe('ProcessWompiPaymentUseCase', () => {
     productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
     deliveryRepo.setSaveError(new Error('save failed'));
     customerRepo.setCustomer(
-      Customer.create({
-        email: 'test@example.com',
-        name: 'John Doe',
-        address: 'Calle 123 #45-67',
-      }).value as Customer,
+      (() => {
+        const c = Customer.create({
+          email: 'test@example.com',
+          name: 'John Doe',
+          phone: '3001234567',
+          address: 'Calle 123 #45-67',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+        });
+        if (c.isErr()) throw new Error('Setup failed');
+        return c.value;
+      })() as Customer,
     );
     wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -613,17 +645,23 @@ describe('ProcessWompiPaymentUseCase', () => {
     transactionRepo.setSaveError(new Error('save failed'));
     productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
     customerRepo.setCustomer(
-      Customer.create({
-        email: 'test@example.com',
-        name: 'John Doe',
-        address: 'Calle 123 #45-67',
-      }).value as Customer,
+      (() => {
+        const c = Customer.create({
+          email: 'test@example.com',
+          name: 'John Doe',
+          phone: '3001234567',
+          address: 'Calle 123 #45-67',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+        });
+        if (c.isErr()) throw new Error('Setup failed');
+        return c.value;
+      })() as Customer,
     );
     wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -638,12 +676,12 @@ describe('ProcessWompiPaymentUseCase', () => {
     // First approve, then try to decline (should fail because not PENDING)
     const approveResult = transaction.approve();
     expect(approveResult.isOk()).toBe(true);
-    transactionRepo.setTransaction(approveResult.value);
+    if (approveResult.isErr()) throw new Error('Setup failed');
+    transactionRepo.setTransaction(transaction);
     wompiGateway.setChargeResult(ok({ id: 'wompi-2', status: 'DECLINED' }));
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -658,12 +696,12 @@ describe('ProcessWompiPaymentUseCase', () => {
     // First approve, then try to fail (should fail because not PENDING)
     const approveResult = transaction.approve();
     expect(approveResult.isOk()).toBe(true);
-    transactionRepo.setTransaction(approveResult.value);
+    if (approveResult.isErr()) throw new Error('Setup failed');
+    transactionRepo.setTransaction(transaction);
     wompiGateway.setChargeResult(ok({ id: 'wompi-3', status: 'FAILED' }));
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
@@ -673,7 +711,10 @@ describe('ProcessWompiPaymentUseCase', () => {
     const customerResult = Customer.create({
       email: 'test@example.com',
       name: 'John Doe',
+      phone: '3001234567',
       address: 'Calle 123 #45-67',
+      city: 'Bogota',
+      departamento: 'Cundinamarca',
     });
     expect(customerResult.isOk()).toBe(true);
     if (!customerResult.isOk()) {
@@ -693,7 +734,6 @@ describe('ProcessWompiPaymentUseCase', () => {
 
     const result = await useCase.execute({
       transactionId: transaction.id,
-      wompiGateway,
     });
 
     expect(result.isErr()).toBe(true);
