@@ -4,6 +4,7 @@ import {
   ValidationPipe,
   Logger,
   BadRequestException,
+  INestApplication,
 } from '@nestjs/common';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { buildSwaggerDocument } from './config/swagger.config.js';
@@ -11,7 +12,9 @@ import { setupSecurity } from './config/security.config.js';
 
 const logger = new Logger('Bootstrap');
 
-async function bootstrap() {
+let appPromise: Promise<INestApplication> | null = null;
+
+async function bootstrap(): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
@@ -45,6 +48,21 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api', { exclude: ['docs', 'api/docs'] });
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.init();
+  return app;
 }
-await bootstrap();
+
+function getApp(): Promise<INestApplication> {
+  if (!appPromise) {
+    appPromise = bootstrap();
+  }
+  return appPromise;
+}
+
+export default async function handler(req: any, res: any): Promise<void> {
+  const app = await getApp();
+  const expressApp = (app.getHttpAdapter() as {
+    getInstance: () => (r: any, s: any) => void;
+  }).getInstance();
+  expressApp(req, res);
+}
