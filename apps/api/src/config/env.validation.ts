@@ -79,8 +79,8 @@ export const envValidationSchema = {
         });
       }
 
-      // Required infrastructure vars
-      for (const key of ['POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'DATABASE_URL', 'VITE_API_URL']) {
+      // Required infrastructure vars (POSTGRES_* are optional; VITE_API_URL is frontend-only)
+      for (const key of ['DATABASE_URL']) {
         if (!value[key]) {
           issues.push({ path: [key], message: `${key} is required` });
         }
