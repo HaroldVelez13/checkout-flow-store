@@ -8,6 +8,7 @@
  * trust badges, CTA con icono ArrowRight.
  */
 
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -105,9 +106,11 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<DeliveryFormData>({
     resolver: zodResolver(deliverySchema),
+    mode: 'onBlur',
     defaultValues: {
       customerName: saved?.customerName ?? '',
       email: saved?.email ?? '',
@@ -120,6 +123,19 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   });
 
   const watchedDept = watch('department') || 'Cundinamarca';
+
+  // Sync Redux deliveryData (set by Easter egg) into react-hook-form state
+  useEffect(() => {
+    if (saved) {
+      setValue('customerName', saved.customerName, { shouldValidate: true });
+      setValue('email', saved.email, { shouldValidate: true });
+      setValue('phoneNumber', saved.phoneNumber, { shouldValidate: true });
+      setValue('addressLine1', saved.addressLine1, { shouldValidate: true });
+      setValue('city', saved.city, { shouldValidate: true });
+      setValue('department', saved.department, { shouldValidate: true });
+      setValue('notes', saved.notes ?? '', { shouldValidate: true });
+    }
+  }, [saved, setValue]);
 
   const onSubmit = (data: DeliveryFormData) => {
     dispatch(setDeliveryData({ ...data, notes: data.notes ?? '' }));

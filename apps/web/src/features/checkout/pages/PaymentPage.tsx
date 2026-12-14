@@ -77,10 +77,10 @@ export function PaymentPage() {
           window.location.hostname === '127.0.0.1'));
     if (!isTestMode) return;
 
-    const isDeclinedNext =
-      localStorage.getItem('wara_easter_toggle') !== 'approved';
+    const prev = localStorage.getItem('wara_easter_toggle');
+    const isDeclined = prev !== 'declined';
 
-    if (isDeclinedNext) {
+    if (isDeclined) {
       setCardNumber('4111 1111 1111 1111');
       setExpMonth('12');
       setExpYear('30');
@@ -105,7 +105,7 @@ export function PaymentPage() {
         description: 'Prueba rechazo → stock queda 13',
         duration: 4000,
       });
-      localStorage.setItem('wara_easter_toggle', 'approved');
+      localStorage.setItem('wara_easter_toggle', 'declined');
     } else {
       setCardNumber('4242424242424242');
       setExpMonth('12');
@@ -131,7 +131,7 @@ export function PaymentPage() {
         description: 'Prueba aprobación → stock baja a 8',
         duration: 4000,
       });
-      localStorage.setItem('wara_easter_toggle', 'declined');
+      localStorage.setItem('wara_easter_toggle', 'approved');
     }
   }, [deliveryData, dispatch, toast]);
 
