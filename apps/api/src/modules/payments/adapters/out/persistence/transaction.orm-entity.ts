@@ -4,15 +4,11 @@ import {
   CreateDateColumn,
   Entity,
   Index,
-  JoinColumn,
-  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   VersionColumn,
 } from 'typeorm';
 import { TransactionStatus } from '../../../domain/transaction.js';
-import { ProductOrm } from './product.orm-entity.js';
-import { CustomerOrm } from './customer.orm-entity.js';
 
 @Entity('transactions')
 @Index(['reference'], { unique: true })
@@ -36,12 +32,10 @@ export class TransactionOrm {
   @Column()
   status: TransactionStatus;
 
-  @ManyToOne(() => ProductOrm)
-  @JoinColumn({ name: 'productId' })
+  @Column({ type: 'uuid' })
   productId: string;
 
-  @ManyToOne(() => CustomerOrm)
-  @JoinColumn({ name: 'customerId' })
+  @Column({ type: 'uuid', nullable: true })
   customerId: string | null;
 
   @Column({ nullable: true, type: 'varchar' })

@@ -123,6 +123,7 @@ class MockProductRepository implements ProductRepository {
 class MockDeliveryRepository implements DeliveryRepository {
   private savedDeliveries: Delivery[] = [];
   private saveError: Error | null = null;
+  private findByTransactionIdResult: Result<Delivery | null, Error> = ok(null);
 
   setSaveError(error: Error | null) {
     this.saveError = error;
@@ -143,7 +144,11 @@ class MockDeliveryRepository implements DeliveryRepository {
   }
 
   async findByTransactionId(): Promise<Result<Delivery | null, Error>> {
-    return ok(null);
+    return this.findByTransactionIdResult;
+  }
+
+  setFindByTransactionIdResult(result: Result<Delivery | null, Error>) {
+    this.findByTransactionIdResult = result;
   }
 }
 
@@ -302,6 +307,21 @@ describe('ProcessWompiPaymentUseCase', () => {
     customerRepo.setCustomer(customer);
     wompiGateway.setChargeResult(ok({ id: 'wompi-1', status: 'APPROVED' }));
 
+    // Pre-existing delivery from create-transaction (PENDING)
+    const existingDelivery = Delivery.create({
+      transactionId: transaction.id,
+      customerId: customer.id,
+      address: 'Calle 123 #45-67',
+      city: 'Bogota',
+      departamento: 'Cundinamarca',
+      quantity: 1,
+      status: DeliveryStatus.PENDING,
+    });
+    expect(existingDelivery.isOk()).toBe(true);
+    if (existingDelivery.isOk()) {
+      deliveryRepo.setFindByTransactionIdResult(ok(existingDelivery.value));
+    }
+
     const result = await useCase.execute({
       transactionId: transaction.id,
     });
@@ -311,8 +331,12 @@ describe('ProcessWompiPaymentUseCase', () => {
       expect(result.value.status).toBe(TransactionStatus.APPROVED);
     }
 
+    // Delivery should have been shipped (status changed from PENDING)
     const deliveries = deliveryRepo.getSavedDeliveries();
     expect(deliveries.length).toBeGreaterThan(0);
+    if (deliveries.length > 0) {
+      expect(deliveries[0].status).toBe(DeliveryStatus.SHIPPED);
+    }
   });
   it('should decline a PENDING transaction on DECLINED status', async () => {
     const customerResult = Customer.create({
@@ -612,6 +636,22 @@ describe('ProcessWompiPaymentUseCase', () => {
     transactionRepo.setTransaction(transaction);
     productRepo.setProduct(makeProduct({ stockValue: 100, priceAmount: '1000' }));
     deliveryRepo.setSaveError(new Error('save failed'));
+
+    // Pre-existing delivery from create-transaction (PENDING)
+    const existingDelivery = Delivery.create({
+      transactionId: transaction.id,
+      customerId: 'cust-123',
+      address: 'Calle 123 #45-67',
+      city: 'Bogota',
+      departamento: 'Cundinamarca',
+      quantity: 1,
+      status: DeliveryStatus.PENDING,
+    });
+    expect(existingDelivery.isOk()).toBe(true);
+    if (existingDelivery.isOk()) {
+      deliveryRepo.setFindByTransactionIdResult(ok(existingDelivery.value));
+    }
+
     customerRepo.setCustomer(
       (() => {
         const c = Customer.create({

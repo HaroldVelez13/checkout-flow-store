@@ -121,18 +121,21 @@ export class ProcessWompiPaymentUseCase {
     const confirmResult = await this.confirmReservedStock(transaction);
     if (confirmResult.isErr()) return err(confirmResult.error);
 
-    const deliveryResult = Delivery.create({
-      transactionId: transaction.id,
-      customerId: transaction.customerId ?? '',
-      address: customer.address,
-      city: 'Bogota',
-      departamento: 'Cundinamarca',
-      quantity: transaction.quantity,
-    });
-    if (deliveryResult.isErr()) return err(deliveryResult.error);
-
-    const saveDeliveryResult = await this.deliveryRepository.save(deliveryResult.value);
-    if (saveDeliveryResult.isErr()) return err(saveDeliveryResult.error);
+    // Delivery was already created during create-transaction (PENDING).
+    // Find it and advance to SHIPPED instead of creating a duplicate.
+    const existingDelivery = await this.deliveryRepository.findByTransactionId(
+      transaction.id,
+    );
+    if (existingDelivery.isErr()) return err(existingDelivery.error);
+    const delivery = existingDelivery.value;
+    if (delivery) {
+      const shipResult = delivery.ship();
+      if (shipResult.isErr()) return err(shipResult.error);
+      const saveDeliveryResult = await this.deliveryRepository.save(
+        shipResult.value,
+      );
+      if (saveDeliveryResult.isErr()) return err(saveDeliveryResult.error);
+    }
 
     const saveTransactionResult = await this.transactionRepository.save(transaction);
     if (saveTransactionResult.isErr()) return err(saveTransactionResult.error);
