@@ -43,6 +43,9 @@
     "typeorm": "^1.1.4",
     "uuid": "^14.0.3"
   },
+  "engines": {
+    "node": "22.x"
+  },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
     "@nestjs/mau": "^0.2.6",

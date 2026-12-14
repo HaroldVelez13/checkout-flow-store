@@ -2,11 +2,20 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 
-const app = await NestFactory.create(AppModule);
+let appPromise: Promise<any> | null = null;
 
-app.setGlobalPrefix('api');
-app.enableCors({ origin: process.env.CORS_ORIGIN || '*' });
+const getHandler = async () => {
+  if (!appPromise) {
+    const app = await NestFactory.create(AppModule);
+    app.setGlobalPrefix('api');
+    app.enableCors({ origin: process.env.CORS_ORIGIN || '*' });
+    await app.init();
+    appPromise = app.getHttpAdapter().getInstance();
+  }
+  return appPromise;
+};
 
-await app.init();
-
-export default app.getHttpAdapter().getInstance();
+export default async function handler(req: any, res: any) {
+  const expressApp = await getHandler();
+  expressApp(req, res);
+}
