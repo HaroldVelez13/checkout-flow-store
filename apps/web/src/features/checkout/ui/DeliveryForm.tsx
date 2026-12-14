@@ -8,7 +8,6 @@
  * trust badges, CTA con icono ArrowRight.
  */
 
-import { useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -59,16 +58,6 @@ const COLOMBIA_DEPARTAMENTOS = [
   'Vichada',
 ] as const;
 
-const TEST_DATA = {
-  customerName: 'Juan Pérez',
-  email: 'juan@prueba.co',
-  phoneNumber: '3001234567',
-  addressLine1: 'Calle 85 #12-34 Apto 201',
-  department: 'Cundinamarca',
-  city: 'Bogotá',
-  notes: 'Dejar en portería - timbre 201',
-} as const;
-
 const deliverySchema = z.object({
   customerName: z
     .string()
@@ -115,7 +104,6 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   const {
     register,
     handleSubmit,
-    reset,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<DeliveryFormData>({
@@ -132,28 +120,6 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   });
 
   const watchedDept = watch('department') || 'Cundinamarca';
-
-  const clickRef = useRef({ count: 0, timer: null as ReturnType<typeof setTimeout> | null });
-  const isTestMode =
-    import.meta.env.DEV ||
-    (typeof window !== 'undefined' &&
-      (window.location.hostname === 'localhost' ||
-        window.location.hostname === '127.0.0.1'));
-
-  const handleInfoClick = () => {
-    if (!isTestMode) return;
-    const now = clickRef.current;
-    now.count += 1;
-    if (now.timer) clearTimeout(now.timer);
-    now.timer = setTimeout(() => {
-      now.count = 0;
-    }, 2000);
-    if (now.count >= 4) {
-      now.count = 0;
-      if (now.timer) clearTimeout(now.timer);
-      reset(TEST_DATA);
-    }
-  };
 
   const onSubmit = (data: DeliveryFormData) => {
     dispatch(setDeliveryData({ ...data, notes: data.notes ?? '' }));
@@ -188,19 +154,6 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
                 <h2 className="text-lg font-semibold text-[#0F1F1A]">
                   Información de contacto
                 </h2>
-                <div className="group relative">
-                  <button
-                    type="button"
-                    onClick={handleInfoClick}
-                    className="w-5 h-5 rounded-full bg-[#F8F9F8] border border-[#E5E7EB] flex items-center justify-center text-[#6B7280] hover:text-[#0F1F1A] hover:border-[#0F1F1A] transition-colors cursor-pointer"
-                  >
-                    <Info className="w-3 h-3" />
-                  </button>
-                  <div className="absolute right-0 top-7 w-64 p-3 bg-[#0F1F1A] text-white text-xs rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
-                    Usamos tu nombre y contacto para confirmar tu pedido y
-                    coordinar la entrega con la transportadora.
-                  </div>
-                </div>
               </div>
 
               <div className="space-y-5">

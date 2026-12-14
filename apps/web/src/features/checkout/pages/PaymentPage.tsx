@@ -135,6 +135,14 @@ export function PaymentPage() {
     }
   }, [deliveryData, dispatch, toast]);
 
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, []);
+
   // Rate limit countdown cleanup
   useEffect(() => {
     return () => {
@@ -317,9 +325,9 @@ export function PaymentPage() {
     <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-end justify-center sm:items-center p-4 sm:p-0 lg:p-8">
       <div
         className={cn(
-          'relative w-full bg-white z-[110] overflow-y-auto max-h-[90dvh]',
+          'relative w-full bg-white z-[110] overflow-y-auto max-h-[100dvh]',
           'rounded-t-2xl sm:rounded-2xl',
-          'sm:max-w-7xl sm:mx-auto sm:max-h-[90vh] lg:max-h-auto',
+          'w-[90%] sm:100vw md:90vw max-w-[960px] mx-auto',
         )}
       >
         <button
