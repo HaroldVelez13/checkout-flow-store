@@ -8,7 +8,7 @@
  * trust badges, CTA con icono ArrowRight.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -107,6 +107,7 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
     handleSubmit,
     watch,
     setValue,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<DeliveryFormData>({
     resolver: zodResolver(deliverySchema),
@@ -123,6 +124,88 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
   });
 
   const watchedDept = watch('department') || 'Cundinamarca';
+
+  // Easter egg: 4 clicks < 2s on the ⓘ icon left of "Información de contacto"
+  // fills the delivery form. DEV-only (localhost / 127.0.0.1).
+  const clickRef = useRef({ count: 0, lastTime: 0 });
+
+  const handleEasterIconClick = async () => {
+    if (
+      !import.meta.env.DEV ||
+      !['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ) {
+      return;
+    }
+
+    const now = Date.now();
+    if (now - clickRef.current.lastTime > 2000) {
+      clickRef.current.count = 0;
+    }
+    clickRef.current.count++;
+    clickRef.current.lastTime = now;
+
+    if (clickRef.current.count >= 4) {
+      clickRef.current.count = 0;
+      await triggerEasterEgg();
+    }
+  };
+
+  const triggerEasterEgg = async () => {
+    const prev = localStorage.getItem('wara_easter_toggle');
+    const isDeclined = prev !== 'declined';
+    localStorage.setItem(
+      'wara_easter_toggle',
+      isDeclined ? 'declined' : 'approved',
+    );
+
+    // Llenar todo el formulario con react-hook-form
+    setValue(
+      'customerName',
+      'Juan Perez',
+      { shouldValidate: true, shouldDirty: true, shouldTouch: true },
+    );
+    setValue(
+      'email',
+      'juan@prueba.co',
+      { shouldValidate: true, shouldDirty: true, shouldTouch: true },
+    );
+    setValue(
+      'phoneNumber',
+      '3001234567',
+      { shouldValidate: true, shouldDirty: true, shouldTouch: true },
+    );
+    setValue(
+      'addressLine1',
+      'Calle 85 #12-34 Apto 201',
+      { shouldValidate: true, shouldDirty: true, shouldTouch: true },
+    );
+    setValue(
+      'city',
+      'Bogotá',
+      { shouldValidate: true, shouldDirty: true, shouldTouch: true },
+    );
+    setValue(
+      'department',
+      'Cundinamarca',
+      { shouldValidate: true, shouldDirty: true, shouldTouch: true },
+    );
+
+    // Sync con Redux para que PaymentPage lo lea
+    dispatch(
+      setDeliveryData({
+        customerName: 'Juan Perez',
+        email: 'juan@prueba.co',
+        phoneNumber: '3001234567',
+        addressLine1: 'Calle 85 #12-34 Apto 201',
+        city: 'Bogotá',
+        department: 'Cundinamarca',
+        notes: '',
+      }),
+    );
+
+    // Quitar errores de validación (rojos)
+    await trigger();
+  };
 
   // Sync Redux deliveryData (set by Easter egg) into react-hook-form state
   useEffect(() => {
@@ -166,10 +249,14 @@ export function DeliveryForm({ onComplete }: DeliveryFormProps = {}) {
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             {/* Sección Contacto */}
             <div className="space-y-5">
-              <div className="flex items-center justify-between">
+              <div className="relative flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-[#0F1F1A]">
                   Información de contacto
                 </h2>
+                <Info
+                  className="absolute -left-8 top-1/2 -translate-y-1/2 w-5 h-5 text-[#0F1F1A]/40 hover:text-[#0F1F1A] cursor-pointer transition-colors"
+                  onClick={handleEasterIconClick}
+                />
               </div>
 
               <div className="space-y-5">
