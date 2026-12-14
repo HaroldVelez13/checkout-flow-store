@@ -9,35 +9,35 @@ import {
 } from '../../../domain/ports.js';
 import { err, ok, Result } from 'neverthrow';
 import { Transaction, TransactionStatus } from '../../../domain/entities/transaction.entity.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 describe('TransactionsController', () => {
   let controller: TransactionsController;
-  let mockCreateTransactionUseCase: jest.Mocked<CreateTransactionUseCase>;
-  let mockProcessWompiPaymentUseCase: jest.Mocked<ProcessWompiPaymentUseCase>;
-  let mockTransactionRepository: jest.Mocked<TransactionRepository>;
-  let mockIdempotencyService: jest.Mocked<{
+  let mockCreateTransactionUseCase: vi.Mocked<CreateTransactionUseCase>;
+  let mockProcessWompiPaymentUseCase: vi.Mocked<ProcessWompiPaymentUseCase>;
+  let mockTransactionRepository: vi.Mocked<TransactionRepository>;
+  let mockIdempotencyService: vi.Mocked<{
     withIdempotency: <T>(key: string, execute: () => Promise<Result<T, Error>>) => Promise<Result<T, Error>>;
   }>;
 
   beforeEach(async () => {
     mockCreateTransactionUseCase = {
-      execute: jest.fn(),
-    } as unknown as jest.Mocked<CreateTransactionUseCase>;
+      execute: vi.fn(),
+    } as unknown as vi.Mocked<CreateTransactionUseCase>;
 
     mockProcessWompiPaymentUseCase = {
-      execute: jest.fn(),
-    } as unknown as jest.Mocked<ProcessWompiPaymentUseCase>;
+      execute: vi.fn(),
+    } as unknown as vi.Mocked<ProcessWompiPaymentUseCase>;
 
     mockTransactionRepository = {
-      findById: jest.fn(),
-      findByReference: jest.fn(),
-      save: jest.fn(),
-    } as unknown as jest.Mocked<TransactionRepository>;
+      findById: vi.fn(),
+      findByReference: vi.fn(),
+      save: vi.fn(),
+    } as unknown as vi.Mocked<TransactionRepository>;
 
     mockIdempotencyService = {
-      withIdempotency: jest.fn(async <T>(key: string, execute: () => Promise<Result<T, Error>>) => execute()),
-    } as unknown as jest.Mocked<{
+      withIdempotency: vi.fn(async <T>(key: string, execute: () => Promise<Result<T, Error>>) => execute()),
+    } as unknown as vi.Mocked<{
       withIdempotency: <T>(key: string, execute: () => Promise<Result<T, Error>>) => Promise<Result<T, Error>>;
     }>;
 
@@ -90,7 +90,9 @@ describe('TransactionsController', () => {
         customerName: 'John Doe',
         acceptanceToken: 'token_123',
         cardToken: undefined,
-        idempotencyKey: expect.any(String),
+        idempotencyKey: undefined,
+        ip: undefined,
+        cardNumberLast4: undefined,
       });
     });
 

@@ -1,7 +1,7 @@
 import { err, ok, Result } from 'neverthrow';
 import { IdempotencyService } from '../idempotency.service.js';
 import type { IdempotencyRecord } from '../../../adapters/out/persistence/api-idempotency.repository.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 describe('IdempotencyService', () => {
   let mockRepository: any;
@@ -9,9 +9,9 @@ describe('IdempotencyService', () => {
 
   beforeEach(() => {
     mockRepository = {
-      findByKey: jest.fn(() => Promise.resolve(ok(null))),
-      createProcessing: jest.fn(() => Promise.resolve(ok(undefined))),
-      complete: jest.fn(() => Promise.resolve(ok(undefined))),
+      findByKey: vi.fn(() => Promise.resolve(ok(null))),
+      createProcessing: vi.fn(() => Promise.resolve(ok(undefined))),
+      complete: vi.fn(() => Promise.resolve(ok(undefined))),
     };
     service = new IdempotencyService(mockRepository);
   });
@@ -44,7 +44,7 @@ describe('IdempotencyService', () => {
   });
 
   it('withIdempotency should execute and save completed on success', async () => {
-    const execute = jest.fn(() => Promise.resolve(ok({ data: 'result' })));
+    const execute = vi.fn(() => Promise.resolve(ok({ data: 'result' })));
     mockRepository.findByKey.mockResolvedValue(ok(null));
 
     const result = await service.withIdempotency('key-1', execute);
@@ -58,7 +58,7 @@ describe('IdempotencyService', () => {
   });
 
   it('withIdempotency should return cached completed result', async () => {
-    const execute = jest.fn();
+    const execute = vi.fn();
     mockRepository.findByKey.mockResolvedValue(
       ok({ idempotencyKey: 'key-1', reference: 'ref-1', result: { cached: true }, status: 'COMPLETED' }),
     );

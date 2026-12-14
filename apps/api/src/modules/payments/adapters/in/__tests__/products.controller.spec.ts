@@ -2,18 +2,20 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ProductsController } from '../products.controller.js';
 import { ProductRepository, PRODUCT_REPOSITORY } from '../../../domain/ports.js';
 import { err, ok } from 'neverthrow';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 describe('ProductsController', () => {
   let controller: ProductsController;
-  let mockProductRepository: jest.Mocked<ProductRepository>;
+  let mockProductRepository: vi.Mocked<ProductRepository>;
 
   beforeEach(async () => {
     mockProductRepository = {
-      findById: jest.fn(),
-      save: jest.fn(),
-      findAll: jest.fn(),
-    } as unknown as jest.Mocked<ProductRepository>;
+      findById: vi.fn(),
+      save: vi.fn(),
+      findAll: vi.fn().mockResolvedValue(
+        ok({ data: [], meta: { total: 0, page: 1, limit: 12, pages: 0, hasNext: false, hasPrev: false } }),
+      ),
+    } as unknown as vi.Mocked<ProductRepository>;
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductsController],
@@ -27,10 +29,10 @@ describe('ProductsController', () => {
 
   describe('listProducts', () => {
     it('should return empty array', async () => {
-      const result = await controller.listProducts();
+      const result = await controller.listProducts({} as any);
 
       expect(result.success).toBe(true);
-      expect(result.data).toEqual([]);
+      expect(result.data.products).toEqual([]);
     });
   });
 

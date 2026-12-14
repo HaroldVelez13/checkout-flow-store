@@ -3,23 +3,23 @@ import { SeedService } from '../seed.service.js';
 import { ProductRepository, PRODUCT_REPOSITORY } from '../../../../domain/ports.js';
 import { Logger } from '@nestjs/common';
 import { err, ok } from 'neverthrow';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const mockProductRepository = () => ({
-  count: jest.fn(),
-  save: jest.fn(),
+  count: vi.fn(),
+  save: vi.fn(),
 });
 
 describe('SeedService', () => {
   let service: SeedService;
-  let mockRepo: jest.Mocked<ProductRepository>;
-  let loggerErrorSpy: jest.SpyInstance;
-  let loggerLogSpy: jest.SpyInstance;
+  let mockRepo: vi.Mocked<ProductRepository>;
+  let loggerErrorSpy: vi.SpyInstance;
+  let loggerLogSpy: vi.SpyInstance;
 
   beforeEach(async () => {
-    mockRepo = mockProductRepository() as jest.Mocked<ProductRepository>;
-    loggerErrorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation();
-    loggerLogSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation();
+    mockRepo = mockProductRepository() as vi.Mocked<ProductRepository>;
+    loggerErrorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation();
+    loggerLogSpy = vi.spyOn(Logger.prototype, 'log').mockImplementation();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -32,14 +32,14 @@ describe('SeedService', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
-  describe('onApplicationBootstrap', () => {
+  describe('onModuleInit', () => {
     it('should skip seeding when products already exist', async () => {
       mockRepo.count.mockResolvedValue(ok(3));
 
-      await service.onApplicationBootstrap();
+      await service.onModuleInit();
 
       expect(mockRepo.count).toHaveBeenCalledTimes(1);
       expect(mockRepo.save).not.toHaveBeenCalled();
@@ -50,13 +50,11 @@ describe('SeedService', () => {
       mockRepo.count.mockResolvedValue(ok(0));
       mockRepo.save.mockResolvedValue(ok(undefined));
 
-      await service.onApplicationBootstrap();
+      await service.onModuleInit();
 
       expect(mockRepo.count).toHaveBeenCalledTimes(1);
-      expect(mockRepo.save).toHaveBeenCalledTimes(3);
-      expect(loggerLogSpy).toHaveBeenCalledWith('Seeded product: Product A');
-      expect(loggerLogSpy).toHaveBeenCalledWith('Seeded product: Product B');
-      expect(loggerLogSpy).toHaveBeenCalledWith('Seeded product: Product C');
+      expect(mockRepo.save).toHaveBeenCalledTimes(32);
+      expect(loggerLogSpy).toHaveBeenCalledWith('Seeded 32 products');
     });
 
     it('should log error when count fails', async () => {
@@ -64,7 +62,7 @@ describe('SeedService', () => {
         err(new Error('db connection error')),
       );
 
-      await service.onApplicationBootstrap();
+      await service.onModuleInit();
 
       expect(mockRepo.count).toHaveBeenCalledTimes(1);
       expect(mockRepo.save).not.toHaveBeenCalled();
@@ -76,18 +74,16 @@ describe('SeedService', () => {
     it('should continue seeding when one product save fails', async () => {
       mockRepo.count.mockResolvedValue(ok(0));
       mockRepo.save
-        .mockResolvedValueOnce(ok(undefined))
         .mockResolvedValueOnce(err(new Error('save failed')))
-        .mockResolvedValueOnce(ok(undefined));
+        .mockResolvedValue(ok(undefined));
 
-      await service.onApplicationBootstrap();
+      await service.onModuleInit();
 
-      expect(mockRepo.save).toHaveBeenCalledTimes(3);
+      expect(mockRepo.save).toHaveBeenCalledTimes(32);
       expect(loggerErrorSpy).toHaveBeenCalledWith(
         expect.stringContaining('Failed to save product'),
       );
-      expect(loggerLogSpy).toHaveBeenCalledWith('Seeded product: Product A');
-      expect(loggerLogSpy).toHaveBeenCalledWith('Seeded product: Product C');
+      expect(loggerLogSpy).toHaveBeenCalledWith('Seeded 31 products');
     });
   });
 

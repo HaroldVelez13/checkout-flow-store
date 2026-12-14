@@ -20,17 +20,17 @@ export class CustomerOrm {
   @Column()
   name: string;
 
-  @Column({ nullable: true })
-  phone: string;
+  @Column({ nullable: true, type: 'varchar' })
+  phone: string | null;
 
-  @Column({ nullable: true })
-  address: string;
+  @Column({ nullable: true, type: 'varchar' })
+  address: string | null;
 
-  @Column({ nullable: true })
-  city: string;
+  @Column({ nullable: true, type: 'varchar' })
+  city: string | null;
 
-  @Column({ nullable: true })
-  departamento: string;
+  @Column({ nullable: true, type: 'varchar' })
+  departamento: string | null;
 
   @VersionColumn()
   version: number;

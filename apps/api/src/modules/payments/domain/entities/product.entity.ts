@@ -32,12 +32,12 @@ export class Product {
 
   private constructor(props: ProductProps) {
     this._id = props.id ?? crypto.randomUUID();
-    this._name = props.name.trim();
-    this._description = props.description.trim();
-    this._category = props.category.trim();
+    this._name = (props.name ?? '').trim();
+    this._description = (props.description ?? '').trim();
+    this._category = (props.category ?? '').trim();
     this._price = props.price;
     this._stock = props.stock;
-    this._imageUrl = props.imageUrl.trim();
+    this._imageUrl = (props.imageUrl ?? '').trim();
     this._version = props.version ?? 0;
   }
 

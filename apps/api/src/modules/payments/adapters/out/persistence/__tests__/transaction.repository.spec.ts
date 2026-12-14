@@ -3,19 +3,19 @@ import { TransactionRepository, TRANSACTION_REPOSITORY } from '../../../../domai
 import { Transaction } from '../../../../domain/transaction.js';
 import { Repository, QueryFailedError } from 'typeorm';
 import { TransactionStatus } from '../../../../domain/transaction.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const mockRepository = () => ({
-  save: jest.fn(),
-  findOne: jest.fn(),
+  save: vi.fn(),
+  findOne: vi.fn(),
 });
 
 describe('TypeOrmTransactionRepository', () => {
   let repository: TypeOrmTransactionRepository;
-  let mockRepo: jest.Mocked<Repository<any>>;
+  let mockRepo: vi.Mocked<Repository<any>>;
 
   beforeEach(() => {
-    mockRepo = mockRepository() as jest.Mocked<Repository<any>>;
+    mockRepo = mockRepository() as vi.Mocked<Repository<any>>;
     repository = new TypeOrmTransactionRepository(mockRepo);
   });
 

@@ -2,19 +2,19 @@ import { TypeOrmCustomerRepository } from '../customer.repository.js';
 import { CustomerRepository, CUSTOMER_REPOSITORY } from '../../../../domain/ports.js';
 import { Customer } from '../../../../domain/customer.js';
 import { Repository, QueryFailedError } from 'typeorm';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const mockRepository = () => ({
-  save: jest.fn(),
-  findOne: jest.fn(),
+  save: vi.fn(),
+  findOne: vi.fn(),
 });
 
 describe('TypeOrmCustomerRepository', () => {
   let repository: TypeOrmCustomerRepository;
-  let mockRepo: jest.Mocked<Repository<any>>;
+  let mockRepo: vi.Mocked<Repository<any>>;
 
   beforeEach(() => {
-    mockRepo = mockRepository() as jest.Mocked<Repository<any>>;
+    mockRepo = mockRepository() as vi.Mocked<Repository<any>>;
     repository = new TypeOrmCustomerRepository(mockRepo);
   });
 

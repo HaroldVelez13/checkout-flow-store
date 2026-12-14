@@ -3,19 +3,19 @@ import { DeliveryRepository, DELIVERY_REPOSITORY } from '../../../../domain/port
 import { Delivery } from '../../../../domain/delivery.js';
 import { Repository, QueryFailedError } from 'typeorm';
 import { DeliveryStatus } from '../../../../domain/delivery.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const mockRepository = () => ({
-  save: jest.fn(),
-  findOne: jest.fn(),
+  save: vi.fn(),
+  findOne: vi.fn(),
 });
 
 describe('TypeOrmDeliveryRepository', () => {
   let repository: TypeOrmDeliveryRepository;
-  let mockRepo: jest.Mocked<Repository<any>>;
+  let mockRepo: vi.Mocked<Repository<any>>;
 
   beforeEach(() => {
-    mockRepo = mockRepository() as jest.Mocked<Repository<any>>;
+    mockRepo = mockRepository() as vi.Mocked<Repository<any>>;
     repository = new TypeOrmDeliveryRepository(mockRepo);
   });
 

@@ -4,10 +4,10 @@ import { HttpService } from '@nestjs/axios';
 import { of, throwError } from 'rxjs';
 import { AxiosResponse } from 'axios';
 import { WompiTokenizationService } from '../wompi-tokenization.service.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const mockConfigService = () => ({
-  get: jest.fn((key: string) => {
+  get: vi.fn((key: string) => {
     const config: Record<string, string> = {
       WOMPI_ENV: 'sandbox',
       WOMPI_PUBLIC_KEY: 'pk_test_key',
@@ -17,17 +17,17 @@ const mockConfigService = () => ({
 });
 
 const mockHttpService = () => ({
-  post: jest.fn(),
+  post: vi.fn(),
 });
 
 describe('WompiTokenizationService', () => {
   let service: WompiTokenizationService;
-  let configService: jest.Mocked<ConfigService>;
-  let httpService: jest.Mocked<HttpService>;
+  let configService: vi.Mocked<ConfigService>;
+  let httpService: vi.Mocked<HttpService>;
 
   beforeEach(async () => {
-    configService = mockConfigService() as jest.Mocked<ConfigService>;
-    httpService = mockHttpService() as jest.Mocked<HttpService>;
+    configService = mockConfigService() as vi.Mocked<ConfigService>;
+    httpService = mockHttpService() as vi.Mocked<HttpService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

@@ -32,14 +32,14 @@ export class TransactionOrm {
   @Column()
   productId: string;
 
-  @Column({ nullable: true })
-  customerId: string;
+  @Column({ nullable: true, type: 'varchar' })
+  customerId: string | null;
 
-  @Column({ nullable: true })
-  wompiId: string;
+  @Column({ nullable: true, type: 'varchar' })
+  wompiId: string | null;
 
-  @Column({ nullable: true })
-  acceptanceToken: string;
+  @Column({ nullable: true, type: 'varchar' })
+  acceptanceToken: string | null;
 
   @VersionColumn()
   version: number;

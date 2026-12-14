@@ -17,8 +17,8 @@ const payLogger = new Logger('TransactionsController');
 import { CreateTransactionUseCase } from '../../application/create-transaction.use-case.js';
 import { ProcessWompiPaymentUseCase } from '../../application/process-payment.use-case.js';
 import { TRANSACTION_REPOSITORY, TransactionRepository } from '../../domain/ports.js';
-import type { CreateTransactionDto } from './http/dto/create-transaction.dto.js';
-import type { ProcessPaymentDto } from './http/dto/process-payment.dto.js';
+import { CreateTransactionDto } from './http/dto/create-transaction.dto.js';
+import { ProcessPaymentDto } from './http/dto/process-payment.dto.js';
 import { Transaction } from '../../domain/transaction.js';
 
 @ApiTags('transactions')

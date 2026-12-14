@@ -2,20 +2,28 @@ import { TypeOrmProductRepository } from '../product.repository.js';
 import { ProductRepository, PRODUCT_REPOSITORY } from '../../../../domain/ports.js';
 import { Product } from '../../../../domain/product.js';
 import { Repository, QueryFailedError } from 'typeorm';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
+
+const mockQueryBuilder = () => ({
+  andWhere: vi.fn().mockReturnThis(),
+  skip: vi.fn().mockReturnThis(),
+  take: vi.fn().mockReturnThis(),
+  getManyAndCount: vi.fn(),
+});
 
 const mockRepository = () => ({
-  save: jest.fn(),
-  findOne: jest.fn(),
-  find: jest.fn(),
+  save: vi.fn(),
+  findOne: vi.fn(),
+  find: vi.fn(),
+  createQueryBuilder: vi.fn().mockReturnValue(mockQueryBuilder()),
 });
 
 describe('TypeOrmProductRepository', () => {
   let repository: TypeOrmProductRepository;
-  let mockRepo: jest.Mocked<Repository<any>>;
+  let mockRepo: vi.Mocked<Repository<any>>;
 
   beforeEach(() => {
-    mockRepo = mockRepository() as jest.Mocked<Repository<any>>;
+    mockRepo = mockRepository() as vi.Mocked<Repository<any>>;
     repository = new TypeOrmProductRepository(mockRepo);
   });
 
@@ -148,28 +156,28 @@ describe('TypeOrmProductRepository', () => {
           deletedAt: null,
         },
       ];
-      mockRepo.find.mockResolvedValue(orms);
+      mockRepo.createQueryBuilder().getManyAndCount.mockResolvedValue([orms, 2]);
 
       const result = await repository.findAll();
       expect(result.isOk()).toBe(true);
       if (result.isOk()) {
-        expect(result.value).toHaveLength(2);
+        expect(result.value.data).toHaveLength(2);
       }
     });
 
     it('should return empty array when no products', async () => {
-      mockRepo.find.mockResolvedValue([]);
+      mockRepo.createQueryBuilder().getManyAndCount.mockResolvedValue([[], 0]);
 
       const result = await repository.findAll();
       expect(result.isOk()).toBe(true);
       if (result.isOk()) {
-        expect(result.value).toEqual([]);
+        expect(result.value.data).toEqual([]);
       }
     });
 
     it('should return QueryFailedError when findAll fails', async () => {
       const queryError = new QueryFailedError('query', [], false);
-      mockRepo.find.mockRejectedValue(queryError);
+      mockRepo.createQueryBuilder().getManyAndCount.mockRejectedValue(queryError);
 
       const result = await repository.findAll();
       expect(result.isErr()).toBe(true);

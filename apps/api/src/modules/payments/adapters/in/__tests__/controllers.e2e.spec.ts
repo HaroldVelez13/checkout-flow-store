@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { err, ok, Result } from 'neverthrow';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
@@ -13,12 +14,12 @@ import {
   TRANSACTION_REPOSITORY,
 } from '../../../domain/ports.js';
 
-const mockExecute = () => Promise.resolve({ isOk: () => true, value: {} });
+const mockExecute = () => Promise.resolve(ok({}));
 const mockRepo = {
-  findAll: () => Promise.resolve({ isOk: () => true, value: [] }),
-  findById: () => Promise.resolve({ isOk: () => true, value: null }),
-  save: () => Promise.resolve({ isOk: () => true, value: undefined }),
-  findByReference: () => Promise.resolve({ isOk: () => true, value: null }),
+  findAll: () => Promise.resolve(ok({ data: [], meta: { total: 0, page: 1, limit: 12, pages: 0, hasNext: false, hasPrev: false } })),
+  findById: () => Promise.resolve(ok(null)),
+  save: () => Promise.resolve(ok(undefined)),
+  findByReference: () => Promise.resolve(ok(null)),
 };
 
 describe('Controllers (e2e)', () => {
@@ -104,7 +105,7 @@ describe('Controllers (e2e)', () => {
         .expect(200);
 
       expect(response.body.success).toBeDefined();
-      expect(Array.isArray(response.body.data)).toBe(true);
+      expect(Array.isArray(response.body.data.products)).toBe(true);
     });
   });
 });

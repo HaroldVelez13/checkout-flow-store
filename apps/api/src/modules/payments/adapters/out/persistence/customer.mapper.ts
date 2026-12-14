@@ -22,10 +22,10 @@ export class CustomerMapper {
     orm.id = domain.id;
     orm.email = domain.email;
     orm.name = domain.name;
-    orm.phone = domain.phone ?? '';
-    orm.address = domain.address ?? '';
-    orm.city = domain.city ?? '';
-    orm.departamento = domain.departamento ?? '';
+    orm.phone = domain.phone ?? null;
+    orm.address = domain.address ?? null;
+    orm.city = domain.city ?? null;
+    orm.departamento = domain.departamento ?? null;
     return orm;
   }
 }

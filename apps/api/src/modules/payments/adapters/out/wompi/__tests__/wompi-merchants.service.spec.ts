@@ -4,12 +4,12 @@ import { HttpService } from '@nestjs/axios';
 import { of, throwError } from 'rxjs';
 import { AxiosResponse } from 'axios';
 import { WompiMerchantsService } from '../wompi-merchants.service.js';
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 const mockConfigService = () => ({
-  get: jest.fn((key: string) => {
+  get: vi.fn((key: string) => {
     const config: Record<string, string> = {
-      WOMPI_ENV: 'sandbox',
+      WOMPI_ENV: 'production',
       WOMPI_PUBLIC_KEY: 'pk_test_key',
     };
     return config[key];
@@ -17,17 +17,17 @@ const mockConfigService = () => ({
 });
 
 const mockHttpService = () => ({
-  get: jest.fn(),
+  get: vi.fn(),
 });
 
 describe('WompiMerchantsService', () => {
   let service: WompiMerchantsService;
-  let configService: jest.Mocked<ConfigService>;
-  let httpService: jest.Mocked<HttpService>;
+  let configService: vi.Mocked<ConfigService>;
+  let httpService: vi.Mocked<HttpService>;
 
   beforeEach(async () => {
-    configService = mockConfigService() as jest.Mocked<ConfigService>;
-    httpService = mockHttpService() as jest.Mocked<HttpService>;
+    configService = mockConfigService() as vi.Mocked<ConfigService>;
+    httpService = mockHttpService() as vi.Mocked<HttpService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -62,7 +62,7 @@ describe('WompiMerchantsService', () => {
         expect(result.value.presigned_acceptance).toBe('presigned_456');
       }
       expect(httpService.get).toHaveBeenCalledWith(
-        'https://sandbox.wompi.co/v1/merchants/pk_test_key',
+        'https://api-sandbox.co.uat.wompi.dev/v1/merchants/pk_test_key',
       );
     });
 
