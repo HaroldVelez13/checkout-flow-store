@@ -11,10 +11,5 @@
       "src": "/(.*)",
       "dest": "src/main.ts"
     }
-  ],
-  "functions": {
-    "apps/api/src/main.ts": {
-      "includeFiles": "node_modules/**"
-    }
-  }
+  ]
 }
