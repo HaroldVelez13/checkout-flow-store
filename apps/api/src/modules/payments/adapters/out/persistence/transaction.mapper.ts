@@ -8,6 +8,7 @@ export class TransactionMapper {
       id: orm.id,
       reference: orm.reference,
       amountInCents: parseInt(orm.amountInCents, 10),
+      quantity: orm.quantity,
       currency: orm.currency,
       status: orm.status,
       productId: orm.productId,
@@ -24,6 +25,7 @@ export class TransactionMapper {
     orm.id = domain.id;
     orm.reference = domain.reference;
     orm.amountInCents = String(domain.amountInCents);
+    orm.quantity = domain.quantity;
     orm.currency = domain.currency;
     orm.status = domain.status;
     orm.productId = domain.productId;

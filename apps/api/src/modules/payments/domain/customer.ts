@@ -13,10 +13,10 @@ export interface CustomerProps {
   id?: string;
   email: string;
   name: string;
-  phone?: string;
-  address?: string;
-  city?: string;
-  departamento?: string;
+  phone: string;
+  address: string;
+  city: string;
+  departamento: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -26,10 +26,10 @@ export class Customer {
     readonly id: string,
     readonly email: string,
     readonly name: string,
-    readonly phone: string | undefined,
-    readonly address: string | undefined,
-    readonly city: string | undefined,
-    readonly departamento: string | undefined,
+    readonly phone: string,
+    readonly address: string,
+    readonly city: string,
+    readonly departamento: string,
     readonly createdAt: Date,
     readonly updatedAt: Date,
   ) {}
@@ -45,16 +45,36 @@ export class Customer {
       return err(new DomainError('invalid_name', 'Name is required'));
     }
 
+    const phone = props.phone.trim();
+    if (!phone) {
+      return err(new DomainError('invalid_phone', 'Phone is required'));
+    }
+
+    const address = props.address.trim();
+    if (!address) {
+      return err(new DomainError('invalid_address', 'Address is required'));
+    }
+
+    const city = props.city.trim();
+    if (!city) {
+      return err(new DomainError('invalid_city', 'City is required'));
+    }
+
+    const departamento = props.departamento.trim();
+    if (!departamento) {
+      return err(new DomainError('invalid_departamento', 'Departamento is required'));
+    }
+
     const now = new Date();
     return ok(
       new Customer(
         props.id ?? crypto.randomUUID(),
         email,
         name,
-        props.phone?.trim() ?? undefined,
-        props.address?.trim() ?? undefined,
-        props.city?.trim() ?? undefined,
-        props.departamento?.trim() ?? undefined,
+        phone,
+        address,
+        city,
+        departamento,
         props.createdAt ?? now,
         props.updatedAt ?? now,
       ),

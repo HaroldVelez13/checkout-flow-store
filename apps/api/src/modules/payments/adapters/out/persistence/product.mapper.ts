@@ -6,7 +6,7 @@ import { Stock } from '../../../domain/value-objects/stock.vo.js';
 
 export class ProductMapper {
   static toDomain(orm: ProductOrm): Result<Product, Error> {
-    const priceResult = Money.create(orm.price, orm.currency);
+    const priceResult = Money.create(String(orm.price), orm.currency);
     if (priceResult.isErr()) {
       return err(priceResult.error);
     }
@@ -35,7 +35,7 @@ export class ProductMapper {
     orm.description = domain.description;
     orm.category = domain.category;
     orm.imageUrl = domain.imageUrl;
-    orm.price = domain.price.amount;
+    orm.price = parseInt(domain.price.amount, 10);
     orm.currency = domain.price.currency;
     orm.stock = domain.stock.value;
     orm.reservedStock = domain.stock.reservedStock;

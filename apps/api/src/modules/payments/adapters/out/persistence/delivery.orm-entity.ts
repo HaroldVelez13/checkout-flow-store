@@ -3,11 +3,15 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   VersionColumn,
 } from 'typeorm';
 import { DeliveryStatus } from '../../../domain/delivery.js';
+import { TransactionOrm } from './transaction.orm-entity.js';
+import { CustomerOrm } from './customer.orm-entity.js';
 
 @Entity('deliveries')
 @Index(['transactionId'], { unique: true })
@@ -15,10 +19,12 @@ export class DeliveryOrm {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column()
+  @ManyToOne(() => TransactionOrm)
+  @JoinColumn({ name: 'transactionId' })
   transactionId: string;
 
-  @Column()
+  @ManyToOne(() => CustomerOrm)
+  @JoinColumn({ name: 'customerId' })
   customerId: string;
 
   @Column()
@@ -26,6 +32,12 @@ export class DeliveryOrm {
 
   @Column()
   city: string;
+
+  @Column({ type: 'varchar' })
+  departamento: string;
+
+  @Column('int')
+  quantity: number;
 
   @Column()
   status: DeliveryStatus;

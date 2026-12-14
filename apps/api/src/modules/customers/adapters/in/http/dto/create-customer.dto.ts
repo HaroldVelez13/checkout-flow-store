@@ -1,4 +1,4 @@
-import { IsEmail, IsString, IsOptional, Matches } from 'class-validator';
+import { IsEmail, IsString, Matches } from 'class-validator';
 
 export class CreateCustomerDto {
   @IsEmail()
@@ -8,19 +8,15 @@ export class CreateCustomerDto {
   name: string;
 
   @IsString()
-  @IsOptional()
   @Matches(/^\d{10}$/, { message: 'Phone must be 10 digits' })
-  phone?: string;
+  phone: string;
 
   @IsString()
-  @IsOptional()
-  address?: string;
+  address: string;
 
   @IsString()
-  @IsOptional()
-  city?: string;
+  city: string;
 
   @IsString()
-  @IsOptional()
-  departamento?: string;
+  departamento: string;
 }

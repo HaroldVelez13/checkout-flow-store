@@ -12,11 +12,11 @@ const mockRepository = () => ({
 
 describe('TypeOrmTransactionRepository', () => {
   let repository: TypeOrmTransactionRepository;
-  let mockRepo: vi.Mocked<Repository<any>>;
+  let mockRepo: { save: ReturnType<typeof vi.fn>; findOne: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    mockRepo = mockRepository() as vi.Mocked<Repository<any>>;
-    repository = new TypeOrmTransactionRepository(mockRepo);
+    mockRepo = mockRepository();
+    repository = new TypeOrmTransactionRepository(mockRepo as unknown as Repository<any>);
   });
 
   describe('save', () => {
@@ -25,15 +25,17 @@ describe('TypeOrmTransactionRepository', () => {
         id: 'txn-123',
         reference: 'ORDER-test',
         amountInCents: 10000,
+        quantity: 1,
         currency: 'COP',
         status: TransactionStatus.PENDING,
         productId: 'prod-123',
       });
       expect(transactionResult.isOk()).toBe(true);
+      if (!transactionResult.isOk()) throw new Error('Setup failed');
 
       mockRepo.save.mockResolvedValue({});
 
-      const result = await repository.save(transactionResult.value!);
+      const result = await repository.save(transactionResult.value);
       expect(result.isOk()).toBe(true);
       expect(mockRepo.save).toHaveBeenCalledTimes(1);
     });
@@ -43,19 +45,21 @@ describe('TypeOrmTransactionRepository', () => {
         id: 'txn-123',
         reference: 'ORDER-test',
         amountInCents: 10000,
+        quantity: 1,
         currency: 'COP',
         status: TransactionStatus.PENDING,
         productId: 'prod-123',
       });
       expect(transactionResult.isOk()).toBe(true);
+      if (!transactionResult.isOk()) throw new Error('Setup failed');
 
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.save.mockRejectedValue(queryError);
 
-      const result = await repository.save(transactionResult.value!);
+      const result = await repository.save(transactionResult.value);
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
 
@@ -64,18 +68,20 @@ describe('TypeOrmTransactionRepository', () => {
         id: 'txn-123',
         reference: 'ORDER-test',
         amountInCents: 10000,
+        quantity: 1,
         currency: 'COP',
         status: TransactionStatus.PENDING,
         productId: 'prod-123',
       });
       expect(transactionResult.isOk()).toBe(true);
+      if (!transactionResult.isOk()) throw new Error('Setup failed');
 
       mockRepo.save.mockRejectedValue(new Error('db connection error'));
 
-      const result = await repository.save(transactionResult.value!);
+      const result = await repository.save(transactionResult.value);
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('unknown');
+        expect((result.error as unknown as { kind: string }).kind).toBe('unknown');
       }
     });
   });
@@ -92,6 +98,7 @@ describe('TypeOrmTransactionRepository', () => {
         customerId: null,
         wompiId: null,
         acceptanceToken: null,
+        quantity: 1,
         version: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -117,13 +124,13 @@ describe('TypeOrmTransactionRepository', () => {
     });
 
     it('should return QueryFailedError when findById fails', async () => {
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findById('txn-123');
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
   });
@@ -140,6 +147,7 @@ describe('TypeOrmTransactionRepository', () => {
         customerId: null,
         wompiId: null,
         acceptanceToken: null,
+        quantity: 1,
         version: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -165,13 +173,17 @@ describe('TypeOrmTransactionRepository', () => {
     });
 
     it('should return QueryFailedError when findByReference fails', async () => {
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findByReference('ORDER-test');
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
+      }
+      expect(result.isErr()).toBe(true);
+      if (result.isErr()) {
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
   });

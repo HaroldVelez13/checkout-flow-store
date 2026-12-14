@@ -215,8 +215,11 @@ function makeProduct(props: {
   return Product.create({
     id: props.id ?? 'prod-123',
     name: 'Test Product',
+    description: 'A test product',
+    category: 'test',
     price: priceResult.value,
     stock: stockResult.value,
+    imageUrl: 'https://example.com/image.jpg',
   }).value as Product;
 }
 
@@ -237,6 +240,7 @@ function makeTransaction(props: {
     status: props.status ?? TransactionStatus.PENDING,
     productId: props.productId,
     customerId: props.customerId,
+    quantity: 1,
   }).value as Transaction;
 }
 

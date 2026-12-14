@@ -3,7 +3,7 @@ import { SeedService } from '../seed.service.js';
 import { ProductRepository, PRODUCT_REPOSITORY } from '../../../../domain/ports.js';
 import { Logger } from '@nestjs/common';
 import { err, ok } from 'neverthrow';
-import { vi } from 'vitest';
+import { vi, type Mocked } from 'vitest';
 
 const mockProductRepository = () => ({
   count: vi.fn(),
@@ -12,14 +12,14 @@ const mockProductRepository = () => ({
 
 describe('SeedService', () => {
   let service: SeedService;
-  let mockRepo: vi.Mocked<ProductRepository>;
-  let loggerErrorSpy: vi.SpyInstance;
-  let loggerLogSpy: vi.SpyInstance;
+  let mockRepo: Mocked<ProductRepository>;
+  let loggerErrorSpy: ReturnType<typeof vi.spyOn>;
+  let loggerLogSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
-    mockRepo = mockProductRepository() as vi.Mocked<ProductRepository>;
-    loggerErrorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation();
-    loggerLogSpy = vi.spyOn(Logger.prototype, 'log').mockImplementation();
+    mockRepo = mockProductRepository() as unknown as Mocked<ProductRepository>;
+    loggerErrorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    loggerLogSpy = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

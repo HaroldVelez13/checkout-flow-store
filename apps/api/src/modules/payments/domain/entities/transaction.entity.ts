@@ -19,6 +19,7 @@ export interface TransactionProps {
   id?: string;
   reference: string;
   amountInCents: number;
+  quantity: number;
   currency?: string;
   status?: TransactionStatus;
   productId: string;
@@ -33,6 +34,7 @@ export class Transaction {
   private _id: string;
   private _reference: string;
   private _amountInCents: number;
+  private _quantity: number;
   private _currency: string;
   private _status: TransactionStatus;
   private _productId: string;
@@ -46,6 +48,7 @@ export class Transaction {
     this._id = props.id ?? crypto.randomUUID();
     this._reference = props.reference.trim();
     this._amountInCents = props.amountInCents;
+    this._quantity = props.quantity;
     this._currency = props.currency ?? 'COP';
     this._status = forcePending ? TransactionStatus.PENDING : (props.status ?? TransactionStatus.PENDING);
     this._productId = props.productId;
@@ -67,6 +70,10 @@ export class Transaction {
       return err(new TransactionDomainError('invalid_amount', 'Amount in cents must be greater than 0'));
     }
 
+    if (!Number.isInteger(props.quantity) || props.quantity < 1) {
+      return err(new TransactionDomainError('invalid_quantity', 'Quantity must be a positive integer'));
+    }
+
     // Only PENDING on creation — illegal states unrepresentable
     return ok(new Transaction(props, true));
   }
@@ -85,6 +92,10 @@ export class Transaction {
       return err(new TransactionDomainError('invalid_amount', 'Amount in cents must be greater than 0'));
     }
 
+    if (!Number.isInteger(props.quantity) || props.quantity < 1) {
+      return err(new TransactionDomainError('invalid_quantity', 'Quantity must be a positive integer'));
+    }
+
     return ok(new Transaction(props, false));
   }
 
@@ -98,6 +109,10 @@ export class Transaction {
 
   get amountInCents(): number {
     return this._amountInCents;
+  }
+
+  get quantity(): number {
+    return this._quantity;
   }
 
   get currency(): string {

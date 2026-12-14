@@ -4,7 +4,7 @@ import { HttpService } from '@nestjs/axios';
 import { of, throwError } from 'rxjs';
 import { AxiosResponse } from 'axios';
 import { WompiTokenizationService } from '../wompi-tokenization.service.js';
-import { vi } from 'vitest';
+import { vi, type Mocked } from 'vitest';
 
 const mockConfigService = () => ({
   get: vi.fn((key: string) => {
@@ -22,12 +22,12 @@ const mockHttpService = () => ({
 
 describe('WompiTokenizationService', () => {
   let service: WompiTokenizationService;
-  let configService: vi.Mocked<ConfigService>;
-  let httpService: vi.Mocked<HttpService>;
+  let configService: Mocked<ConfigService>;
+  let httpService: Mocked<HttpService>;
 
   beforeEach(async () => {
-    configService = mockConfigService() as vi.Mocked<ConfigService>;
-    httpService = mockHttpService() as vi.Mocked<HttpService>;
+    configService = mockConfigService() as unknown as Mocked<ConfigService>;
+    httpService = mockHttpService() as unknown as Mocked<HttpService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -46,8 +46,8 @@ describe('WompiTokenizationService', () => {
         data: { id: 'card_token_123' },
         status: 200,
         statusText: 'OK',
-        headers: {},
-        config: {},
+        headers: {} as any,
+        config: { headers: {} as any },
       };
       httpService.post.mockReturnValue(of(mockResponse));
 
@@ -78,7 +78,7 @@ describe('WompiTokenizationService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('missing_config');
+        expect((result.error as unknown as { kind: string }).kind).toBe('missing_config');
         expect(result.error.message).toBe('WOMPI_PUBLIC_KEY is not configured');
       }
       expect(httpService.post).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe('WompiTokenizationService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('axios_error');
+        expect((result.error as unknown as { kind: string }).kind).toBe('axios_error');
         expect(result.error.message).toBe('Request failed');
         expect(result.error.status).toBe(500);
       }
@@ -123,7 +123,7 @@ describe('WompiTokenizationService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('unknown_error');
+        expect((result.error as unknown as { kind: string }).kind).toBe('unknown_error');
       }
     });
   });

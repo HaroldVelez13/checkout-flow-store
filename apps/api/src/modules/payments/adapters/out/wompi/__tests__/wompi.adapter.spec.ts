@@ -26,6 +26,7 @@ type MockHttpService = {
   post: (url: string, payload: unknown) => unknown;
   get: (url: string) => unknown;
   lastPostPayload: unknown | null;
+  lastPostPayloadValue: unknown | null;
 };
 
 const mockHttpService = (responseData: unknown, status = 200): MockHttpService => {
@@ -46,6 +47,7 @@ const mockHttpService = (responseData: unknown, status = 200): MockHttpService =
     get lastPostPayloadValue() {
       return lastPostPayload;
     },
+    lastPostPayload,
   };
 };
 

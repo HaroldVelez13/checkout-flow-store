@@ -1,4 +1,4 @@
-import { IsString, IsUUID, IsOptional } from 'class-validator';
+import { IsString, IsUUID, IsInt, Min } from 'class-validator';
 
 export class CreateDeliveryDto {
   @IsUUID('4')
@@ -11,6 +11,12 @@ export class CreateDeliveryDto {
   address: string;
 
   @IsString()
-  @IsOptional()
-  city?: string;
+  city: string;
+
+  @IsString()
+  departamento: string;
+
+  @IsInt()
+  @Min(1)
+  quantity: number;
 }

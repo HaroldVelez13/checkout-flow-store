@@ -17,6 +17,33 @@ import { Stock } from '../../domain/value-objects/stock.vo.js';
 
 class MockQueryRunner {
   query: (sql: string, params?: any[]) => Promise<any>;
+  connect: () => Promise<void>;
+  startTransaction: () => Promise<void>;
+  commitTransaction: () => Promise<void>;
+  rollbackTransaction: () => Promise<void>;
+  release: () => Promise<void>;
+  manager: {
+    createQueryBuilder: () => {
+      select: () => {
+        from: () => {
+          where: () => {
+            setLock: () => {
+              getRawOne: () => Promise<any>;
+            };
+          };
+        };
+      };
+      update: () => {
+        set: () => {
+          where: () => {
+            andWhere: () => {
+              execute: () => Promise<any>;
+            };
+          };
+        };
+      };
+    };
+  };
 
   constructor(queryImpl: (sql: string, params?: any[]) => Promise<any>) {
     this.connect = async () => {};
@@ -83,8 +110,8 @@ class MockProductRepository implements ProductRepository {
     return ok(this.product);
   }
 
-  async findAll(): Promise<Result<Product[], Error>> {
-    return ok(this.product ? [this.product] : []);
+  async findAll(): Promise<Result<{ data: Product[]; meta: { total: number; page: number; limit: number; pages: number; hasNext: boolean; hasPrev: boolean } }, Error>> {
+    return ok({ data: this.product ? [this.product] : [], meta: { total: 0, page: 1, limit: 12, pages: 0, hasNext: false, hasPrev: false } });
   }
 
   async count(): Promise<Result<number, Error>> {
@@ -171,8 +198,12 @@ class MockTransactionRepository implements TransactionRepository {
         currency: 'COP',
         productId: 'prod-123',
         customerId: 'cust-123',
+        quantity: 1,
       });
-      return ok(existing.value);
+      if (existing.isOk()) {
+        return ok(existing.value);
+      }
+      return ok(null);
     }
     return ok(null);
   }
@@ -188,7 +219,7 @@ function makeProduct(props: {
   if (stockResult.isErr() || priceResult.isErr()) {
     throw new Error('Failed to create test product');
   }
-  return Product.create({
+  const productResult = Product.create({
     id: props.id ?? 'prod-123',
     name: 'Test Product',
     description: 'Test description',
@@ -196,7 +227,9 @@ function makeProduct(props: {
     imageUrl: 'https://example.com/img.jpg',
     price: priceResult.value,
     stock: stockResult.value,
-  }).value as Product;
+  });
+  if (productResult.isErr()) throw new Error('Failed to create test product');
+  return productResult.value as Product;
 }
 
 describe('CreateTransactionUseCase', () => {
@@ -214,6 +247,7 @@ describe('CreateTransactionUseCase', () => {
       productRepo as unknown as ProductRepository,
       customerRepo as unknown as CustomerRepository,
       transactionRepo as unknown as TransactionRepository,
+      undefined as any,
       dataSource as any,
       new MockAntiFraudService(),
       new MockIdempotencyService(),
@@ -239,6 +273,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 2,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -266,6 +307,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 10,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -286,6 +334,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -314,6 +369,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
       reference: 'ORDER-idem-123',
     });
@@ -341,6 +403,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
       reference: 'ORDER-existing',
     });
@@ -372,6 +441,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -380,6 +456,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -409,6 +492,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -428,6 +518,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -450,6 +547,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -475,6 +579,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -517,6 +628,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -545,6 +663,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
       reference: 'ORDER-retry-ref',
     });
@@ -554,6 +679,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
       reference: 'ORDER-retry-ref',
     });
@@ -584,6 +716,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -614,6 +753,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 
@@ -641,6 +787,13 @@ describe('CreateTransactionUseCase', () => {
       quantity: 1,
       customerEmail: 'customer@example.com',
       customerName: 'John Doe',
+      customerPhone: '3001234567',
+      customerAddress: 'Calle 123',
+      customerCity: 'Bogota',
+      customerDepartamento: 'Cundinamarca',
+      deliveryAddress: 'Calle 123',
+      deliveryCity: 'Bogota',
+      deliveryDepartamento: 'Cundinamarca',
       acceptanceToken: 'tok_123',
     });
 

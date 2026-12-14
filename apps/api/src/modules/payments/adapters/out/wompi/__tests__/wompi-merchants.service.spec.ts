@@ -4,7 +4,7 @@ import { HttpService } from '@nestjs/axios';
 import { of, throwError } from 'rxjs';
 import { AxiosResponse } from 'axios';
 import { WompiMerchantsService } from '../wompi-merchants.service.js';
-import { vi } from 'vitest';
+import { vi, type Mocked } from 'vitest';
 
 const mockConfigService = () => ({
   get: vi.fn((key: string) => {
@@ -22,12 +22,12 @@ const mockHttpService = () => ({
 
 describe('WompiMerchantsService', () => {
   let service: WompiMerchantsService;
-  let configService: vi.Mocked<ConfigService>;
-  let httpService: vi.Mocked<HttpService>;
+  let configService: Mocked<ConfigService>;
+  let httpService: Mocked<HttpService>;
 
   beforeEach(async () => {
-    configService = mockConfigService() as vi.Mocked<ConfigService>;
-    httpService = mockHttpService() as vi.Mocked<HttpService>;
+    configService = mockConfigService() as unknown as Mocked<ConfigService>;
+    httpService = mockHttpService() as unknown as Mocked<HttpService>;
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -49,8 +49,8 @@ describe('WompiMerchantsService', () => {
         },
         status: 200,
         statusText: 'OK',
-        headers: {},
-        config: {},
+        headers: {} as any,
+        config: { headers: {} as any },
       };
       httpService.get.mockReturnValue(of(mockResponse));
 
@@ -73,7 +73,7 @@ describe('WompiMerchantsService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('missing_config');
+        expect((result.error as unknown as { kind: string }).kind).toBe('missing_config');
         expect(result.error.message).toBe('WOMPI_PUBLIC_KEY is not configured');
       }
       expect(httpService.get).not.toHaveBeenCalled();
@@ -92,7 +92,7 @@ describe('WompiMerchantsService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('axios_error');
+        expect((result.error as unknown as { kind: string }).kind).toBe('axios_error');
         expect(result.error.message).toBe('Request failed');
         expect(result.error.status).toBe(500);
       }
@@ -106,7 +106,7 @@ describe('WompiMerchantsService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('unknown_error');
+        expect((result.error as unknown as { kind: string }).kind).toBe('unknown_error');
       }
     });
   });

@@ -125,7 +125,7 @@ const PRODUCTS = [
     description: 'Abrigo de lana, corte estructurado',
     category: 'ropa',
     priceCents: '249900',
-    stock: 8,
+    stock: 13,
     imageUrl: 'https://picsum.photos/seed/WARA-ropa-12/500/500',
     isNew: true,
     isOferta: false,

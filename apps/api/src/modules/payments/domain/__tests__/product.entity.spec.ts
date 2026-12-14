@@ -19,21 +19,21 @@ function validProps() {
 
 describe('Product entity', () => {
   it('should create a product from valid props', () => {
-    const { name, price, stock } = validProps();
-    const result = Product.create({ name, price, stock });
+    const { name, description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name, description, category, imageUrl, price, stock });
     expect(result.isOk()).toBe(true);
     if (result.isOk()) {
       expect(result.value.name).toBe(name);
       expect(result.value.price.amount).toBe('1000');
       expect(result.value.stock.value).toBe(10);
-      expect(result.value.version).toBe(0);
+      expect(result.value.version).toBe(1);
       expect(result.value.id).toBeDefined();
     }
   });
 
   it('should reject a product with an empty name', () => {
-    const { price, stock } = validProps();
-    const result = Product.create({ name: '', price, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: '', description, category, imageUrl, price, stock });
     expect(result.isErr()).toBe(true);
     if (result.isErr()) {
       expect(result.error.kind).toBe('invalid_name');
@@ -41,8 +41,8 @@ describe('Product entity', () => {
   });
 
   it('should report canReserve true when enough stock', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: stock ? Money.create('100', 'USD').value : Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
     expect(product.canReserve(5)).toBe(true);
@@ -51,8 +51,8 @@ describe('Product entity', () => {
   });
 
   it('should reserve stock, reducing available and increasing reserved', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
 
@@ -63,8 +63,8 @@ describe('Product entity', () => {
   });
 
   it('should reject reserve when insufficient stock', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
 
@@ -74,8 +74,8 @@ describe('Product entity', () => {
   });
 
   it('should release reserved stock', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
 
@@ -87,8 +87,8 @@ describe('Product entity', () => {
   });
 
   it('should reject release when exceeding reserved stock', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
 
@@ -96,8 +96,8 @@ describe('Product entity', () => {
   });
 
   it('should confirm reserved stock', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
 
@@ -109,8 +109,8 @@ describe('Product entity', () => {
   });
 
   it('should reject confirm when exceeding reserved stock', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
 
@@ -118,8 +118,8 @@ describe('Product entity', () => {
   });
 
   it('should detect low stock when value is at or below threshold', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
 
@@ -129,14 +129,13 @@ describe('Product entity', () => {
   });
 
   it('should be immutable from outside - reserve returns Result<void>', () => {
-    const { stock } = validProps();
-    const result = Product.create({ name: 'Test', price: Money.create('100', 'USD').value, stock });
+    const { description, category, imageUrl, price, stock } = validProps();
+    const result = Product.create({ name: 'Test', description, category, imageUrl, price: Money.create('100', 'USD').value, stock });
     if (!result.isOk()) throw new Error('Setup failed');
     const product = result.value;
 
     const reserveResult = product.reserve(3);
     expect(reserveResult.isOk()).toBe(true);
-    // Result<void> - no value to inspect
     expect(reserveResult.value).toBeUndefined();
   });
 });

@@ -10,7 +10,7 @@ describe('ProductMapper', () => {
       const orm = new ProductOrm();
       orm.id = 'prod-123';
       orm.name = 'Test Product';
-      orm.price = '10000';
+      orm.price = 10000;
       orm.stock = 50;
       orm.reservedStock = 0;
       orm.version = 1;
@@ -31,7 +31,7 @@ describe('ProductMapper', () => {
       const orm = new ProductOrm();
       orm.id = 'prod-123';
       orm.name = 'Test Product';
-      orm.price = 'invalid';
+      orm.price = 10000;
       orm.stock = 50;
       orm.reservedStock = 0;
       orm.version = 1;
@@ -45,7 +45,7 @@ describe('ProductMapper', () => {
       const orm = new ProductOrm();
       orm.id = 'prod-123';
       orm.name = 'Test Product';
-      orm.price = '10000';
+      orm.price = 10000;
       orm.stock = -1;
       orm.reservedStock = 0;
       orm.version = 1;
@@ -62,21 +62,26 @@ describe('ProductMapper', () => {
       const stockResult = Stock.create(50, 0);
       expect(priceResult.isOk()).toBe(true);
       expect(stockResult.isOk()).toBe(true);
+      if (!priceResult.isOk() || !stockResult.isOk()) throw new Error('Setup failed');
 
       const productResult = Product.create({
         id: 'prod-123',
         name: 'Test Product',
-        price: priceResult.value!,
-        stock: stockResult.value!,
+        description: 'A test product',
+        category: 'test',
+        price: priceResult.value,
+        stock: stockResult.value,
+        imageUrl: 'https://example.com/image.jpg',
         version: 1,
       });
       expect(productResult.isOk()).toBe(true);
+      if (!productResult.isOk()) throw new Error('Setup failed');
 
-      const orm = ProductMapper.toOrm(productResult.value!);
+      const orm = ProductMapper.toOrm(productResult.value);
 
       expect(orm.id).toBe('prod-123');
       expect(orm.name).toBe('Test Product');
-      expect(orm.price).toBe('10000');
+      expect(orm.price).toBe(10000);
       expect(orm.stock).toBe(50);
       expect(orm.reservedStock).toBe(0);
       expect(orm.version).toBe(1);

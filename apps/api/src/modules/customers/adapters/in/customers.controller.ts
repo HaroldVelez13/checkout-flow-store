@@ -76,6 +76,7 @@ export class CustomersController {
       phone: dto.phone,
       address: dto.address,
       city: dto.city,
+      departamento: dto.departamento,
     });
     if (customerResult.isErr()) {
       throw new InternalServerErrorException(customerResult.error.message);

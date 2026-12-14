@@ -20,6 +20,8 @@ export interface DeliveryProps {
   customerId: string;
   address: string;
   city: string;
+  departamento: string;
+  quantity: number;
   status?: DeliveryStatus;
   createdAt?: Date;
   updatedAt?: Date;
@@ -32,6 +34,8 @@ export class Delivery {
     readonly customerId: string,
     readonly address: string,
     readonly city: string,
+    readonly departamento: string,
+    readonly quantity: number,
     readonly status: DeliveryStatus,
     readonly createdAt: Date,
     readonly updatedAt: Date,
@@ -48,6 +52,15 @@ export class Delivery {
       return err(new DomainError('invalid_city', 'City is required'));
     }
 
+    const departamento = props.departamento.trim();
+    if (!departamento) {
+      return err(new DomainError('invalid_departamento', 'Departamento is required'));
+    }
+
+    if (!Number.isInteger(props.quantity) || props.quantity < 1) {
+      return err(new DomainError('invalid_quantity', 'Quantity must be a positive integer'));
+    }
+
     const now = new Date();
     return ok(
       new Delivery(
@@ -56,6 +69,8 @@ export class Delivery {
         props.customerId,
         address,
         city,
+        departamento,
+        props.quantity,
         props.status ?? DeliveryStatus.PENDING,
         props.createdAt ?? now,
         props.updatedAt ?? now,
@@ -95,6 +110,8 @@ export class Delivery {
         this.customerId,
         this.address,
         this.city,
+        this.departamento,
+        this.quantity,
         nextStatus,
         this.createdAt,
         new Date(),

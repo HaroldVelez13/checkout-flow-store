@@ -38,7 +38,7 @@ export class Product {
     this._price = props.price;
     this._stock = props.stock;
     this._imageUrl = (props.imageUrl ?? '').trim();
-    this._version = props.version ?? 0;
+    this._version = props.version ?? 1;
   }
 
   static create(props: ProductProps): Result<Product, ProductDomainError> {

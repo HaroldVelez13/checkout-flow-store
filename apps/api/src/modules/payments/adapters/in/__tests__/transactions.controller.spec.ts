@@ -11,35 +11,47 @@ import { err, ok, Result } from 'neverthrow';
 import { Transaction, TransactionStatus } from '../../../domain/entities/transaction.entity.js';
 import { vi } from 'vitest';
 
+interface CustomerDeliveryDto {
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  departamento: string;
+}
+
+interface DeliveryDetailDto {
+  address: string;
+  city: string;
+  departamento: string;
+  quantity: number;
+}
+
 describe('TransactionsController', () => {
   let controller: TransactionsController;
-  let mockCreateTransactionUseCase: vi.Mocked<CreateTransactionUseCase>;
-  let mockProcessWompiPaymentUseCase: vi.Mocked<ProcessWompiPaymentUseCase>;
-  let mockTransactionRepository: vi.Mocked<TransactionRepository>;
-  let mockIdempotencyService: vi.Mocked<{
-    withIdempotency: <T>(key: string, execute: () => Promise<Result<T, Error>>) => Promise<Result<T, Error>>;
-  }>;
+  let mockCreateTransactionUseCase: { execute: ReturnType<typeof vi.fn> };
+  let mockProcessWompiPaymentUseCase: { execute: ReturnType<typeof vi.fn> };
+  let mockTransactionRepository: { findById: ReturnType<typeof vi.fn>; findByReference: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn> };
+  let mockIdempotencyService: { withIdempotency: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     mockCreateTransactionUseCase = {
       execute: vi.fn(),
-    } as unknown as vi.Mocked<CreateTransactionUseCase>;
+    };
 
     mockProcessWompiPaymentUseCase = {
       execute: vi.fn(),
-    } as unknown as vi.Mocked<ProcessWompiPaymentUseCase>;
+    };
 
     mockTransactionRepository = {
       findById: vi.fn(),
       findByReference: vi.fn(),
       save: vi.fn(),
-    } as unknown as vi.Mocked<TransactionRepository>;
+    };
 
     mockIdempotencyService = {
       withIdempotency: vi.fn(async <T>(key: string, execute: () => Promise<Result<T, Error>>) => execute()),
-    } as unknown as vi.Mocked<{
-      withIdempotency: <T>(key: string, execute: () => Promise<Result<T, Error>>) => Promise<Result<T, Error>>;
-    }>;
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TransactionsController],
@@ -59,8 +71,20 @@ describe('TransactionsController', () => {
       const dto = {
         productId: 'prod-123',
         quantity: 1,
-        customerEmail: 'test@example.com',
-        customerName: 'John Doe',
+        customer: {
+          name: 'John Doe',
+          email: 'test@example.com',
+          phone: '3001234567',
+          address: 'Calle 123',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+        },
+        delivery: {
+          address: 'Calle 123',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+          quantity: 1,
+        },
         acceptanceToken: 'token_123',
       };
 
@@ -68,26 +92,36 @@ describe('TransactionsController', () => {
         id: 'txn-123',
         reference: 'ORDER-test',
         amountInCents: 10000,
+        quantity: 1,
         currency: 'COP',
         status: TransactionStatus.PENDING,
         productId: 'prod-123',
+        customerId: 'cust-123',
       });
       expect(transactionResult.isOk()).toBe(true);
+      if (!transactionResult.isOk()) throw new Error('Setup failed');
 
       mockCreateTransactionUseCase.execute.mockResolvedValue(
-        ok(transactionResult.value!),
+        ok(transactionResult.value),
       );
 
-      const result = await controller.createTransaction(dto);
+      const result = await controller.createTransaction(dto as any);
 
       expect(result.success).toBe(true);
-      expect(result.data.id).toBe('txn-123');
-      expect(result.data.reference).toBe('ORDER-test');
+      expect(result.data!.id).toBe('txn-123');
+      expect(result.data!.reference).toBe('ORDER-test');
       expect(mockCreateTransactionUseCase.execute).toHaveBeenCalledWith({
         productId: 'prod-123',
         quantity: 1,
-        customerEmail: 'test@example.com',
         customerName: 'John Doe',
+        customerEmail: 'test@example.com',
+        customerPhone: '3001234567',
+        customerAddress: 'Calle 123',
+        customerCity: 'Bogota',
+        customerDepartamento: 'Cundinamarca',
+        deliveryAddress: 'Calle 123',
+        deliveryCity: 'Bogota',
+        deliveryDepartamento: 'Cundinamarca',
         acceptanceToken: 'token_123',
         cardToken: undefined,
         idempotencyKey: undefined,
@@ -100,8 +134,20 @@ describe('TransactionsController', () => {
       const dto = {
         productId: 'prod-123',
         quantity: 1,
-        customerEmail: 'test@example.com',
-        customerName: 'John Doe',
+        customer: {
+          name: 'John Doe',
+          email: 'test@example.com',
+          phone: '3001234567',
+          address: 'Calle 123',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+        },
+        delivery: {
+          address: 'Calle 123',
+          city: 'Bogota',
+          departamento: 'Cundinamarca',
+          quantity: 1,
+        },
         acceptanceToken: 'token_123',
       };
 
@@ -109,11 +155,11 @@ describe('TransactionsController', () => {
         err({ kind: 'product_not_found', message: 'Product not found' }),
       );
 
-      const result = await controller.createTransaction(dto);
+      const result = await controller.createTransaction(dto as any);
 
       expect(result.success).toBe(false);
-      expect(result.error.kind).toBe('product_not_found');
-      expect(result.error.message).toBe('Product not found');
+      expect(result.error!.kind).toBe('product_not_found');
+      expect(result.error!.message).toBe('Product not found');
     });
   });
 
@@ -123,25 +169,28 @@ describe('TransactionsController', () => {
         id: 'txn-123',
         reference: 'ORDER-test',
         amountInCents: 10000,
+        quantity: 1,
         currency: 'COP',
         status: TransactionStatus.APPROVED,
         productId: 'prod-123',
+        customerId: 'cust-123',
       });
       expect(restoreResult.isOk()).toBe(true);
+      if (!restoreResult.isOk()) throw new Error('Setup failed');
 
       mockProcessWompiPaymentUseCase.execute.mockResolvedValue(
-        ok(restoreResult.value!),
+        ok(restoreResult.value),
       );
 
       const result = await controller.processPayment('txn-123', {
         transactionId: 'txn-123',
         cardToken: 'card_token_123',
         installments: 1,
-      });
+      } as any);
 
       expect(result.success).toBe(true);
-      expect(result.data.id).toBe('txn-123');
-      expect(result.data.status).toBe(TransactionStatus.APPROVED);
+      expect(result.data!.id).toBe('txn-123');
+      expect(result.data!.status).toBe(TransactionStatus.APPROVED);
     });
 
     it('should return error when use case fails', async () => {
@@ -153,10 +202,10 @@ describe('TransactionsController', () => {
         transactionId: 'txn-123',
         cardToken: 'card_token_123',
         installments: 1,
-      });
+      } as any);
 
       expect(result.success).toBe(false);
-      expect(result.error.kind).toBe('transaction_not_found');
+      expect(result.error!.kind).toBe('transaction_not_found');
     });
   });
 
@@ -166,18 +215,21 @@ describe('TransactionsController', () => {
         id: 'txn-123',
         reference: 'ORDER-test',
         amountInCents: 10000,
+        quantity: 1,
         currency: 'COP',
         status: TransactionStatus.PENDING,
         productId: 'prod-123',
+        customerId: 'cust-123',
       });
       expect(transactionResult.isOk()).toBe(true);
+      if (!transactionResult.isOk()) throw new Error('Setup failed');
 
       mockTransactionRepository.findById.mockResolvedValue(ok(transactionResult.value));
 
       const result = await controller.getTransaction('txn-123');
 
       expect(result.success).toBe(true);
-      expect(result.data.id).toBe('txn-123');
+      expect(result.data!.id).toBe('txn-123');
     });
 
     it('should throw NotFoundException when transaction not found', async () => {
@@ -201,18 +253,21 @@ describe('TransactionsController', () => {
         id: 'txn-123',
         reference: 'ORDER-test',
         amountInCents: 10000,
+        quantity: 1,
         currency: 'COP',
         status: TransactionStatus.PENDING,
         productId: 'prod-123',
+        customerId: 'cust-123',
       });
       expect(transactionResult.isOk()).toBe(true);
+      if (!transactionResult.isOk()) throw new Error('Setup failed');
 
       mockTransactionRepository.findByReference.mockResolvedValue(ok(transactionResult.value));
 
       const result = await controller.getTransactionByReference('ORDER-test');
 
       expect(result.success).toBe(true);
-      expect(result.data.reference).toBe('ORDER-test');
+      expect(result.data!.reference).toBe('ORDER-test');
     });
 
     it('should throw NotFoundException when transaction not found', async () => {

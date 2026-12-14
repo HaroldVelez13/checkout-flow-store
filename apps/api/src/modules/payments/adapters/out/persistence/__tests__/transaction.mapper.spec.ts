@@ -74,20 +74,22 @@ describe('TransactionMapper', () => {
         customerId: 'cust-123',
         wompiId: 'wompi-123',
         acceptanceToken: 'token-123',
+        quantity: 1,
       });
       expect(transactionResult.isOk()).toBe(true);
+      if (transactionResult.isOk()) {
+        const orm = TransactionMapper.toOrm(transactionResult.value);
 
-      const orm = TransactionMapper.toOrm(transactionResult.value!);
-
-      expect(orm.id).toBe('txn-123');
-      expect(orm.reference).toBe('ORDER-test');
-      expect(orm.amountInCents).toBe('10000');
-      expect(orm.currency).toBe('COP');
-      expect(orm.status).toBe(TransactionStatus.PENDING);
-      expect(orm.productId).toBe('prod-123');
-      expect(orm.customerId).toBe('cust-123');
-      expect(orm.wompiId).toBe('wompi-123');
-      expect(orm.acceptanceToken).toBe('token-123');
+        expect(orm.id).toBe('txn-123');
+        expect(orm.reference).toBe('ORDER-test');
+        expect(orm.amountInCents).toBe('10000');
+        expect(orm.currency).toBe('COP');
+        expect(orm.status).toBe(TransactionStatus.PENDING);
+        expect(orm.productId).toBe('prod-123');
+        expect(orm.customerId).toBe('cust-123');
+        expect(orm.wompiId).toBe('wompi-123');
+        expect(orm.acceptanceToken).toBe('token-123');
+      }
     });
 
     it('should map undefined optional fields to null', () => {
@@ -98,14 +100,16 @@ describe('TransactionMapper', () => {
         currency: 'COP',
         status: TransactionStatus.PENDING,
         productId: 'prod-123',
+        quantity: 1,
       });
       expect(transactionResult.isOk()).toBe(true);
+      if (transactionResult.isOk()) {
+        const orm = TransactionMapper.toOrm(transactionResult.value);
 
-      const orm = TransactionMapper.toOrm(transactionResult.value!);
-
-      expect(orm.customerId).toBeNull();
-      expect(orm.wompiId).toBeNull();
-      expect(orm.acceptanceToken).toBeNull();
+        expect(orm.customerId).toBeNull();
+        expect(orm.wompiId).toBeNull();
+        expect(orm.acceptanceToken).toBeNull();
+      }
     });
   });
 });

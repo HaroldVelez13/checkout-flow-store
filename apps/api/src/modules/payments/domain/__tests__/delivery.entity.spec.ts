@@ -6,6 +6,8 @@ describe('Delivery entity', () => {
     customerId: crypto.randomUUID(),
     address: 'Calle 123 #45-67',
     city: 'Bogotá',
+    departamento: 'Cundinamarca',
+    quantity: 1,
   });
 
   it('should create a valid PENDING delivery', () => {

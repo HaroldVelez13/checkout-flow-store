@@ -26,8 +26,8 @@ export class ProductOrm {
   @Column()
   category: string;
 
-  @Column('bigint')
-  price: string;
+  @Column('int')
+  price: number;
 
   @Column({ default: 'COP' })
   currency: string;

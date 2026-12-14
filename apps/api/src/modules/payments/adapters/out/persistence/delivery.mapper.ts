@@ -10,6 +10,8 @@ export class DeliveryMapper {
       customerId: orm.customerId,
       address: orm.address,
       city: orm.city,
+      departamento: orm.departamento,
+      quantity: orm.quantity,
       status: orm.status,
       createdAt: orm.createdAt,
       updatedAt: orm.updatedAt,
@@ -23,6 +25,8 @@ export class DeliveryMapper {
     orm.customerId = domain.customerId;
     orm.address = domain.address;
     orm.city = domain.city;
+    orm.departamento = domain.departamento;
+    orm.quantity = domain.quantity;
     orm.status = domain.status;
     return orm;
   }

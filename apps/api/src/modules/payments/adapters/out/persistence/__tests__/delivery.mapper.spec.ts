@@ -39,18 +39,21 @@ describe('DeliveryMapper', () => {
         customerId: 'cust-123',
         address: '123 Main St',
         city: 'Bogota',
+        departamento: 'Cundinamarca',
+        quantity: 1,
         status: DeliveryStatus.PENDING,
       });
       expect(deliveryResult.isOk()).toBe(true);
+      if (deliveryResult.isOk()) {
+        const orm = DeliveryMapper.toOrm(deliveryResult.value);
 
-      const orm = DeliveryMapper.toOrm(deliveryResult.value!);
-
-      expect(orm.id).toBe('del-123');
-      expect(orm.transactionId).toBe('txn-123');
-      expect(orm.customerId).toBe('cust-123');
-      expect(orm.address).toBe('123 Main St');
-      expect(orm.city).toBe('Bogota');
-      expect(orm.status).toBe(DeliveryStatus.PENDING);
+        expect(orm.id).toBe('del-123');
+        expect(orm.transactionId).toBe('txn-123');
+        expect(orm.customerId).toBe('cust-123');
+        expect(orm.address).toBe('123 Main St');
+        expect(orm.city).toBe('Bogota');
+        expect(orm.status).toBe(DeliveryStatus.PENDING);
+      }
     });
   });
 });

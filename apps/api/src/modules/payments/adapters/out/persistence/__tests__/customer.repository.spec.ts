@@ -11,11 +11,11 @@ const mockRepository = () => ({
 
 describe('TypeOrmCustomerRepository', () => {
   let repository: TypeOrmCustomerRepository;
-  let mockRepo: vi.Mocked<Repository<any>>;
+  let mockRepo: { save: ReturnType<typeof vi.fn>; findOne: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    mockRepo = mockRepository() as vi.Mocked<Repository<any>>;
-    repository = new TypeOrmCustomerRepository(mockRepo);
+    mockRepo = mockRepository();
+    repository = new TypeOrmCustomerRepository(mockRepo as unknown as Repository<any>);
   });
 
   describe('save', () => {
@@ -24,12 +24,17 @@ describe('TypeOrmCustomerRepository', () => {
         id: 'cust-123',
         email: 'test@example.com',
         name: 'John Doe',
+        phone: '3001234567',
+        address: 'Calle 123',
+        city: 'Bogota',
+        departamento: 'Cundinamarca',
       });
       expect(customerResult.isOk()).toBe(true);
+      if (!customerResult.isOk()) throw new Error('Setup failed');
 
       mockRepo.save.mockResolvedValue({});
 
-      const result = await repository.save(customerResult.value!);
+      const result = await repository.save(customerResult.value);
       expect(result.isOk()).toBe(true);
       expect(mockRepo.save).toHaveBeenCalledTimes(1);
     });
@@ -39,16 +44,21 @@ describe('TypeOrmCustomerRepository', () => {
         id: 'cust-123',
         email: 'test@example.com',
         name: 'John Doe',
+        phone: '3001234567',
+        address: 'Calle 123',
+        city: 'Bogota',
+        departamento: 'Cundinamarca',
       });
       expect(customerResult.isOk()).toBe(true);
+      if (!customerResult.isOk()) throw new Error('Setup failed');
 
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.save.mockRejectedValue(queryError);
 
-      const result = await repository.save(customerResult.value!);
+      const result = await repository.save(customerResult.value);
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
 
@@ -57,15 +67,20 @@ describe('TypeOrmCustomerRepository', () => {
         id: 'cust-123',
         email: 'test@example.com',
         name: 'John Doe',
+        phone: '3001234567',
+        address: 'Calle 123',
+        city: 'Bogota',
+        departamento: 'Cundinamarca',
       });
       expect(customerResult.isOk()).toBe(true);
+      if (!customerResult.isOk()) throw new Error('Setup failed');
 
       mockRepo.save.mockRejectedValue(new Error('db connection error'));
 
-      const result = await repository.save(customerResult.value!);
+      const result = await repository.save(customerResult.value);
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('unknown');
+        expect((result.error as unknown as { kind: string }).kind).toBe('unknown');
       }
     });
   });
@@ -76,8 +91,10 @@ describe('TypeOrmCustomerRepository', () => {
         id: 'cust-123',
         email: 'test@example.com',
         name: 'John Doe',
-        phone: null,
-        address: null,
+        phone: '3001234567',
+        address: 'Calle 123',
+        city: 'Bogota',
+        departamento: 'Cundinamarca',
       };
       mockRepo.findOne.mockResolvedValue(orm);
 
@@ -100,13 +117,13 @@ describe('TypeOrmCustomerRepository', () => {
     });
 
     it('should return QueryFailedError when findById fails', async () => {
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findById('cust-123');
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
   });
@@ -117,8 +134,10 @@ describe('TypeOrmCustomerRepository', () => {
         id: 'cust-123',
         email: 'test@example.com',
         name: 'John Doe',
-        phone: null,
-        address: null,
+        phone: '3001234567',
+        address: 'Calle 123',
+        city: 'Bogota',
+        departamento: 'Cundinamarca',
       };
       mockRepo.findOne.mockResolvedValue(orm);
 
@@ -141,13 +160,13 @@ describe('TypeOrmCustomerRepository', () => {
     });
 
     it('should return QueryFailedError when findByEmail fails', async () => {
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findByEmail('test@example.com');
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
   });

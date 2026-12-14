@@ -4,6 +4,10 @@ describe('Customer entity', () => {
   const validProps = () => ({
     email: 'customer@example.com',
     name: 'John Doe',
+    phone: '3001234567',
+    address: 'Calle 123',
+    city: 'Bogota',
+    departamento: 'Cundinamarca',
   });
 
   it('should create a valid customer', () => {

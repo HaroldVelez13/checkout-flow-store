@@ -78,7 +78,7 @@ export class ProcessWompiPaymentUseCase {
     if (result.isErr()) return err(result.error);
     const customer = result.value;
     if (!customer) return err(new DomainError('customer_not_found', 'Customer not found'));
-    return ok({ email: customer.email, address: customer.address ?? '' });
+    return ok({ email: customer.email, address: customer.address });
   }
 
   private async callWompiService(
@@ -117,8 +117,7 @@ export class ProcessWompiPaymentUseCase {
 
     // Stock was already decremented at PENDING creation (reserveStock sets
     // stock = stock - qty, reserved_stock = reserved_stock + qty). On APPROVED
-    // we confirm the sale by zeroing reserved_stock without touching stock
-    // again — this avoids a double decrement. Stock stays at 8 (13 - 5).
+    // we confirm by zeroing reserved_stock without touching stock again.
     const confirmResult = await this.confirmReservedStock(transaction);
     if (confirmResult.isErr()) return err(confirmResult.error);
 
@@ -127,6 +126,8 @@ export class ProcessWompiPaymentUseCase {
       customerId: transaction.customerId ?? '',
       address: customer.address,
       city: 'Bogota',
+      departamento: 'Cundinamarca',
+      quantity: transaction.quantity,
     });
     if (deliveryResult.isErr()) return err(deliveryResult.error);
 
@@ -144,8 +145,7 @@ export class ProcessWompiPaymentUseCase {
     if (productResult.isErr()) return err(productResult.error);
     const product = productResult.value;
     if (!product) return err(new Error('Product not found'));
-    const pricePerUnit = parseInt(product.price.amount, 10);
-    const quantity = pricePerUnit > 0 ? Math.round(transaction.amountInCents / pricePerUnit) : 0;
+    const quantity = transaction.quantity;
     if (quantity > 0) {
       // Zero reserved_stock without touching stock (already decremented at PENDING).
       const confirmResult = await this.productRepository.confirmStock(transaction.productId, quantity);
@@ -169,7 +169,6 @@ export class ProcessWompiPaymentUseCase {
     const failResult = transaction.fail();
     if (failResult.isErr()) return err(failResult.error);
 
-    // Release the stock reserved at PENDING creation back to available stock.
     const releaseResult = await this.releaseReservedStock(transaction);
     if (releaseResult.isErr()) return err(releaseResult.error);
     const saveResult = await this.transactionRepository.save(transaction);
@@ -182,8 +181,7 @@ export class ProcessWompiPaymentUseCase {
     if (productResult.isErr()) return err(productResult.error);
     const product = productResult.value;
     if (!product) return err(new Error('Product not found'));
-    const pricePerUnit = parseInt(product.price.amount, 10);
-    const quantity = pricePerUnit > 0 ? Math.round(transaction.amountInCents / pricePerUnit) : 0;
+    const quantity = transaction.quantity;
     if (quantity > 0) {
       const incrementResult = await this.productRepository.incrementStock(transaction.productId, quantity);
       if (incrementResult.isErr()) return err(incrementResult.error);

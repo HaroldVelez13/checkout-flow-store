@@ -1,8 +1,8 @@
 import { TypeOrmDeliveryRepository } from '../delivery.repository.js';
 import { DeliveryRepository, DELIVERY_REPOSITORY } from '../../../../domain/ports.js';
 import { Delivery } from '../../../../domain/delivery.js';
-import { Repository, QueryFailedError } from 'typeorm';
 import { DeliveryStatus } from '../../../../domain/delivery.js';
+import { Repository, QueryFailedError } from 'typeorm';
 import { vi } from 'vitest';
 
 const mockRepository = () => ({
@@ -12,11 +12,11 @@ const mockRepository = () => ({
 
 describe('TypeOrmDeliveryRepository', () => {
   let repository: TypeOrmDeliveryRepository;
-  let mockRepo: vi.Mocked<Repository<any>>;
+  let mockRepo: { save: ReturnType<typeof vi.fn>; findOne: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    mockRepo = mockRepository() as vi.Mocked<Repository<any>>;
-    repository = new TypeOrmDeliveryRepository(mockRepo);
+    mockRepo = mockRepository();
+    repository = new TypeOrmDeliveryRepository(mockRepo as unknown as Repository<any>);
   });
 
   describe('save', () => {
@@ -27,13 +27,16 @@ describe('TypeOrmDeliveryRepository', () => {
         customerId: 'cust-123',
         address: '123 Main St',
         city: 'Bogota',
+        departamento: 'Cundinamarca',
+        quantity: 1,
         status: DeliveryStatus.PENDING,
       });
       expect(deliveryResult.isOk()).toBe(true);
+      if (!deliveryResult.isOk()) throw new Error('Setup failed');
 
       mockRepo.save.mockResolvedValue({});
 
-      const result = await repository.save(deliveryResult.value!);
+      const result = await repository.save(deliveryResult.value);
       expect(result.isOk()).toBe(true);
       expect(mockRepo.save).toHaveBeenCalledTimes(1);
     });
@@ -45,17 +48,20 @@ describe('TypeOrmDeliveryRepository', () => {
         customerId: 'cust-123',
         address: '123 Main St',
         city: 'Bogota',
+        departamento: 'Cundinamarca',
+        quantity: 1,
         status: DeliveryStatus.PENDING,
       });
       expect(deliveryResult.isOk()).toBe(true);
+      if (!deliveryResult.isOk()) throw new Error('Setup failed');
 
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.save.mockRejectedValue(queryError);
 
-      const result = await repository.save(deliveryResult.value!);
+      const result = await repository.save(deliveryResult.value);
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
 
@@ -66,16 +72,19 @@ describe('TypeOrmDeliveryRepository', () => {
         customerId: 'cust-123',
         address: '123 Main St',
         city: 'Bogota',
+        departamento: 'Cundinamarca',
+        quantity: 1,
         status: DeliveryStatus.PENDING,
       });
       expect(deliveryResult.isOk()).toBe(true);
+      if (!deliveryResult.isOk()) throw new Error('Setup failed');
 
       mockRepo.save.mockRejectedValue(new Error('db connection error'));
 
-      const result = await repository.save(deliveryResult.value!);
+      const result = await repository.save(deliveryResult.value);
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('unknown');
+        expect((result.error as unknown as unknown as { kind: string }).kind).toBe('unknown');
       }
     });
   });
@@ -88,7 +97,9 @@ describe('TypeOrmDeliveryRepository', () => {
         customerId: 'cust-123',
         address: '123 Main St',
         city: 'Bogota',
-        status: DeliveryStatus.PENDING,
+        departamento: 'Cundinamarca',
+        quantity: 1,
+        status: 'PENDING',
         version: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -114,13 +125,13 @@ describe('TypeOrmDeliveryRepository', () => {
     });
 
     it('should return QueryFailedError when findById fails', async () => {
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findById('del-123');
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
   });
@@ -133,7 +144,9 @@ describe('TypeOrmDeliveryRepository', () => {
         customerId: 'cust-123',
         address: '123 Main St',
         city: 'Bogota',
-        status: DeliveryStatus.PENDING,
+        departamento: 'Cundinamarca',
+        quantity: 1,
+        status: 'PENDING',
         version: 1,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -159,13 +172,13 @@ describe('TypeOrmDeliveryRepository', () => {
     });
 
     it('should return QueryFailedError when findByTransactionId fails', async () => {
-      const queryError = new QueryFailedError('query', [], false);
+      const queryError = new QueryFailedError('query', [], undefined as any);
       mockRepo.findOne.mockRejectedValue(queryError);
 
       const result = await repository.findByTransactionId('txn-123');
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('query_failed');
+        expect((result.error as unknown as { kind: string }).kind).toBe('query_failed');
       }
     });
   });

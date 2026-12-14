@@ -2,11 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ProductsController } from '../products.controller.js';
 import { ProductRepository, PRODUCT_REPOSITORY } from '../../../domain/ports.js';
 import { err, ok } from 'neverthrow';
-import { vi } from 'vitest';
+import { vi, type Mocked } from 'vitest';
 
 describe('ProductsController', () => {
   let controller: ProductsController;
-  let mockProductRepository: vi.Mocked<ProductRepository>;
+  let mockProductRepository: Mocked<ProductRepository>;
 
   beforeEach(async () => {
     mockProductRepository = {
@@ -15,7 +15,7 @@ describe('ProductsController', () => {
       findAll: vi.fn().mockResolvedValue(
         ok({ data: [], meta: { total: 0, page: 1, limit: 12, pages: 0, hasNext: false, hasPrev: false } }),
       ),
-    } as unknown as vi.Mocked<ProductRepository>;
+    } as unknown as Mocked<ProductRepository>;
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductsController],

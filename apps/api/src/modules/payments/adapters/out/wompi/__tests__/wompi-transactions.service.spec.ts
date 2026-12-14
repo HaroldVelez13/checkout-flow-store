@@ -24,8 +24,8 @@ const mockHttpService = () => ({
 
 describe('WompiTransactionsService', () => {
   let service: WompiTransactionsService;
-  let configService: ReturnType<typeof vi.fn>;
-  let httpService: ReturnType<typeof vi.fn>;
+  let configService: any;
+  let httpService: any;
 
   beforeEach(async () => {
     configService = mockConfigService();
@@ -48,8 +48,8 @@ describe('WompiTransactionsService', () => {
         data: { id: 'txn_123', status: 'APPROVED' },
         status: 200,
         statusText: 'OK',
-        headers: {},
-        config: {},
+        headers: {} as any,
+        config: { headers: {} as any },
       };
       httpService.post.mockReturnValue(of(mockResponse));
 
@@ -86,8 +86,8 @@ describe('WompiTransactionsService', () => {
         data: { id: 'txn_456', status: 'DECLINED' },
         status: 200,
         statusText: 'OK',
-        headers: {},
-        config: {},
+        headers: {} as any,
+        config: { headers: {} as any },
       };
       httpService.post.mockReturnValue(of(mockResponse));
 
@@ -119,7 +119,7 @@ describe('WompiTransactionsService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('missing_config');
+        expect((result.error as unknown as { kind: string }).kind).toBe('missing_config');
         expect(result.error.message).toBe(
           'WOMPI_INTEGRITY_SECRET is not configured',
         );
@@ -146,9 +146,9 @@ describe('WompiTransactionsService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('axios_error');
+        expect((result.error as unknown as { kind: string }).kind).toBe('axios_error');
         expect(result.error.message).toBe('Request failed');
-        expect(result.error.status).toBe(500);
+        expect((result.error as unknown as { kind: string; status?: number }).status).toBe(500);
       }
     });
 
@@ -166,7 +166,7 @@ describe('WompiTransactionsService', () => {
 
       expect(result.isErr()).toBe(true);
       if (result.isErr()) {
-        expect(result.error.kind).toBe('unknown_error');
+        expect((result.error as unknown as { kind: string }).kind).toBe('unknown_error');
       }
     });
   });

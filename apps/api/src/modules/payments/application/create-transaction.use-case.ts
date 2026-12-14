@@ -5,12 +5,15 @@ import {
   PRODUCT_REPOSITORY,
   CUSTOMER_REPOSITORY,
   TRANSACTION_REPOSITORY,
+  DELIVERY_REPOSITORY,
   ProductRepository,
   CustomerRepository,
   TransactionRepository,
+  DeliveryRepository,
 } from '../domain/ports.js';
 import { Customer } from '../domain/customer.js';
 import { Transaction } from '../domain/transaction.js';
+import { Delivery } from '../domain/delivery.js';
 import { Money } from '../domain/value-objects/money.vo.js';
 import { AntiFraudService } from '../adapters/out/persistence/anti-fraud.service.js';
 import { IdempotencyService } from '../application/services/idempotency.service.js';
@@ -25,8 +28,15 @@ class DomainError extends Error {
 export interface CreateTransactionInput {
   productId: string;
   quantity: number;
-  customerEmail: string;
   customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  customerAddress: string;
+  customerCity: string;
+  customerDepartamento: string;
+  deliveryAddress: string;
+  deliveryCity: string;
+  deliveryDepartamento: string;
   acceptanceToken: string;
   cardToken?: string;
   reference?: string;
@@ -35,7 +45,7 @@ export interface CreateTransactionInput {
   cardNumberLast4?: string;
 }
 
-type ProductRow = { id: string; name: string; price: string; stock: number; version: number };
+type ProductRow = { id: string; name: string; price: number; stock: number; version: number };
 
 const MAX_AMOUNT_CENTS = 200_000_000;
 
@@ -45,6 +55,7 @@ export class CreateTransactionUseCase {
     @Inject(PRODUCT_REPOSITORY) private readonly productRepository: ProductRepository,
     @Inject(CUSTOMER_REPOSITORY) private readonly customerRepository: CustomerRepository,
     @Inject(TRANSACTION_REPOSITORY) private readonly transactionRepository: TransactionRepository,
+    @Inject(DELIVERY_REPOSITORY) private readonly deliveryRepository: DeliveryRepository,
     private readonly dataSource: DataSource,
     private readonly antiFraud: AntiFraudService,
     private readonly idempotency: IdempotencyService,
@@ -66,7 +77,7 @@ export class CreateTransactionUseCase {
         return product as unknown as Result<Transaction, Error>;
       }
 
-      const amountInCents = parseInt(product.value.price, 10) * input.quantity;
+      const amountInCents = product.value.price * input.quantity;
       if (amountInCents > MAX_AMOUNT_CENTS) {
         await qr.rollbackTransaction();
         return err(
@@ -91,17 +102,29 @@ export class CreateTransactionUseCase {
         await qr.rollbackTransaction();
         return customer as unknown as Result<Transaction, Error>;
       }
+
       const reference = input.reference ?? `ORDER-${crypto.randomUUID()}`;
       const dup = await this.checkDuplicateReference(reference);
       if (dup.isErr()) {
         await qr.rollbackTransaction();
         return dup as unknown as Result<Transaction, Error>;
       }
+
       const reserved = await this.reserveStock(qr, input.productId, input.quantity, product.value.version);
       if (reserved.isErr()) {
         await qr.rollbackTransaction();
         return reserved as unknown as Result<Transaction, Error>;
       }
+
+      const delivery = await this.createAndSaveDelivery(
+        customer.value,
+        input,
+      );
+      if (delivery.isErr()) {
+        await qr.rollbackTransaction();
+        return delivery as unknown as Result<Transaction, Error>;
+      }
+
       const txn = await this.createAndSaveTransaction(
         product.value.price,
         customer.value,
@@ -113,6 +136,7 @@ export class CreateTransactionUseCase {
         await qr.rollbackTransaction();
         return txn;
       }
+
       await qr.commitTransaction();
       return ok(txn.value);
     } catch (error) {
@@ -155,7 +179,14 @@ export class CreateTransactionUseCase {
     if (found.isErr()) return err(found.error);
     let customer = found.value;
     if (!customer) {
-      const created = Customer.create({ email: input.customerEmail, name: input.customerName });
+      const created = Customer.create({
+        email: input.customerEmail,
+        name: input.customerName,
+        phone: input.customerPhone,
+        address: input.customerAddress,
+        city: input.customerCity,
+        departamento: input.customerDepartamento,
+      });
       if (created.isErr()) return err(created.error);
       customer = created.value;
       const saved = await this.customerRepository.save(customer);
@@ -190,19 +221,36 @@ export class CreateTransactionUseCase {
     return ok(undefined);
   }
 
+  private async createAndSaveDelivery(
+    customer: Customer,
+    input: CreateTransactionInput,
+  ): Promise<Result<Delivery, Error>> {
+    const deliveryResult = Delivery.create({
+      transactionId: '', // will be set after transaction is created
+      customerId: customer.id,
+      address: input.deliveryAddress,
+      city: input.deliveryCity,
+      departamento: input.deliveryDepartamento,
+      quantity: input.quantity,
+    });
+    if (deliveryResult.isErr()) return err(deliveryResult.error);
+    const saved = await this.deliveryRepository.save(deliveryResult.value);
+    if (saved.isErr()) return err(saved.error);
+    return ok(deliveryResult.value);
+  }
+
   private async createAndSaveTransaction(
-    priceCents: string,
+    priceCents: number,
     customer: Customer,
     input: CreateTransactionInput,
     reference: string,
     amountInCents: number,
   ): Promise<Result<Transaction, Error>> {
-    const priceResult = Money.create(priceCents);
-    if (priceResult.isErr()) return err(priceResult.error);
     const txnResult = Transaction.create({
       reference,
       amountInCents,
-      currency: priceResult.value.currency,
+      quantity: input.quantity,
+      currency: 'COP',
       productId: input.productId,
       customerId: customer.id,
       acceptanceToken: input.acceptanceToken,

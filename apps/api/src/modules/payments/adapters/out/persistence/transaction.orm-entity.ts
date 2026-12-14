@@ -4,11 +4,15 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   VersionColumn,
 } from 'typeorm';
 import { TransactionStatus } from '../../../domain/transaction.js';
+import { ProductOrm } from './product.orm-entity.js';
+import { CustomerOrm } from './customer.orm-entity.js';
 
 @Entity('transactions')
 @Index(['reference'], { unique: true })
@@ -23,16 +27,21 @@ export class TransactionOrm {
   @Column('bigint')
   amountInCents: string;
 
+  @Column('int')
+  quantity: number;
+
   @Column()
   currency: string;
 
   @Column()
   status: TransactionStatus;
 
-  @Column()
+  @ManyToOne(() => ProductOrm)
+  @JoinColumn({ name: 'productId' })
   productId: string;
 
-  @Column({ nullable: true, type: 'varchar' })
+  @ManyToOne(() => CustomerOrm)
+  @JoinColumn({ name: 'customerId' })
   customerId: string | null;
 
   @Column({ nullable: true, type: 'varchar' })

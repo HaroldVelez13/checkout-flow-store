@@ -39,7 +39,9 @@ export class DeliveriesController {
       transactionId: dto.transactionId,
       customerId: dto.customerId,
       address: dto.address,
-      city: dto.city ?? 'Bogota',
+      city: dto.city,
+      departamento: dto.departamento,
+      quantity: dto.quantity,
     });
     if (deliveryResult.isErr()) {
       throw new InternalServerErrorException(deliveryResult.error.message);
@@ -57,6 +59,8 @@ export class DeliveriesController {
         customerId: delivery.customerId,
         address: delivery.address,
         city: delivery.city,
+        departamento: delivery.departamento,
+        quantity: delivery.quantity,
         status: delivery.status,
         createdAt: delivery.createdAt,
         updatedAt: delivery.updatedAt,

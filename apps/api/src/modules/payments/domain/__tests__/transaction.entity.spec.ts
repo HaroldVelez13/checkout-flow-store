@@ -6,6 +6,7 @@ describe('Transaction entity', () => {
   const validProps = () => ({
     reference: 'REF-001',
     amountInCents: 10000,
+    quantity: 1,
     productId,
   });
 
