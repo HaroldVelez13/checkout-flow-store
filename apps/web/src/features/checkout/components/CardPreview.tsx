@@ -39,9 +39,8 @@ export function CardPreview({
 
   return (
     <div className={cn(
-      'relative rounded-2xl overflow-hidden',
+      'relative rounded-2xl overflow-hidden aspect-[1.6/1]',
       'sm:p-6 lg:p-8',
-      'sm:h-[320px] lg:h-[360px]',
     )}>
       {/* Gradient background */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#0F1F1A] via-[#143426] to-[#0F1F1A]" />

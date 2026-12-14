@@ -322,10 +322,13 @@ export function PaymentPage() {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex justify-center items-center p-4 sm:p-6">
+    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex justify-center items-start sm:items-center p-4 overflow-y-auto">
       <div
         className={cn(
-          'relative w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white rounded-xl shadow-2xl mx-auto',
+          'relative w-full max-h-[90dvh] overflow-y-auto bg-white shadow-2xl mx-auto',
+          'rounded-t-2xl sm:rounded-xl lg:rounded-2xl',
+          'max-w-[calc(100%-1rem)] sm:max-w-2xl lg:max-w-[960px]',
+          'p-4 sm:p-6 lg:p-8',
         )}
       >
         <button
