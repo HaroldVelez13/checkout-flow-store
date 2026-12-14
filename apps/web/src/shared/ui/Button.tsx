@@ -18,6 +18,8 @@ const buttonVariants = cva(
           'border-1 border-md-outline bg-transparent text-md-primary hover:bg-md-surfaceContainerLow focus-visible:ring-2 focus-visible:ring-md-primary/50 active:scale-[0.98]',
         text:
           'bg-transparent text-md-primary hover:bg-md-surfaceContainerLow focus-visible:ring-2 focus-visible:ring-md-primary/50 active:scale-[0.98]',
+        primary:
+          'bg-[#0F1F1A] text-[#F5F5F5] hover:bg-[#143426] focus-visible:ring-2 focus-visible:ring-[#0F1F1A]/50 active:scale-[0.98]',
       },
       size: {
         default: 'h-[40px] min-w-[48px] px-6 py-2.5',

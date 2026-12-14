@@ -32,11 +32,13 @@ export function EmptyState({
   icon: customIcon,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+    <div className="flex flex-col items-center gap-4 py-16 text-center">
       <div
         className={cn(
-          'w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4',
-          type === 'cart' ? 'bg-[#F5F5F5] text-[#0F1F1A]/20 text-2xl' : 'bg-[#B8FF9F] text-[#0F1F1A] text-xl',
+          'w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-2',
+          type === 'cart'
+            ? 'bg-[#0F1F1A]/10 text-[#0F1F1A]/20 text-3xl'
+            : 'bg-[#B8FF9F] text-[#0F1F1A] text-xl',
         )}
       >
         {customIcon ?? defaultIcons[type]}
@@ -55,7 +57,9 @@ export function EmptyState({
       {onCta && (
         <Button
           onClick={onCta}
-          className="w-full md:w-48 h-11 bg-[#0F1F1A] text-white font-medium hover:bg-black transition-colors"
+          variant="primary"
+          size="lg"
+          className="bg-[#0F1F1A] text-[#F5F5F5] hover:bg-[#143426] h-12 px-8 rounded-lg max-w-xs w-full"
         >
           {ctaLabel}
         </Button>
